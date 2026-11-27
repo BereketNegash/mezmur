@@ -85,7 +85,7 @@
 
 **Known issues / follow-ups**
 
-- Pushed to GitHub as `BereketNegash/mezmur` (private) on 2026-11-27. The push to `main` triggers the first CI run, but its result hasn't been checked from a session yet (no GitHub API access here). Next session: confirm it's green in the repo's Actions tab, or fix it.
+- Pushed to GitHub as `BereketNegash/mezmur` (public) on 2026-11-27. The push to `main` triggers the first CI run, but its result hasn't been checked from a session yet (no GitHub API access here). Next session: confirm it's green in the repo's Actions tab, or fix it.
 - Church creation, invites UI and members screen are M3. Until then the workspace switcher only ever lists the personal workspace (it reads real memberships).
 - Landing page is intentionally minimal; the full marketing site, pricing and legal pages are M5.
 - CSP still allows `'unsafe-inline'` scripts (nonce/SRI hardening in M7).
