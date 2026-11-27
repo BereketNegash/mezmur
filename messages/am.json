@@ -1,0 +1,159 @@
+{
+  "common": {
+    "appName": "መዝሙር",
+    "tagline": "ያግኙ። ያዘጋጁ። ያምልኩ።",
+    "loading": "በመጫን ላይ…",
+    "retry": "እንደገና ይሞክሩ",
+    "save": "አስቀምጥ",
+    "saving": "በማስቀመጥ ላይ…",
+    "saved": "ተቀምጧል",
+    "cancel": "ይቅር",
+    "confirm": "አረጋግጥ",
+    "close": "ዝጋ",
+    "signOut": "ውጣ",
+    "language": "ቋንቋ",
+    "changeLanguage": "ቋንቋ ቀይር",
+    "skipToContent": "ወደ ዋናው ይዘት ይለፉ",
+    "languages": {
+      "am": "አማርኛ",
+      "en": "English"
+    },
+    "pagination": {
+      "label": "ገጾች",
+      "previous": "ቀዳሚ",
+      "next": "ቀጣይ",
+      "pageOf": "ገጽ {page} ከ{total}"
+    },
+    "errors": {
+      "generic": "የሆነ ችግር ተፈጥሯል። እባክዎ እንደገና ይሞክሩ።",
+      "rateLimited": "በጣም ብዙ ሙከራዎች ተደርገዋል። እባክዎ ጥቂት ደቂቃዎች ቆይተው እንደገና ይሞክሩ።",
+      "notConfigured": "አገልጋዩ ገና አልተዋቀረም (የSupabase ቁልፎች አልተገኙም)።"
+    }
+  },
+  "metadata": {
+    "title": "መዝሙር — የኢትዮጵያ ወንጌል መዝሙሮች፣ በውበት የቀረቡ",
+    "description": "ለኢትዮጵያና ለኤርትራ አብያተ ክርስቲያናት የተዘጋጀ የአምልኮ መዝሙር ማቅረቢያ። አማርኛ በቅድሚያ፣ እንግሊዝኛም ሙሉ በሙሉ።"
+  },
+  "home": {
+    "eyebrow": "ያግኙ። ያዘጋጁ። ያምልኩ።",
+    "heroTitle": "የኢትዮጵያ ወንጌል መዝሙሮች፣ በውበት የቀረቡ",
+    "heroBody": "በአገር ውስጥና በውጭ ላሉ የኢትዮጵያና የኤርትራ አብያተ ክርስቲያናት የተዘጋጀ የአምልኮ መዝሙር ማቅረቢያ። አማርኛ በቅድሚያ፣ እንግሊዝኛም ሙሉ በሙሉ።",
+    "ctaRegister": "ነጻ መለያ ይፍጠሩ",
+    "ctaLogin": "ይግቡ"
+  },
+  "auth": {
+    "email": "ኢሜይል",
+    "password": "የይለፍ ቃል",
+    "showPassword": "የይለፍ ቃሉን አሳይ",
+    "hidePassword": "የይለፍ ቃሉን ደብቅ",
+    "login": {
+      "title": "ይግቡ",
+      "subtitle": "እንኳን በደህና ተመለሱ።",
+      "submit": "ግባ",
+      "forgot": "የይለፍ ቃልዎን ረሱት?",
+      "noAccount": "መለያ የለዎትም?",
+      "registerLink": "መለያ ይፍጠሩ"
+    },
+    "register": {
+      "title": "መለያዎን ይፍጠሩ",
+      "subtitle": "ለግለሰቦች ነጻ ነው። የግል የሥራ ቦታዎ በራሱ ይፈጠራል።",
+      "displayName": "ስምዎ",
+      "passwordHint": "ቢያንስ 8 ቁምፊዎች፣ ፊደላትንና ቁጥሮችን የያዘ።",
+      "submit": "መለያ ፍጠር",
+      "haveAccount": "መለያ አለዎት?",
+      "loginLink": "ይግቡ"
+    },
+    "verify": {
+      "title": "ኢሜይልዎን ይመልከቱ",
+      "body": "ወደ {email} የማረጋገጫ ማስፈንጠሪያ ልከናል። መለያዎን ለማንቃት ይክፈቱት።",
+      "bodyNoEmail": "የማረጋገጫ ማስፈንጠሪያ ልከንልዎታል። መለያዎን ለማንቃት ይክፈቱት።",
+      "resend": "ኢሜይሉን እንደገና ላክ",
+      "resent": "ማረጋገጫ የሚጠብቅ መለያ ካለ አዲስ ማስፈንጠሪያ ልከናል።",
+      "backToLogin": "ወደ መግቢያ ተመለስ"
+    },
+    "forgot": {
+      "title": "የይለፍ ቃልዎን ይቀይሩ",
+      "body": "ኢሜይልዎን ያስገቡ፤ የመቀየሪያ ማስፈንጠሪያ እንልክልዎታለን።",
+      "submit": "ማስፈንጠሪያ ላክ",
+      "sent": "በዚህ ኢሜይል የተመዘገበ መለያ ካለ የመቀየሪያ ማስፈንጠሪያ ይላካል።",
+      "backToLogin": "ወደ መግቢያ ተመለስ"
+    },
+    "reset": {
+      "title": "አዲስ የይለፍ ቃል ይምረጡ",
+      "newPassword": "አዲስ የይለፍ ቃል",
+      "confirmPassword": "አዲሱን የይለፍ ቃል ያረጋግጡ",
+      "submit": "የይለፍ ቃል ቀይር",
+      "noSession": "ይህ ማስፈንጠሪያ ጊዜው አልፏል ወይም ጥቅም ላይ ውሏል። አዲስ ይጠይቁ።",
+      "requestNew": "አዲስ ማስፈንጠሪያ ጠይቅ"
+    },
+    "notices": {
+      "confirmed": "ኢሜይልዎ ተረጋግጧል። እንኳን ደህና መጡ!",
+      "passwordUpdated": "የይለፍ ቃልዎ ተቀይሯል።",
+      "signedOut": "ወጥተዋል።"
+    },
+    "errors": {
+      "invalidCredentials": "ኢሜይሉ ወይም የይለፍ ቃሉ ትክክል አይደለም።",
+      "emailNotConfirmed": "እባክዎ መጀመሪያ ኢሜይልዎን ያረጋግጡ። ማስፈንጠሪያውን በኢሜይል ሳጥንዎ ይፈልጉ።",
+      "weakPassword": "የይለፍ ቃሉ ደካማ ነው። ቢያንስ 8 ቁምፊዎች፣ ፊደላትንና ቁጥሮችን ይጠቀሙ።",
+      "linkInvalid": "ማስፈንጠሪያው ልክ አይደለም ወይም ጊዜው አልፏል።",
+      "samePassword": "ከአሁኑ የተለየ የይለፍ ቃል ይምረጡ።"
+    },
+    "validation": {
+      "emailInvalid": "ትክክለኛ የኢሜይል አድራሻ ያስገቡ።",
+      "passwordRequired": "የይለፍ ቃልዎን ያስገቡ።",
+      "passwordMin": "ቢያንስ 8 ቁምፊዎችን ይጠቀሙ።",
+      "passwordTooLong": "ከ72 ቁምፊዎች አይበልጥ።",
+      "passwordLettersDigits": "ፊደላትንና ቁጥሮችን ያካትቱ።",
+      "passwordsDontMatch": "የይለፍ ቃሎቹ አይመሳሰሉም።",
+      "displayNameRequired": "ስምዎን ያስገቡ።",
+      "displayNameTooLong": "ከ80 ቁምፊዎች አይበልጥ።"
+    }
+  },
+  "nav": {
+    "mainNavigation": "ዋና ማውጫ",
+    "openMenu": "ማውጫ ክፈት",
+    "userMenu": "የመለያ ማውጫ",
+    "dashboard": "ዳሽቦርድ",
+    "settings": "ቅንብሮች"
+  },
+  "workspace": {
+    "label": "የሥራ ቦታ",
+    "switch": "የሥራ ቦታ ቀይር",
+    "personal": "የግል የሥራ ቦታ",
+    "switched": "ወደ {name} ተቀይሯል",
+    "roles": {
+      "owner": "ባለቤት",
+      "admin": "አስተዳዳሪ",
+      "worship_leader": "የአምልኮ መሪ",
+      "operator": "ኦፕሬተር",
+      "musician": "ሙዚቀኛ",
+      "member": "አባል"
+    }
+  },
+  "dashboard": {
+    "title": "ዳሽቦርድ",
+    "greeting": "እንኳን ደህና መጡ፣ {name}",
+    "currentWorkspace": "የሥራ ቦታ፦ {workspace}",
+    "emptyTitle": "እስካሁን ምንም የለም",
+    "emptyBody": "መዝሙሮች፣ አገልግሎቶችና ቡድንዎ ሲጨመሩ እዚህ ይታያሉ። በመገለጫዎ ይጀምሩ።",
+    "emptyAction": "መገለጫዎን ያዘጋጁ"
+  },
+  "settings": {
+    "title": "ቅንብሮች",
+    "profileTitle": "መገለጫ",
+    "profileDescription": "ስምዎ ለቡድንዎ እንዴት እንደሚታይ።",
+    "displayName": "የሚታይ ስም",
+    "email": "ኢሜይል",
+    "languageTitle": "ቋንቋ",
+    "languageDescription": "መዝሙር ለማውጫዎችና ለመልዕክቶች የሚጠቀምበት ቋንቋ። መዝሙሮችዎ አይቀየሩም።",
+    "preferredLanguage": "የሚመርጡት ቋንቋ",
+    "profileSaved": "መገለጫው ተቀምጧል።"
+  },
+  "errorsPage": {
+    "notFoundTitle": "ገጹ አልተገኘም",
+    "notFoundBody": "የሚፈልጉት ገጽ የለም ወይም ተዛውሯል።",
+    "backHome": "ወደ መነሻ ገጽ",
+    "errorTitle": "የሆነ ችግር ተፈጥሯል",
+    "errorBody": "ይህን ገጽ መጫን አልተቻለም። ትንሽ ቆይተው እንደገና ይሞክሩ።"
+  }
+}

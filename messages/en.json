@@ -1,0 +1,159 @@
+{
+  "common": {
+    "appName": "Mezmur",
+    "tagline": "Discover. Prepare. Worship.",
+    "loading": "Loading…",
+    "retry": "Try again",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "close": "Close",
+    "signOut": "Sign out",
+    "language": "Language",
+    "changeLanguage": "Change language",
+    "skipToContent": "Skip to content",
+    "languages": {
+      "am": "አማርኛ",
+      "en": "English"
+    },
+    "pagination": {
+      "label": "Pagination",
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Page {page} of {total}"
+    },
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "rateLimited": "Too many attempts. Please wait a few minutes and try again.",
+      "notConfigured": "The server isn't configured yet (Supabase keys are missing)."
+    }
+  },
+  "metadata": {
+    "title": "Mezmur — Ethiopian Gospel lyrics, beautifully presented",
+    "description": "A worship lyrics platform for Ethiopian and Eritrean churches. Amharic first, English fully supported."
+  },
+  "home": {
+    "eyebrow": "Discover. Prepare. Worship.",
+    "heroTitle": "Ethiopian Gospel lyrics, beautifully presented",
+    "heroBody": "A worship lyrics platform for Ethiopian and Eritrean churches, at home and in the diaspora. Amharic first, English fully supported.",
+    "ctaRegister": "Create a free account",
+    "ctaLogin": "Sign in"
+  },
+  "auth": {
+    "email": "Email",
+    "password": "Password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "login": {
+      "title": "Sign in",
+      "subtitle": "Welcome back.",
+      "submit": "Sign in",
+      "forgot": "Forgot your password?",
+      "noAccount": "Don't have an account?",
+      "registerLink": "Create one"
+    },
+    "register": {
+      "title": "Create your account",
+      "subtitle": "Free for individuals. Your personal workspace is created automatically.",
+      "displayName": "Your name",
+      "passwordHint": "At least 8 characters, with letters and numbers.",
+      "submit": "Create account",
+      "haveAccount": "Already have an account?",
+      "loginLink": "Sign in"
+    },
+    "verify": {
+      "title": "Check your email",
+      "body": "We sent a confirmation link to {email}. Open it to activate your account.",
+      "bodyNoEmail": "We sent you a confirmation link. Open it to activate your account.",
+      "resend": "Resend email",
+      "resent": "If an account is waiting for confirmation, we've sent a new link.",
+      "backToLogin": "Back to sign in"
+    },
+    "forgot": {
+      "title": "Reset your password",
+      "body": "Enter your email and we'll send you a reset link.",
+      "submit": "Send reset link",
+      "sent": "If an account exists for that email, a reset link is on its way.",
+      "backToLogin": "Back to sign in"
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "newPassword": "New password",
+      "confirmPassword": "Confirm new password",
+      "submit": "Update password",
+      "noSession": "This reset link has expired or was already used. Request a new one.",
+      "requestNew": "Request a new link"
+    },
+    "notices": {
+      "confirmed": "Your email is confirmed. Welcome!",
+      "passwordUpdated": "Your password has been updated.",
+      "signedOut": "You've been signed out."
+    },
+    "errors": {
+      "invalidCredentials": "Incorrect email or password.",
+      "emailNotConfirmed": "Please confirm your email first. Check your inbox for the link.",
+      "weakPassword": "That password is too weak. Use at least 8 characters with letters and numbers.",
+      "linkInvalid": "That link is invalid or has expired.",
+      "samePassword": "Choose a password different from your current one."
+    },
+    "validation": {
+      "emailInvalid": "Enter a valid email address.",
+      "passwordRequired": "Enter your password.",
+      "passwordMin": "Use at least 8 characters.",
+      "passwordTooLong": "Use at most 72 characters.",
+      "passwordLettersDigits": "Include both letters and numbers.",
+      "passwordsDontMatch": "The passwords don't match.",
+      "displayNameRequired": "Enter your name.",
+      "displayNameTooLong": "Use at most 80 characters."
+    }
+  },
+  "nav": {
+    "mainNavigation": "Main navigation",
+    "openMenu": "Open menu",
+    "userMenu": "Account menu",
+    "dashboard": "Dashboard",
+    "settings": "Settings"
+  },
+  "workspace": {
+    "label": "Workspace",
+    "switch": "Switch workspace",
+    "personal": "Personal workspace",
+    "switched": "Switched to {name}",
+    "roles": {
+      "owner": "Owner",
+      "admin": "Admin",
+      "worship_leader": "Worship leader",
+      "operator": "Operator",
+      "musician": "Musician",
+      "member": "Member"
+    }
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "greeting": "Welcome, {name}",
+    "currentWorkspace": "Workspace: {workspace}",
+    "emptyTitle": "Nothing here yet",
+    "emptyBody": "Songs, services and your team will appear here as they're added. Start by setting up your profile.",
+    "emptyAction": "Set up your profile"
+  },
+  "settings": {
+    "title": "Settings",
+    "profileTitle": "Profile",
+    "profileDescription": "How your name appears to your team.",
+    "displayName": "Display name",
+    "email": "Email",
+    "languageTitle": "Language",
+    "languageDescription": "The language Mezmur uses for menus and messages. Your songs are never changed.",
+    "preferredLanguage": "Preferred language",
+    "profileSaved": "Profile saved."
+  },
+  "errorsPage": {
+    "notFoundTitle": "Page not found",
+    "notFoundBody": "The page you're looking for doesn't exist or has moved.",
+    "backHome": "Go home",
+    "errorTitle": "Something went wrong",
+    "errorBody": "We couldn't load this page. Try again in a moment."
+  }
+}
