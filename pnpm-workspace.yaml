@@ -1,0 +1,7 @@
+onlyBuiltDependencies:
+  - supabase
+ignoredBuiltDependencies:
+  - sharp
+  - unrs-resolver
+  - "@parcel/watcher"
+  - "@swc/core"

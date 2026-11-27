@@ -1,0 +1,82 @@
+# Mezmur · መዝሙር
+
+**Discover. Prepare. Worship. · ያግኙ። ያዘጋጁ። ያምልኩ።**
+
+A browser-based worship lyrics presentation platform for Ethiopian and Eritrean churches.
+Amharic first, English fully supported. See [`docs/SPEC.md`](docs/SPEC.md) for the full
+product specification and [`docs/PROGRESS.md`](docs/PROGRESS.md) for current status.
+
+## Stack (versions pinned at setup, 2026-11-27)
+
+| Concern                  | Choice                                                        | Version          |
+| ------------------------ | ------------------------------------------------------------- | ---------------- |
+| Runtime                  | Node.js                                                       | 22.x             |
+| Package manager          | pnpm                                                          | 10.28.0          |
+| Framework                | Next.js (App Router, Turbopack)                               | 16.4.6           |
+| UI library               | React                                                         | 19.3.1           |
+| Language                 | TypeScript (`strict`)                                         | 6.0.3            |
+| Styling                  | Tailwind CSS                                                  | 4.3.5            |
+| UI primitives            | Radix (`radix-ui`) + shadcn/ui-style components, lucide-react | 1.8.1 / 1.82.0   |
+| i18n                     | next-intl (`am` default, `en`)                                | 4.16.2           |
+| Backend                  | Supabase (`@supabase/ssr`, `@supabase/supabase-js`)           | 0.12.7 / 2.119.2 |
+| Local stack              | Supabase CLI (Postgres 17)                                    | 3.4.0            |
+| Validation / forms       | Zod, react-hook-form                                          | 4.6.7 / 7.92.0   |
+| Unit + integration tests | Vitest                                                        | 5.1.2            |
+| E2E tests                | Playwright                                                    | 1.63.0           |
+| Fonts                    | Noto Sans/Serif Ethiopic, Inter (OFL, self-hosted)            | fontsource 5.3.0 |
+
+## Getting started
+
+Prerequisites: Node 22, pnpm 10, and Docker (for the local Supabase stack).
+
+```bash
+pnpm install
+pnpm db:start                 # starts Postgres, Auth, Storage, Mailpit (first run pulls images)
+./scripts/write-local-env.sh  # writes .env.local from the running stack
+pnpm dev                      # http://localhost:3000
+```
+
+- Auth emails (sign-up confirmation, password reset) are caught by Mailpit at
+  <http://127.0.0.1:54324>.
+- `pnpm db:reset` re-applies every migration in `supabase/migrations` and `supabase/seed.sql`.
+- After changing the schema, run `pnpm db:types` to regenerate `lib/supabase/database.types.ts`.
+- Environment variables are documented in [`.env.example`](.env.example). The secret key is
+  server-only and must never get a `NEXT_PUBLIC_` prefix.
+
+## Scripts
+
+| Script                                                | What it does                                                    |
+| ----------------------------------------------------- | --------------------------------------------------------------- |
+| `pnpm dev` / `pnpm build` / `pnpm start`              | Next.js dev server / production build / serve the build         |
+| `pnpm lint`                                           | ESLint (zero warnings allowed)                                  |
+| `pnpm typecheck`                                      | Generates Next route types, then `tsc --noEmit`                 |
+| `pnpm format` / `pnpm format:check`                   | Prettier                                                        |
+| `pnpm test`                                           | Unit tests (Vitest, jsdom)                                      |
+| `pnpm test:integration`                               | RLS/integration tests against the local Supabase stack          |
+| `pnpm test:e2e`                                       | Playwright E2E (starts `pnpm dev`, or `pnpm start` when `CI=1`) |
+| `pnpm db:start` / `db:stop` / `db:reset` / `db:types` | Local Supabase helpers                                          |
+
+CI (`.github/workflows/ci.yml`) runs format, lint, typecheck and unit tests, then starts the
+Supabase CLI stack and runs the integration and E2E suites against a production build.
+
+## Project layout
+
+```
+app/[locale]/(marketing)   landing page            app/[locale]/(auth)   login, register, verify, reset
+app/[locale]/(app)         signed-in app shell     app/auth/confirm      email-link handler
+components/ui              design-system primitives (Button, Dialog, Select, Table, …)
+components/layout          app shell, workspace + language switchers
+i18n/, messages/           next-intl routing and am/en catalogues
+lib/                       auth, supabase clients, validation, rate limiting, security headers
+supabase/migrations        schema + RLS (the only way the schema changes)
+tests/unit | integration | e2e
+docs/                      SPEC, PROGRESS, DECISIONS
+```
+
+## Working on this repo
+
+Every session starts by reading `docs/SPEC.md`, `docs/PROGRESS.md` and `docs/DECISIONS.md`
+(see Spec §0). Record decisions in `DECISIONS.md` and progress in `PROGRESS.md`.
+
+Fonts in `assets/fonts` are licensed under the SIL Open Font License (see the `OFL-*.txt`
+files next to them).
