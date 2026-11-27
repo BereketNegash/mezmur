@@ -1,0 +1,229 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/*
+ * Mezmur design tokens (Spec §7). Dark-first; `[data-theme="light"]` switches a subtree
+ * (marketing pages, reading mode) to the light palette. Components use the Tailwind
+ * names mapped in `@theme inline` below, never raw colours.
+ *
+ * Spacing follows Tailwind's 4px base scale (`--spacing: 0.25rem`).
+ */
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Surfaces: deep navy → charcoal */
+  --surface: #0b1020;
+  --surface-sunken: #070b17;
+  --surface-elevated: #111a2e;
+  --surface-overlay: #18223a;
+  --surface-hover: #1c2742;
+
+  --border: #26324d;
+  --border-strong: #3a4766;
+
+  --text-primary: #e9edf6;
+  --text-secondary: #b9c2d6;
+  --text-muted: #8f9ab2;
+  --text-inverse: #0b1020;
+
+  /* One restrained accent (indigo → violet). Gold is for rare highlights only. */
+  --accent: #5b5bd6;
+  --accent-hover: #6e6ade;
+  --accent-foreground: #ffffff;
+  --accent-soft: rgb(110 106 222 / 0.16);
+  --accent-text: #a9abff;
+  --gold: #d8b45a;
+
+  --success: #46c37b;
+  --success-soft: rgb(70 195 123 / 0.14);
+  --warning: #e3a43a;
+  --warning-soft: rgb(227 164 58 / 0.14);
+  --danger: #f2615a;
+  --danger-solid: #c93a35;
+  --danger-soft: rgb(242 97 90 / 0.14);
+
+  --ring: #8d8dff;
+
+  --elevation-sm: 0 1px 2px rgb(0 0 0 / 0.35);
+  --elevation-md: 0 4px 16px -2px rgb(0 0 0 / 0.45);
+  --elevation-lg: 0 18px 48px -12px rgb(0 0 0 / 0.6);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --surface: #f8f7f3;
+  --surface-sunken: #efede6;
+  --surface-elevated: #ffffff;
+  --surface-overlay: #ffffff;
+  --surface-hover: #ecebe5;
+
+  --border: #e0ddd3;
+  --border-strong: #c9c5b8;
+
+  --text-primary: #161b2b;
+  --text-secondary: #3f4659;
+  --text-muted: #5f6678;
+  --text-inverse: #ffffff;
+
+  --accent: #4b4bc4;
+  --accent-hover: #3f3fae;
+  --accent-foreground: #ffffff;
+  --accent-soft: rgb(75 75 196 / 0.1);
+  --accent-text: #3f3fae;
+  --gold: #82621a;
+
+  --success: #1d7f48;
+  --success-soft: rgb(29 127 72 / 0.1);
+  --warning: #93600a;
+  --warning-soft: rgb(147 96 10 / 0.1);
+  --danger: #b4302b;
+  --danger-solid: #b4302b;
+  --danger-soft: rgb(180 48 43 / 0.08);
+
+  --ring: #4b4bc4;
+
+  --elevation-sm: 0 1px 2px rgb(22 27 43 / 0.08);
+  --elevation-md: 0 4px 16px -4px rgb(22 27 43 / 0.12);
+  --elevation-lg: 0 18px 48px -12px rgb(22 27 43 / 0.2);
+}
+
+:root {
+  /* Motion durations (radius and easing scales are defined in @theme below) */
+  --duration-fast: 100ms;
+  --duration-base: 200ms;
+  --duration-slow: 300ms;
+
+  /* Z-index layers */
+  --z-base: 0;
+  --z-sticky: 20;
+  --z-dropdown: 40;
+  --z-overlay: 50;
+  --z-modal: 60;
+  --z-toast: 70;
+  --z-tooltip: 80;
+
+  /* Line heights: Ethiopic needs more room than Latin (never clip or overlap). */
+  --leading-body-ethiopic: 1.75;
+  --leading-body-latin: 1.55;
+  --leading-heading-ethiopic: 1.4;
+  --leading-heading-latin: 1.2;
+}
+
+@theme inline {
+  --color-surface: var(--surface);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-surface-overlay: var(--surface-overlay);
+  --color-surface-hover: var(--surface-hover);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-text-inverse: var(--text-inverse);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-text: var(--accent-text);
+  --color-gold: var(--gold);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-solid: var(--danger-solid);
+  --color-danger-soft: var(--danger-soft);
+  --color-ring: var(--ring);
+
+  --shadow-sm: var(--elevation-sm);
+  --shadow-md: var(--elevation-md);
+  --shadow-lg: var(--elevation-lg);
+
+  /* Latin glyphs come from Inter; the browser falls back to Noto for Ethiopic. */
+  --font-sans:
+    var(--font-inter), var(--font-noto-sans-ethiopic), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-noto-serif-ethiopic), ui-serif, Georgia, serif;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --text-4xl: 2.25rem;
+  --text-5xl: 3rem;
+}
+
+@theme {
+  /* Radius scale */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--surface);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    line-height: var(--leading-body-latin);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :lang(am) body,
+  body:lang(am) {
+    line-height: var(--leading-body-ethiopic);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    line-height: var(--leading-heading-latin);
+    text-wrap: balance;
+  }
+
+  :lang(am) :is(h1, h2, h3, h4) {
+    line-height: var(--leading-heading-ethiopic);
+  }
+
+  /* Visible focus for keyboard users everywhere. */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--accent-soft);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
