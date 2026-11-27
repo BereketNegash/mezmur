@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="am">
+  <body
+    style="
+      font-family: &quot;Noto Sans Ethiopic&quot;, &quot;Nyala&quot;, Arial, sans-serif;
+      line-height: 1.7;
+      color: #1b2030;
+    "
+  >
+    <h2>የይለፍ ቃል መቀየሪያ</h2>
+    <p>አዲስ የይለፍ ቃል ለማዘጋጀት ከታች ያለውን ማስፈንጠሪያ ይጫኑ።</p>
+    <h2 lang="en">Reset your password</h2>
+    <p lang="en">Use the link below to choose a new password.</p>
+    <p>
+      <a
+        href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/reset-password"
+        style="
+          display: inline-block;
+          padding: 10px 18px;
+          background: #5b5bd6;
+          color: #fff;
+          border-radius: 8px;
+          text-decoration: none;
+        "
+        >ይቀይሩ / Reset password</a
+      >
+    </p>
+    <p style="color: #6b7280; font-size: 13px">
+      ይህን ያልጠየቁ ከሆነ ይህን ኢሜይል ችላ ይበሉ። If you didn't request this, you can ignore this email.
+    </p>
+  </body>
+</html>

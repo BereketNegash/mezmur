@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="am">
+  <body
+    style="
+      font-family: &quot;Noto Sans Ethiopic&quot;, &quot;Nyala&quot;, Arial, sans-serif;
+      line-height: 1.7;
+      color: #1b2030;
+    "
+  >
+    <h2>ወደ መዝሙር እንኳን ደህና መጡ</h2>
+    <p>መለያዎን ለማረጋገጥ ከታች ያለውን ማስፈንጠሪያ ይጫኑ።</p>
+    <h2 lang="en">Welcome to Mezmur</h2>
+    <p lang="en">Confirm your email address to finish creating your account.</p>
+    <p>
+      <a
+        href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/dashboard"
+        style="
+          display: inline-block;
+          padding: 10px 18px;
+          background: #5b5bd6;
+          color: #fff;
+          border-radius: 8px;
+          text-decoration: none;
+        "
+        >ያረጋግጡ / Confirm email</a
+      >
+    </p>
+    <p style="color: #6b7280; font-size: 13px">
+      ይህን ያልጠየቁ ከሆነ ይህን ኢሜይል ችላ ይበሉ። If you didn't sign up, you can ignore this email.
+    </p>
+  </body>
+</html>
