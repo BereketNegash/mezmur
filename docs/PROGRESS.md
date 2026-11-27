@@ -34,7 +34,7 @@
 
 ## M0 task checklist
 
-- [x] Repo + tooling + CI (workflow written; not yet run on GitHub, see known issues)
+- [x] Repo + tooling + CI (pushed to GitHub; first CI run not yet confirmed, see known issues)
 - [x] Design tokens, fonts, core UI components (Combobox deferred to M1, see DECISIONS)
 - [x] i18n (am/en)
 - [x] Supabase local stack + M0 migrations + RLS
@@ -85,7 +85,7 @@
 
 **Known issues / follow-ups**
 
-- The repository has **no git remote**, so commits exist only in this container. The CI workflow has therefore **never run on GitHub**; it was verified only by running the same commands locally.
+- Pushed to GitHub as `BereketNegash/mezmur` (private) on 2026-11-27. The push to `main` triggers the first CI run, but its result hasn't been checked from a session yet (no GitHub API access here). Next session: confirm it's green in the repo's Actions tab, or fix it.
 - Church creation, invites UI and members screen are M3. Until then the workspace switcher only ever lists the personal workspace (it reads real memberships).
 - Landing page is intentionally minimal; the full marketing site, pricing and legal pages are M5.
 - CSP still allows `'unsafe-inline'` scripts (nonce/SRI hardening in M7).
@@ -108,6 +108,6 @@
 - [ ] Public library + moderation + takedowns + audit log
 - [ ] Platform admin dashboard
 - [ ] Marketing site + pricing + legal placeholders (am/en)
-- [ ] Unit, integration, and E2E tests running in CI (workflow written; not yet run on GitHub)
+- [ ] Unit, integration, and E2E tests running in CI (workflow pushed; first run not yet confirmed)
 - [ ] README, ARCHITECTURE, DEPLOYMENT, `.env.example` (README + .env.example done)
 - [ ] Remaining tasks and required external credentials list
