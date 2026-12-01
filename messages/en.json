@@ -40,7 +40,9 @@
     "heroTitle": "Ethiopian Gospel lyrics, beautifully presented",
     "heroBody": "A worship lyrics platform for Ethiopian and Eritrean churches, at home and in the diaspora. Amharic first, English fully supported.",
     "ctaRegister": "Create a free account",
-    "ctaLogin": "Sign in"
+    "ctaLogin": "Sign in",
+    "ctaBrowse": "Find songs and present — no account needed",
+    "ctaStudio": "Open the Worship Studio"
   },
   "auth": {
     "email": "Email",
@@ -801,5 +803,14 @@
     "draftDiscard": "Discard my draft",
     "draftRestored": "Your offline changes were restored and saved.",
     "draftDiscarded": "Draft discarded."
+  },
+  "guest": {
+    "banner": "You're browsing the public song library. Anyone can find these songs and present them — no account needed.",
+    "bannerCta": "Want to add your own songs, keep favourites or plan services? Register free.",
+    "register": "Register free",
+    "signIn": "Sign in",
+    "studioName": "Guest",
+    "addOwn": "Register to add your own songs",
+    "songs": "Songs"
   }
 }

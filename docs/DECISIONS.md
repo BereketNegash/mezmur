@@ -161,3 +161,10 @@ One line per decision: **what** — _why_. Newest at the bottom of each section.
 - **Reconnect rule: server wins; the offline version is kept as a draft in IndexedDB with "Use my offline changes" / "Discard"** — Spec §9.8 exactly; the draft survives reloads until the user decides.
 - **Moving backgrounds are seamless loops drawn on a small canvas (≤ 640 px long side, 30 fps, scaled up), not video files** — original artwork, a few KB of code, sharp at any screen shape, work offline with nothing to download, and light enough for old laptops; churches that want real footage can upload their own looping videos. The built-in count now exceeds the spec's "15–20" by the six moving loops (owner request).
 - **The studio opens even if church themes/backgrounds can't be loaded (built-in looks only), logging why** — presenting must not fail because of optional extras; the log names the usual cause (a local database missing a migration: run `pnpm db:reset`).
+
+## Guest access (session 9)
+
+- **No account needed to search, read and present public songs; an account is needed to add songs and for everything personal or church-wide** — owner request; the spec's free tier already includes reading the public library, and presenting public songs costs nothing to serve. One list of sign-in rules (`lib/auth/routes.ts`) drives the proxy; each page still checks on the server.
+- **Guests use the same `/studio/quick` with a guest workspace id; their set and look stay in this browser only** — no account, nothing stored on the server; the same studio code path.
+- **Guest server actions return only public, approved songs (database rules plus an explicit filter) in plain section order, rate-limited per IP** — they are open endpoints now; per-IP limits are generous because whole congregations share one address.
+- **The signed-in `(app)` layout shows a simple guest top bar when nobody is signed in instead of redirecting** — the library and song pages serve both; account-only pages redirect via the proxy and `requireUser`.

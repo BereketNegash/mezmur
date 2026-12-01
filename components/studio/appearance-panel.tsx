@@ -146,6 +146,7 @@ export function AppearancePanel({
   media,
   setMedia,
   permissions,
+  churchMedia = true,
   onTheme,
   onLinesPerSlide,
 }: {
@@ -157,6 +158,8 @@ export function AppearancePanel({
   media: StudioMedia;
   setMedia: (update: (m: StudioMedia) => StudioMedia) => void;
   permissions: MediaPermissions;
+  /** Saved church themes and uploaded backgrounds (hidden for guests). */
+  churchMedia?: boolean;
   onTheme: (theme: Theme) => void;
   onLinesPerSlide: (lines: number) => void;
 }) {
@@ -203,16 +206,18 @@ export function AppearancePanel({
 
   return (
     <div className="min-h-0 overflow-y-auto" data-testid="appearance-panel">
-      <Section title={t("churchThemes")}>
-        <ChurchThemes
-          organizationId={organizationId}
-          theme={theme}
-          media={media}
-          setMedia={setMedia}
-          permissions={permissions}
-          onApply={onTheme}
-        />
-      </Section>
+      {churchMedia ? (
+        <Section title={t("churchThemes")}>
+          <ChurchThemes
+            organizationId={organizationId}
+            theme={theme}
+            media={media}
+            setMedia={setMedia}
+            permissions={permissions}
+            onApply={onTheme}
+          />
+        </Section>
+      ) : null}
 
       <Section title={t("theme")}>
         <div className="grid grid-cols-2 gap-1.5">
@@ -241,14 +246,16 @@ export function AppearancePanel({
       </Section>
 
       <Section title={t("background")}>
-        <ChurchBackgrounds
-          organizationId={organizationId}
-          theme={theme}
-          media={media}
-          setMedia={setMedia}
-          permissions={permissions}
-          onSelect={chooseBackground}
-        />
+        {churchMedia ? (
+          <ChurchBackgrounds
+            organizationId={organizationId}
+            theme={theme}
+            media={media}
+            setMedia={setMedia}
+            permissions={permissions}
+            onSelect={chooseBackground}
+          />
+        ) : null}
         {BACKGROUND_CATEGORIES.map((category) => (
           <div key={category} className="grid gap-1">
             <span className="text-[11px] text-text-muted">{t(`categories.${category}`)}</span>

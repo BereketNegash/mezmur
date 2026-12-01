@@ -2,19 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import createIntlMiddleware from "next-intl/middleware";
 
 import { isAppLocale, routing } from "@/i18n/routing";
+import { requiresSignIn, studioRequiresSignIn } from "@/lib/auth/routes";
 import { refreshSession } from "@/lib/supabase/proxy";
 
 const intl = createIntlMiddleware(routing);
 
-/** Paths (after the locale prefix) that need a signed-in user. */
-const PROTECTED_PREFIXES = [
-  "/dashboard",
-  "/library",
-  "/songs",
-  "/settings",
-  "/church",
-  "/services",
-];
 /** Paths a signed-in user doesn't need; they're sent to the dashboard. */
 const GUEST_ONLY_PREFIXES = ["/login", "/register"];
 
@@ -48,7 +40,7 @@ export async function proxy(request: NextRequest) {
   const { locale, rest } = splitLocale(request.nextUrl.pathname);
   const activeLocale = locale ?? routing.defaultLocale;
 
-  if (!userId && matches(rest, PROTECTED_PREFIXES)) {
+  if (!userId && requiresSignIn(rest)) {
     const url = request.nextUrl.clone();
     url.pathname = `/${activeLocale}/login`;
     url.search = `?next=${encodeURIComponent(request.nextUrl.pathname + request.nextUrl.search)}`;
@@ -68,8 +60,9 @@ export async function proxy(request: NextRequest) {
 }
 
 /**
- * Studio: signed-in users only (session refreshed here). Display: no session needed — it
- * only shows what the presenter window on the same computer sends it.
+ * Studio: signed-in users, except the quick studio which guests may use with public songs
+ * (session refreshed here). Display: no session needed — it only shows what the presenter
+ * window on the same computer sends it.
  */
 async function unlocalized(request: NextRequest) {
   const response = NextResponse.next();
@@ -77,7 +70,7 @@ async function unlocalized(request: NextRequest) {
   if (request.nextUrl.pathname.startsWith("/display")) return response;
 
   const { userId } = await refreshSession(request, response);
-  if (!userId) {
+  if (!userId && studioRequiresSignIn(request.nextUrl.pathname)) {
     const cookieLocale = request.cookies.get("NEXT_LOCALE")?.value;
     const locale = isAppLocale(cookieLocale) ? cookieLocale : routing.defaultLocale;
     const url = request.nextUrl.clone();

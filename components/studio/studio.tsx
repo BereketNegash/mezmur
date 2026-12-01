@@ -93,6 +93,7 @@ export function Studio({
   media: initialMedia,
   permissions,
   offline = null,
+  guest = false,
 }: {
   workspace: { id: string; name: string; logoText: string; canEdit: boolean };
   /** A planned service to present; null for the quick set. */
@@ -103,6 +104,8 @@ export function Studio({
   permissions: MediaPermissions;
   /** Presenting a downloaded service: songs come from the package, never the server. */
   offline?: { songs: PresentationSong[] } | null;
+  /** No account: public songs and built-in looks only. */
+  guest?: boolean;
 }) {
   const t = useTranslations("studio");
   const tPlanner = useTranslations("planner");
@@ -200,13 +203,13 @@ export function Studio({
     async (ids: string[]) => {
       if (ids.length === 0 || offline) return;
       try {
-        const loaded = await loadSongsForPresentation(ids, workspace.id);
+        const loaded = await loadSongsForPresentation(ids, guest ? null : workspace.id);
         setSongs((prev) => ({ ...prev, ...Object.fromEntries(loaded.map((s) => [s.id, s])) }));
       } catch {
         // Offline or server unreachable: keep presenting from the cached copy.
       }
     },
-    [workspace.id, offline],
+    [workspace.id, offline, guest],
   );
 
   const entryIds = entries.flatMap((e) => (e.kind === "song" ? [e.songId] : [])).join(",");
@@ -458,6 +461,7 @@ export function Studio({
             onMove={(from, to) => setEntries((prev) => moveItem(prev, from, to))}
             onRemove={(index) => setEntries((prev) => prev.filter((_, i) => i !== index))}
             offline={Boolean(offline)}
+            guest={guest}
           />
 
           <main className="flex min-h-0 flex-col">
@@ -527,6 +531,7 @@ export function Studio({
                 media={media}
                 setMedia={setMedia}
                 permissions={permissions}
+                churchMedia={!guest}
                 onTheme={(theme: Theme) => dispatch({ type: "setTheme", theme })}
                 onLinesPerSlide={setLinesPerSlide}
               />

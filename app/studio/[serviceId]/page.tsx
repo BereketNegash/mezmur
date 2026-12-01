@@ -5,7 +5,7 @@ import { z } from "zod";
 import { Studio } from "@/components/studio/studio";
 import { getCurrentUser } from "@/lib/auth/session";
 import { canEditIn } from "@/lib/songs/queries";
-import { getStudioMedia } from "@/lib/media/queries";
+import { getStudioMedia, type StudioMedia } from "@/lib/media/queries";
 import { loadServiceForStudio } from "@/lib/studio/service";
 import type { OrgRole } from "@/lib/workspaces/queries";
 import { getMyWorkspaces, resolveActiveWorkspace } from "@/lib/workspaces/queries";
@@ -14,6 +14,16 @@ import { getMyWorkspaces, resolveActiveWorkspace } from "@/lib/workspaces/querie
  * Worship Studio. `/studio/quick` is an ad-hoc set kept in this browser for the active
  * workspace; `/studio/<service id>` presents a planned service of the service's church.
  */
+const GUEST_MEDIA: StudioMedia = {
+  uploads: [],
+  favorites: [],
+  themes: [],
+  defaultThemeId: null,
+  logoUrl: null,
+  usage: { used: 0, limit: 0 },
+  limits: { imageBytes: 0, videoBytes: 0, videoBackgrounds: false },
+};
+
 function permissionsFor(role: OrgRole | null) {
   const has = (...roles: OrgRole[]) => Boolean(role && roles.includes(role));
   return {
@@ -32,8 +42,23 @@ export default async function StudioPage({
   if (!isQuick && !z.uuid().safeParse(serviceId).success) notFound();
 
   const user = await getCurrentUser();
-  if (!user) redirect(`/${await getLocale()}/login?next=/studio/${serviceId}`);
   const t = await getTranslations("workspace");
+  // Guests may present public songs in the quick studio (no account, built-in looks only).
+  if (!user && isQuick) {
+    const add = z.uuid().safeParse((await searchParams).add);
+    const tGuest = await getTranslations("guest");
+    return (
+      <Studio
+        workspace={{ id: "guest", name: tGuest("studioName"), logoText: "", canEdit: false }}
+        service={null}
+        addSongId={add.success ? add.data : null}
+        media={GUEST_MEDIA}
+        permissions={permissionsFor(null)}
+        guest
+      />
+    );
+  }
+  if (!user) redirect(`/${await getLocale()}/login?next=/studio/${serviceId}`);
 
   if (!isQuick) {
     const service = await loadServiceForStudio(serviceId, user.id);

@@ -295,6 +295,26 @@
 
 **Next task:** M5 — Billing and entitlements (owner decisions on payment providers first; see Concerns #5).
 
+### Session 9 — 2026-12-01 (owner request: no account needed to find and present public songs)
+
+**Finished:**
+
+- Anyone, signed in or not, can search the public library, read public songs and present them in the Worship Studio (`/studio/quick`) with the built-in themes and moving backgrounds, on a second screen too. Only adding/importing/editing songs, favourites, churches, services, uploads and offline downloads need an account (`lib/auth/routes.ts` decides; pages check again).
+- Guest top bar (`components/layout/guest-shell.tsx`): Songs, Worship Studio, language, Sign in, Register. Home page: "Find songs and present — no account needed" + "Open the Worship Studio". Library: public songs only + "register free to add your own songs" banner. Studio: "Register to add your own songs" instead of New song; no church themes/backgrounds.
+- Server: guest studio search and song loading return public, approved songs only (RLS + explicit filter), rate-limited per IP (`guestStudioPerIp`, 600 per 10 min).
+- Earlier the same day: the studio now opens even if church themes/backgrounds can't load (owner's "This page couldn't load" — a local database missing the M3 migration).
+
+**Tests (final run, all fresh, this session):**
+
+- `pnpm format:check` clean · `pnpm lint` 0 errors / 0 warnings · `pnpm typecheck` clean · `pnpm build` compiled successfully
+- `pnpm test` → **18 files, 313/313 passed** (new: who-needs-an-account rules 4)
+- `pnpm test:integration` → **5 files, 121/121 passed** (anon access to public songs and nothing else was already covered)
+- `CI=1 pnpm test:e2e` (production build) → **31/31 passed** (new: guest finds and presents a public song; adding songs/personal pages ask to sign in; private songs stay invisible to guests even by direct link or `?add=`; signed-in users keep their full library)
+
+**Note for the owner:** the public library only contains songs whose rights are confirmed (today the three demo songs). It grows as songs with written permission or in the public domain are added (moderation is M6).
+
+**Next task:** M5 — Billing and entitlements (waiting for the owner's payment-provider decision).
+
 ## Deliverables checklist (Spec §13)
 
 - [ ] Source code, typed and linted (ongoing; clean as of M0)

@@ -57,10 +57,13 @@ export function SongReader({
   song,
   canEdit,
   isDemo,
+  signedIn = true,
 }: {
   song: SongDetail;
   canEdit: boolean;
   isDemo: boolean;
+  /** Guests can read and present; favourites and history need an account. */
+  signedIn?: boolean;
 }) {
   const t = useTranslations();
   const sectionName = useSectionName();
@@ -76,8 +79,8 @@ export function SongReader({
       readStored(FONT_KEY, 20, (v) => (Number(v) >= MIN && Number(v) <= MAX ? Number(v) : null)),
     );
     setLight(readStored(THEME_KEY, false, (v) => v === "light"));
-    void touchRecentSongAction(song.id);
-  }, [song.id]);
+    if (signedIn) void touchRecentSongAction(song.id);
+  }, [song.id, signedIn]);
 
   const changeSize = (delta: number) => {
     const next = Math.min(MAX, Math.max(MIN, fontSize + delta));
@@ -184,18 +187,20 @@ export function SongReader({
           >
             {light ? <MoonIcon /> : <SunIcon />}
           </IconButton>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="ml-auto"
-            onClick={toggleFavorite}
-            disabled={pending}
-            aria-pressed={favorite}
-            data-testid="favorite-toggle"
-          >
-            <HeartIcon aria-hidden className={cn(favorite && "fill-current text-accent-text")} />
-            {favorite ? t("song.removeFavorite") : t("song.addFavorite")}
-          </Button>
+          {signedIn ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="ml-auto"
+              onClick={toggleFavorite}
+              disabled={pending}
+              aria-pressed={favorite}
+              data-testid="favorite-toggle"
+            >
+              <HeartIcon aria-hidden className={cn(favorite && "fill-current text-accent-text")} />
+              {favorite ? t("song.removeFavorite") : t("song.addFavorite")}
+            </Button>
+          ) : null}
         </div>
 
         {customOrder ? (

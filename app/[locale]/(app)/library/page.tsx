@@ -11,7 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/states";
 import { Link } from "@/i18n/navigation";
 import { type AppLocale } from "@/i18n/routing";
-import { requireUser } from "@/lib/auth/session";
+import { getCurrentUser } from "@/lib/auth/session";
 import {
   canEditIn,
   getCatalogOptions,
@@ -50,21 +50,28 @@ export default async function LibraryPage({
   const { locale } = await params;
   setRequestLocale(locale as AppLocale);
   const t = await getTranslations("library");
-  const user = await requireUser(locale as AppLocale);
-  const query = libraryParamsSchema.parse(await searchParams);
+  const user = await getCurrentUser();
+  const parsed = libraryParamsSchema.parse(await searchParams);
+  // Guests see the public library only (no favourites, no workspaces).
+  const query: LibraryParams = user ? parsed : { ...parsed, scope: "public", fav: false };
 
-  const workspaces = await getMyWorkspaces(user.id);
-  const active = await resolveActiveWorkspace(workspaces);
-  const { scope, organization } = scopeOrganization(query.scope, workspaces, active);
+  const workspaces = user ? await getMyWorkspaces(user.id) : [];
+  const active = user ? await resolveActiveWorkspace(workspaces) : null;
+  const { scope, organization } = user
+    ? scopeOrganization(query.scope, workspaces, active)
+    : { scope: "public" as const, organization: null };
   const hasChurch = workspaces.some((w) => w.type === "church");
   const canEdit = scope !== "public" && canEditIn(organization);
   const catalog = await getCatalogOptions(organization?.id ?? null);
 
-  const tabs: { scope: LibraryScope; label: string }[] = [
-    { scope: "mine", label: t("scopes.mine") },
-    ...(hasChurch ? [{ scope: "church" as const, label: t("scopes.church") }] : []),
-    { scope: "public", label: t("scopes.public") },
-  ];
+  const tabs: { scope: LibraryScope; label: string }[] = user
+    ? [
+        { scope: "mine", label: t("scopes.mine") },
+        ...(hasChurch ? [{ scope: "church" as const, label: t("scopes.church") }] : []),
+        { scope: "public", label: t("scopes.public") },
+      ]
+    : [];
+  const tGuest = await getTranslations("guest");
 
   return (
     <div className="grid gap-5">
@@ -92,30 +99,47 @@ export default async function LibraryPage({
         ) : null}
       </div>
 
-      <nav aria-label={t("scopes.label")} className="-mx-1 overflow-x-auto px-1">
-        <ul className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface-sunken p-1">
-          {tabs.map((tab) => (
-            <li key={tab.scope}>
-              <Link
-                href={hrefWith({}, { scope: tab.scope === "mine" ? undefined : tab.scope })}
-                aria-current={tab.scope === scope ? "page" : undefined}
-                className={cn(
-                  "inline-flex h-8 items-center rounded-md px-3 text-sm font-medium whitespace-nowrap text-text-secondary transition-colors hover:text-text-primary",
-                  tab.scope === scope && "bg-surface-elevated text-text-primary shadow-sm",
-                )}
-              >
-                {tab.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      {!user ? (
+        <div
+          className="flex flex-wrap items-center gap-3 rounded-lg border border-accent/30 bg-accent-soft px-4 py-3"
+          data-testid="guest-banner"
+        >
+          <p className="min-w-0 flex-1 text-sm">
+            <span className="block font-medium text-text-primary">{tGuest("banner")}</span>
+            <span className="text-text-secondary">{tGuest("bannerCta")}</span>
+          </p>
+          <Link href="/register" className={buttonVariants({ size: "sm" })}>
+            {tGuest("register")}
+          </Link>
+        </div>
+      ) : null}
+
+      {tabs.length ? (
+        <nav aria-label={t("scopes.label")} className="-mx-1 overflow-x-auto px-1">
+          <ul className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface-sunken p-1">
+            {tabs.map((tab) => (
+              <li key={tab.scope}>
+                <Link
+                  href={hrefWith({}, { scope: tab.scope === "mine" ? undefined : tab.scope })}
+                  aria-current={tab.scope === scope ? "page" : undefined}
+                  className={cn(
+                    "inline-flex h-8 items-center rounded-md px-3 text-sm font-medium whitespace-nowrap text-text-secondary transition-colors hover:text-text-primary",
+                    tab.scope === scope && "bg-surface-elevated text-text-primary shadow-sm",
+                  )}
+                >
+                  {tab.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ) : null}
 
       <LibraryControls
         categories={catalog.categories}
         artists={catalog.artists}
         albums={catalog.albums}
-        showFavorites
+        showFavorites={Boolean(user)}
       />
 
       <Suspense key={JSON.stringify(query)} fallback={<ResultsSkeleton />}>

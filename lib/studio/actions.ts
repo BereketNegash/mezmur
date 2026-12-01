@@ -3,6 +3,8 @@
 import { z } from "zod";
 
 import { getCurrentUser } from "@/lib/auth/session";
+import { clientIp } from "@/lib/http/request";
+import { checkRateLimits } from "@/lib/rate-limit";
 import type { SlideSection } from "@/lib/slides/engine";
 import { createClient } from "@/lib/supabase/server";
 
@@ -25,23 +27,34 @@ export interface PresentationSong {
 
 const uuid = z.uuid();
 
-/** Quick search in the studio: the workspace's songs first, then the public library. */
+/** Guests (no account) may search and present public songs only, within a per-IP limit. */
+async function guestAllowed(): Promise<boolean> {
+  return checkRateLimits([{ policy: "guestStudioPerIp", subject: await clientIp() }]);
+}
+
+/**
+ * Quick search in the studio: the workspace's songs first, then the public library.
+ * Guests (`organizationId` null, no account) search the public library only.
+ */
 export async function studioSearchAction(
   query: string,
-  organizationId: string,
+  organizationId: string | null,
 ): Promise<StudioSearchResult[]> {
-  if (!uuid.safeParse(organizationId).success || !(await getCurrentUser())) return [];
+  const user = await getCurrentUser();
+  if (user ? !uuid.safeParse(organizationId).success : !(await guestAllowed())) return [];
   const supabase = await createClient();
-  const q = query.slice(0, 200);
+  const q = String(query).slice(0, 200);
   const sort = q ? "relevance" : "title";
   const [own, pub] = await Promise.all([
-    supabase.rpc("search_songs", {
-      p_query: q,
-      p_organization_id: organizationId,
-      p_limit: 8,
-      p_sort: sort,
-    }),
-    supabase.rpc("search_songs", { p_query: q, p_limit: 6, p_sort: sort }),
+    user && organizationId
+      ? supabase.rpc("search_songs", {
+          p_query: q,
+          p_organization_id: organizationId,
+          p_limit: 8,
+          p_sort: sort,
+        })
+      : Promise.resolve({ data: [] as never[] }),
+    supabase.rpc("search_songs", { p_query: q, p_limit: user ? 6 : 12, p_sort: sort }),
   ]);
   const map = (rows: typeof own.data, isPublic: boolean): StudioSearchResult[] =>
     (rows ?? []).map((r) => ({
@@ -60,11 +73,13 @@ export async function studioSearchAction(
  */
 export async function loadSongsForPresentation(
   songIds: string[],
-  organizationId: string,
+  organizationId: string | null,
 ): Promise<PresentationSong[]> {
   const ids = [...new Set(songIds)].filter((id) => uuid.safeParse(id).success).slice(0, 100);
-  if (!ids.length || !uuid.safeParse(organizationId).success || !(await getCurrentUser()))
-    return [];
+  if (!ids.length) return [];
+  const user = await getCurrentUser();
+  if (!user) return loadPublicSongs(ids);
+  if (!uuid.safeParse(organizationId).success) return [];
   const supabase = await createClient();
   const [songs, arrangements] = await Promise.all([
     supabase
@@ -103,6 +118,36 @@ export async function loadSongsForPresentation(
         : [],
     };
   });
+}
+
+/** Guests: public, approved songs only, in their plain section order. */
+async function loadPublicSongs(ids: string[]): Promise<PresentationSong[]> {
+  if (!(await guestAllowed())) return [];
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("songs")
+    .select(
+      "id, title_am, title_en, language, song_sections(id, type, number, label, lyrics, sort_order)",
+    )
+    .in("id", ids)
+    .eq("visibility", "public")
+    .eq("status", "approved")
+    .order("sort_order", { referencedTable: "song_sections" });
+  if (error) throw error;
+  return (data ?? []).map((song) => ({
+    id: song.id,
+    title: song.title_am,
+    titleEn: song.title_en,
+    lang: song.language === "en" ? "en" : "am",
+    sections: song.song_sections.map((s) => ({
+      id: s.id,
+      type: s.type,
+      number: s.number,
+      label: s.label,
+      lyrics: s.lyrics,
+    })),
+    arrangement: [],
+  }));
 }
 
 const sequenceSchema = z.array(z.uuid()).max(200);

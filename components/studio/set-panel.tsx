@@ -51,6 +51,7 @@ export function SetPanel({
   onMove,
   onRemove,
   offline = false,
+  guest = false,
 }: {
   items: PresenterItem[];
   selectedItem: number;
@@ -62,9 +63,12 @@ export function SetPanel({
   onRemove: (index: number) => void;
   /** Presenting a downloaded service without the internet. */
   offline?: boolean;
+  /** No account: search the public library; adding songs needs registering. */
+  guest?: boolean;
 }) {
   const t = useTranslations("studio");
   const tOffline = useTranslations("offline");
+  const tGuest = useTranslations("guest");
   const locale = useLocale();
 
   return (
@@ -75,6 +79,15 @@ export function SetPanel({
       <div className="flex items-center justify-between gap-2 px-3 pt-3 pb-2">
         <h2 className="text-sm font-semibold">{t("set")}</h2>
         {workspace.canEdit ? <QuickAddDialog workspace={workspace} onAdded={onAdd} /> : null}
+        {guest ? (
+          <a
+            href={`/${locale}/register`}
+            className="text-xs font-medium text-accent-text underline-offset-2 hover:underline"
+            data-testid="guest-add-own"
+          >
+            {tGuest("addOwn")}
+          </a>
+        ) : null}
       </div>
       <ol className="min-h-0 flex-1 overflow-y-auto px-2" data-testid="set-list">
         {items.length === 0 ? (
@@ -158,7 +171,7 @@ export function SetPanel({
           {tOffline("searchOffline")}
         </p>
       ) : (
-        <SongSearch workspaceId={workspace.id} onAdd={onAdd} />
+        <SongSearch workspaceId={guest ? null : workspace.id} onAdd={onAdd} />
       )}
     </aside>
   );
@@ -168,7 +181,7 @@ function SongSearch({
   workspaceId,
   onAdd,
 }: {
-  workspaceId: string;
+  workspaceId: string | null;
   onAdd: (songId: string) => void;
 }) {
   const t = useTranslations("studio");

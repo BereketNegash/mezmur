@@ -6,7 +6,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { SongReader } from "@/components/songs/song-reader";
 import { Link } from "@/i18n/navigation";
 import { type AppLocale } from "@/i18n/routing";
-import { requireUser } from "@/lib/auth/session";
+import { getCurrentUser } from "@/lib/auth/session";
 import { canEditIn, getSongDetail } from "@/lib/songs/queries";
 import { getMyWorkspaces, resolveActiveWorkspace } from "@/lib/workspaces/queries";
 
@@ -21,10 +21,11 @@ export async function generateMetadata({
 export default async function SongPage({ params }: PageProps<"/[locale]/songs/[id]">) {
   const { locale, id } = await params;
   setRequestLocale(locale as AppLocale);
-  const user = await requireUser(locale as AppLocale);
+  // Guests may read public songs (RLS returns nothing else to them).
+  const user = await getCurrentUser();
   const t = await getTranslations("song");
-  const workspaces = await getMyWorkspaces(user.id);
-  const active = await resolveActiveWorkspace(workspaces);
+  const workspaces = user ? await getMyWorkspaces(user.id) : [];
+  const active = user ? await resolveActiveWorkspace(workspaces) : null;
   const song = await getSongDetail(id, active?.id ?? null);
   if (!song) notFound();
 
@@ -40,7 +41,7 @@ export default async function SongPage({ params }: PageProps<"/[locale]/songs/[i
         <ChevronLeftIcon aria-hidden className="size-4" />
         {t("backToLibrary")}
       </Link>
-      <SongReader song={song} canEdit={canEditIn(owner)} isDemo={isDemo} />
+      <SongReader song={song} canEdit={canEditIn(owner)} isDemo={isDemo} signedIn={Boolean(user)} />
     </div>
   );
 }

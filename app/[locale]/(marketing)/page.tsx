@@ -1,3 +1,5 @@
+import { MonitorPlayIcon, SearchIcon } from "lucide-react";
+import NextLink from "next/link";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { Brand } from "@/components/layout/brand";
@@ -34,10 +36,27 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           <h1 className="text-4xl font-semibold sm:text-5xl">{t("heroTitle")}</h1>
           <p className="max-w-2xl text-lg text-text-secondary">{t("heroBody")}</p>
           <div className="flex flex-wrap gap-3">
-            <Link href="/register" className={buttonVariants({ size: "lg" })}>
+            <Link
+              href="/library"
+              className={buttonVariants({ size: "lg" })}
+              data-testid="home-browse"
+            >
+              <SearchIcon aria-hidden />
+              {t("ctaBrowse")}
+            </Link>
+            <NextLink
+              href="/studio/quick"
+              className={buttonVariants({ variant: "secondary", size: "lg" })}
+            >
+              <MonitorPlayIcon aria-hidden />
+              {t("ctaStudio")}
+            </NextLink>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/register" className={buttonVariants({ variant: "outline", size: "lg" })}>
               {t("ctaRegister")}
             </Link>
-            <Link href="/login" className={buttonVariants({ variant: "secondary", size: "lg" })}>
+            <Link href="/login" className={buttonVariants({ variant: "ghost", size: "lg" })}>
               {t("ctaLogin")}
             </Link>
           </div>
