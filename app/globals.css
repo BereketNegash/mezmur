@@ -227,3 +227,51 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Presentation stage (studio previews and the audience display) ----------------------------- */
+
+@keyframes mezmur-bg-pan {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes mezmur-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes mezmur-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes mezmur-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(4%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.mezmur-lyrics {
+  /* Never break inside a word unless a single word is wider than the screen. */
+  word-break: normal;
+  overflow-wrap: break-word;
+  hyphens: none;
+  white-space: normal;
+}
