@@ -36,11 +36,20 @@ export const typographySchema = z.object({
 export type Typography = z.infer<typeof typographySchema>;
 
 export const backgroundSettingsSchema = z.object({
+  /** A built-in background id, or "upload:<uuid>" for a church's uploaded image/video. */
   id: z.string().min(1).max(64),
   brightness: z.number().min(0.3).max(1.5),
   overlay: z.number().min(0).max(0.9),
   blur: z.number().min(0).max(20),
   speed: z.number().min(0).max(3),
+  /** Uploads only: a short-lived signed URL (never stored in saved themes). */
+  src: z
+    .url({ protocol: /^https?$/ })
+    .max(4096)
+    .optional(),
+  kind: z.enum(["image", "video"]).optional(),
+  /** Built-in background shown if the upload can't be loaded (Spec §9.7). */
+  fallback: z.string().min(1).max(64).optional(),
 });
 export type BackgroundSettings = z.infer<typeof backgroundSettingsSchema>;
 
@@ -75,6 +84,12 @@ export const displayStateSchema = z.object({
   clear: z.boolean(),
   logo: z.boolean(),
   logoText: z.string().max(120),
+  /** The church's logo (signed URL) for the logo screen; the cross is shown without one. */
+  logoUrl: z
+    .url({ protocol: /^https?$/ })
+    .max(4096)
+    .nullable()
+    .default(null),
   theme: themeSchema,
 });
 export type DisplayState = z.infer<typeof displayStateSchema>;

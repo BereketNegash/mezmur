@@ -15,7 +15,10 @@ import { ASPECT_PRESETS, aspectId, parseAspect, presetFor } from "@/lib/presenta
 import { BACKGROUND_CATEGORIES, BACKGROUNDS } from "@/lib/presentation/backgrounds";
 import { TRANSITIONS, type Theme, type Typography } from "@/lib/presentation/schema";
 import { BUILT_IN_THEMES } from "@/lib/presentation/themes";
+import type { StudioMedia, UploadedBackground } from "@/lib/media/queries";
 import { cn } from "@/lib/utils";
+
+import { ChurchBackgrounds, ChurchThemes, type MediaPermissions } from "./church-media";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -138,6 +141,10 @@ export function AppearancePanel({
   theme,
   linesPerSlide,
   churchName,
+  organizationId,
+  media,
+  setMedia,
+  permissions,
   onTheme,
   onLinesPerSlide,
 }: {
@@ -145,6 +152,10 @@ export function AppearancePanel({
   linesPerSlide: number;
   /** Empty in a personal workspace (no church name to show). */
   churchName: string;
+  organizationId: string;
+  media: StudioMedia;
+  setMedia: (update: (m: StudioMedia) => StudioMedia) => void;
+  permissions: MediaPermissions;
   onTheme: (theme: Theme) => void;
   onLinesPerSlide: (lines: number) => void;
 }) {
@@ -160,6 +171,22 @@ export function AppearancePanel({
     onTheme({ ...theme, typography: { ...ty, ...patch } });
   const background = (patch: Partial<Theme["background"]>) =>
     onTheme({ ...theme, background: { ...bg, ...patch } });
+  // Built-in: drop any upload's URL. Upload: remember the built-in to fall back to.
+  const chooseBackground = (choice: { id: string } | UploadedBackground) => {
+    const { src: _src, kind: _kind, fallback, ...rest } = bg;
+    if ("ref" in choice)
+      onTheme({
+        ...theme,
+        background: {
+          ...rest,
+          id: choice.ref,
+          src: choice.url ?? undefined,
+          kind: choice.kind,
+          fallback: bg.id.startsWith("upload:") ? fallback : bg.id,
+        },
+      });
+    else onTheme({ ...theme, background: { ...rest, id: choice.id } });
+  };
   const name = (item: { nameAm: string; nameEn: string }) =>
     locale === "am" ? item.nameAm : item.nameEn;
   const matchingTheme = BUILT_IN_THEMES.find(
@@ -175,6 +202,17 @@ export function AppearancePanel({
 
   return (
     <div className="min-h-0 overflow-y-auto" data-testid="appearance-panel">
+      <Section title={t("churchThemes")}>
+        <ChurchThemes
+          organizationId={organizationId}
+          theme={theme}
+          media={media}
+          setMedia={setMedia}
+          permissions={permissions}
+          onApply={onTheme}
+        />
+      </Section>
+
       <Section title={t("theme")}>
         <div className="grid grid-cols-2 gap-1.5">
           {BUILT_IN_THEMES.map((b) => (
@@ -182,7 +220,12 @@ export function AppearancePanel({
               key={b.id}
               type="button"
               onClick={() =>
-                onTheme({ ...b.theme, aspect: theme.aspect, safeArea: theme.safeArea })
+                onTheme({
+                  ...b.theme,
+                  aspect: theme.aspect,
+                  safeArea: theme.safeArea,
+                  footer: theme.footer,
+                })
               }
               aria-pressed={matchingTheme?.id === b.id}
               className={cn(
@@ -197,6 +240,14 @@ export function AppearancePanel({
       </Section>
 
       <Section title={t("background")}>
+        <ChurchBackgrounds
+          organizationId={organizationId}
+          theme={theme}
+          media={media}
+          setMedia={setMedia}
+          permissions={permissions}
+          onSelect={chooseBackground}
+        />
         {BACKGROUND_CATEGORIES.map((category) => (
           <div key={category} className="grid gap-1">
             <span className="text-[11px] text-text-muted">{t(`categories.${category}`)}</span>
@@ -208,7 +259,7 @@ export function AppearancePanel({
                   title={name(b)}
                   aria-label={name(b)}
                   aria-pressed={bg.id === b.id}
-                  onClick={() => background({ id: b.id })}
+                  onClick={() => chooseBackground({ id: b.id })}
                   data-testid={`bg-${b.id}`}
                   className={cn(
                     "aspect-video rounded-sm border border-border focus-visible:outline-2 focus-visible:outline-ring",

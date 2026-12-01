@@ -2,9 +2,9 @@
 
 > Updated at the end of every session. Read `SPEC.md` first, then this file, then `DECISIONS.md`.
 
-## Current milestone: M3 — Churches, teams, service planner (in progress)
+## Current milestone: M3 — Churches, teams, service planner ✅ complete → next: M4 — Offline + PWA
 
-**Status:** M0 done (session 1), M1 done (session 3), M2 done (session 4). M3 session 5 (2026-12-01): churches, invites, members, services, planner and studio service mode are done and the M3 acceptance test passes (a worship leader builds a service, an operator on another account presents it). Still open in M3: org themes + background uploads, church logo/default theme, studio slide edits → arrangement override (see checklist).
+**Status:** M0 done (session 1), M1 done (session 3), M2 done (session 4), M3 done (sessions 5 and 7; acceptance test passes: a worship leader builds a service and an operator on another account presents it; cross-tenant RLS tests pass). Bulk song import added in session 6 at the owner's request. Next session starts M4.
 
 ### M0 implementation plan (one page)
 
@@ -88,13 +88,13 @@
 ## M3 task checklist
 
 - [x] Church creation (`create_church()`), workspace switcher lists churches + "Create a church", church settings (name, city, country, default language, about)
-- [ ] Church settings: logo + default theme (needs the themes/uploads work below)
+- [x] Church settings: logo (projector logo screen) + default theme
 - [x] Invites by email (Mailer interface: Resend, Mailpit in development, otherwise a copyable link), accept page (`invite_preview()` + `accept_invite()`), members screen (change role, remove, leave, revoke invites; DB enforces the Section 6 rules)
 - [x] `services` + `service_items` (all item kinds), RLS + integration tests, planner UI (drag reorder + move buttons, duplicate, notes, copy last Sunday, draft → ready, autosave with last-write-wins conflict warning)
 - [x] Studio presents real services (`/studio/<serviceId>`): songs (usual order, a saved singing order, or one section only), custom slides, scripture (reference under the text), announcements, blank; "quick" set kept
-- [ ] Studio slide edits → org arrangement override (Spec §9.5)
-- [ ] `themes` + `backgrounds` tables (org themes, uploads to private storage with MIME/magic-byte checks, size caps, video fallback), theme per service item, entitlement placeholders
-- [x] E2E: a worship leader builds a service, an operator on another account presents it; outsiders see nothing; copy + conflict warning. Cross-tenant RLS tests for services (themes/backgrounds come with their tables)
+- [x] Studio slide edits → org arrangement override (Spec §9.5): "Singing order" in the studio saves the church's own order; the song is untouched
+- [x] `themes` + `backgrounds` tables (org themes, uploads to private storage with MIME/magic-byte checks, size caps, video fallback), background favourites, theme per service item, entitlement placeholders
+- [x] E2E: a worship leader builds a service, an operator on another account presents it; outsiders see nothing; copy + conflict warning; logo, uploads, video fallback, church theme per item, studio singing order. Cross-tenant RLS tests for services, themes, backgrounds, favourites and the storage bucket
 - [x] Owner requests: church-name footer on slides (toggle + left/centre/right), cross logo (app, favicon, projector logo screen)
 
 ## Session log
@@ -234,6 +234,31 @@
 
 **Next task:** unchanged — M3 remaining (org themes + background uploads, church logo/default theme, studio slide edits → arrangement override).
 
+### Session 7 — 2026-12-01 (M3 finished: themes, uploads, logo, singing order)
+
+**Finished:**
+
+- DB: migration `20261203000100_themes_backgrounds_media.sql` — `themes`, `backgrounds` (uploads), `background_favorites`, `organizations.default_theme_id`, `service_items.theme_override_id` (FK + same-church check), `save_service` writes item themes, private `org-media` bucket (50 MB, image/video allow-list) with per-church folder policies (backgrounds: editors; logo: owners/admins).
+- Uploads: server checks role, type, size and storage quota → browser uploads straight to storage with a one-time signed URL → server reads the first bytes and the real size (magic bytes) before recording it; anything wrong is deleted. Signed URLs (12 h) for presenting.
+- `lib/entitlements` (placeholder limits until M5: images 5 MB, videos 50 MB, 1 GB per church), `lib/media/{validate,queries,actions,upload-client}.ts`, `lib/themes/actions.ts`, `lib/presentation/resolve.ts`, `saveChurchOrderAction`.
+- Studio appearance panel: **Church themes** (apply, save current look, update, delete, make church default) and **Church backgrounds** (upload image/video, favourites, delete, storage used). Uploaded images/videos play on the projector; a video or image that can't load falls back to the built-in background chosen before it. The church logo replaces the cross on the logo screen.
+- Planner: a theme per item (used while that item is live). Church settings: logo upload/remove and default theme. Studio: "Singing order" dialog saves the church's own order.
+
+**Tests (final run, all fresh, this session):**
+
+- `pnpm format:check` clean · `pnpm lint` 0 errors / 0 warnings · `pnpm typecheck` clean · `pnpm build` compiled successfully
+- `pnpm test` → **15 files, 287/287 passed** (new: media/themes 9)
+- `pnpm test:integration` → **5 files, 121/121 passed** (new: themes, backgrounds, favourites, default theme, item theme, storage bucket 16)
+- `CI=1 pnpm test:e2e` (production build) → **25/25 passed** (new: logo + uploads + video fallback + church theme per service item; studio singing order saved for the church only)
+
+**Known issues / follow-ups:**
+
+- An upload that is sent to storage but never confirmed (browser closed mid-way) leaves an orphan file; a cleanup job comes with M7.
+- Entitlements are placeholders; M5 reads them from `plans`/`subscriptions`.
+- Owner needs `git pull`, `pnpm install`, then **`pnpm db:reset`** (new migration; erases local data) and restart `pnpm dev`.
+
+**Next task:** M4 — Offline + PWA (service worker, offline service packages incl. songs, themes and uploaded backgrounds, verification, offline presenting, reconnect sync).
+
 ## Deliverables checklist (Spec §13)
 
 - [ ] Source code, typed and linted (ongoing; clean as of M0)
@@ -241,7 +266,7 @@
 - [x] Auth, organizations, roles, invites
 - [x] Song editor, paste-import, arrangements, Ethiopic search
 - [x] Worship Studio + audience display + sync recovery
-- [ ] Themes, typography, backgrounds, transitions (built-ins, controls and transitions done; org themes + uploads in M3)
+- [x] Themes, typography, backgrounds, transitions
 - [x] Service planner
 - [ ] Offline PWA with verified downloads
 - [ ] Billing, plans, entitlements, data export

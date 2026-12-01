@@ -1,6 +1,7 @@
 import "server-only";
 
 import { canPlanServices, getService } from "@/lib/services/queries";
+import type { OrgRole } from "@/lib/workspaces/queries";
 import { createClient } from "@/lib/supabase/server";
 
 import type { SetEntry } from "./set-entries";
@@ -12,6 +13,7 @@ export interface StudioService {
   entries: SetEntry[];
   organization: { id: string; name: string; type: "church" | "personal" };
   canEdit: boolean;
+  role: OrgRole | null;
 }
 
 /** A planned service as studio set entries (null if missing or not visible to the viewer). */
@@ -50,6 +52,7 @@ export async function loadServiceForStudio(
       type: service.organizationType,
     },
     canEdit: canPlanServices(service.myRole),
+    role: service.myRole,
     entries: service.items.flatMap((item): SetEntry[] => {
       if (item.kind === "song") {
         // A song that was deleted or hidden since the service was planned is skipped.
@@ -61,6 +64,7 @@ export async function loadServiceForStudio(
             songId: item.songId,
             sequence: item.arrangementId ? (sequences.get(item.arrangementId) ?? null) : null,
             sectionId: item.sectionId,
+            themeId: item.themeId,
           },
         ];
       }
@@ -71,6 +75,7 @@ export async function loadServiceForStudio(
           title: item.title,
           text: item.text,
           reference: item.reference,
+          themeId: item.themeId,
         },
       ];
     }),

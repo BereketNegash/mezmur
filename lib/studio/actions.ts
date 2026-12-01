@@ -104,3 +104,62 @@ export async function loadSongsForPresentation(
     };
   });
 }
+
+const sequenceSchema = z.array(z.uuid()).max(200);
+
+/**
+ * Saves a song's singing order for one church (Spec §9.5: studio edits become an
+ * organization-level arrangement, never a change to the song). An empty order means the
+ * song's plain section order. RLS: editors and operators of that church.
+ */
+export async function saveChurchOrderAction(
+  songId: string,
+  organizationId: string,
+  sequence: string[],
+): Promise<{ ok: boolean }> {
+  const parsed = sequenceSchema.safeParse(sequence);
+  if (!uuid.safeParse(songId).success || !uuid.safeParse(organizationId).success || !parsed.success)
+    return { ok: false };
+  if (!(await getCurrentUser())) return { ok: false };
+  const supabase = await createClient();
+  const { data: sections } = await supabase
+    .from("song_sections")
+    .select("id")
+    .eq("song_id", songId);
+  const ids = new Set((sections ?? []).map((s) => s.id));
+  if (!ids.size || !parsed.data.every((id) => ids.has(id))) return { ok: false };
+
+  const { data: current } = await supabase
+    .from("song_arrangements")
+    .select("id")
+    .eq("song_id", songId)
+    .eq("organization_id", organizationId)
+    .eq("is_default", true)
+    .maybeSingle();
+  if (parsed.data.length === 0) {
+    if (!current) return { ok: true };
+    const { data } = await supabase
+      .from("song_arrangements")
+      .delete()
+      .eq("id", current.id)
+      .select("id");
+    return { ok: Boolean(data?.length) };
+  }
+  const { data, error } = current
+    ? await supabase
+        .from("song_arrangements")
+        .update({ sequence: parsed.data })
+        .eq("id", current.id)
+        .select("id")
+    : await supabase
+        .from("song_arrangements")
+        .insert({
+          song_id: songId,
+          organization_id: organizationId,
+          name: "Default",
+          sequence: parsed.data,
+          is_default: true,
+        })
+        .select("id");
+  return { ok: !error && Boolean(data?.length) };
+}

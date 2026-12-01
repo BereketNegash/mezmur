@@ -468,10 +468,44 @@
       "footer": "Footer",
       "footerToggle": "Show the church name at the bottom of every slide",
       "footerAlign": "Footer position",
-      "footerNeedsChurch": "Shows your church's name. Switch to a church workspace to use it."
+      "footerNeedsChurch": "Shows your church's name. Switch to a church workspace to use it.",
+      "churchThemes": "Church themes",
+      "noThemes": "No saved themes yet. Set up the look, then save it for the whole church.",
+      "apply": "Use “{name}”",
+      "churchDefault": "Church default",
+      "saveAs": "Save current look as a theme",
+      "themeName": "Theme name",
+      "save": "Save",
+      "cancel": "Cancel",
+      "update": "Update “{name}”",
+      "deleteTheme": "Delete “{name}”",
+      "makeDefault": "Make it the church default",
+      "clearDefault": "Stop using it as the default",
+      "themeSaved": "Theme saved.",
+      "themeDeleted": "Theme deleted.",
+      "defaultSet": "Church default theme updated.",
+      "favorites": "Favourites",
+      "favorite": "Add this background to the church's favourites",
+      "unfavorite": "Remove this background from the favourites",
+      "uploads": "Church backgrounds",
+      "noUploads": "No uploaded backgrounds yet.",
+      "upload": "Upload image or video",
+      "uploading": "Uploading…",
+      "uploaded": "Background uploaded.",
+      "usage": "{used} of {limit} used",
+      "uploadHint": "JPG, PNG or WebP up to {image}; MP4 or WebM video up to {video}.",
+      "deleteBackground": "Delete this background",
+      "backgroundDeleted": "Background deleted.",
+      "video": "Video"
     },
     "extra": "Added in studio",
-    "editService": "Edit service"
+    "editService": "Edit service",
+    "order": {
+      "edit": "Singing order",
+      "title": "Singing order for {title}",
+      "description": "Saved for your church only. The song itself doesn't change.",
+      "saved": "Singing order saved."
+    }
   },
   "church": {
     "newTitle": "Create a church",
@@ -536,6 +570,21 @@
       "alreadyInvited": "That person already has an open invitation.",
       "tooMany": "You've reached the maximum number of churches for now.",
       "nameRequired": "Enter the church name."
+    },
+    "branding": {
+      "title": "Logo and theme",
+      "description": "Shown on the projector's logo screen and used as the starting look in the Worship Studio.",
+      "logo": "Church logo",
+      "noLogo": "No logo yet — the logo screen shows a cross.",
+      "uploadLogo": "Upload logo",
+      "replaceLogo": "Replace logo",
+      "removeLogo": "Remove logo",
+      "logoHint": "JPG, PNG or WebP up to {size}. A transparent PNG looks best.",
+      "logoSaved": "Logo updated.",
+      "logoRemoved": "Logo removed.",
+      "defaultTheme": "Default theme",
+      "noDefault": "Built-in look",
+      "noThemesYet": "Save a theme in the Worship Studio to choose it here."
     }
   },
   "invite": {
@@ -636,7 +685,9 @@
     "needsTitle": "Add a title to start saving",
     "onlySectionGroup": "Only one part",
     "newSongHint": "Not in the list?",
-    "newSongLink": "Add a new song"
+    "newSongLink": "Add a new song",
+    "theme": "Theme",
+    "themeDefault": "Studio's current look"
   },
   "import": {
     "title": "Import songs",
@@ -700,5 +751,14 @@
     "importMore": "Import more",
     "sourceNote": "Imported from {source}",
     "nothing": "Add a file or paste lyrics to see the songs here."
+  },
+  "media": {
+    "type": "That file type isn't allowed. Use JPG, PNG or WebP images, or MP4 or WebM videos.",
+    "tooBig": "That file is too large.",
+    "videoNotIncluded": "Video backgrounds aren't included in your plan.",
+    "quota": "Your church's storage is full. Delete a background first.",
+    "notAllowed": "You don't have permission to do that.",
+    "rateLimited": "Too many uploads. Please wait a while and try again.",
+    "failed": "The upload didn't complete. Check your connection and try again."
   }
 }

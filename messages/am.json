@@ -468,10 +468,44 @@
       "footer": "የግርጌ ጽሑፍ",
       "footerToggle": "የቤተ ክርስቲያኑን ስም በእያንዳንዱ ስላይድ ግርጌ አሳይ",
       "footerAlign": "የግርጌው ቦታ",
-      "footerNeedsChurch": "የቤተ ክርስቲያንዎን ስም ያሳያል። ለመጠቀም ወደ ቤተ ክርስቲያን የሥራ ቦታ ይቀይሩ።"
+      "footerNeedsChurch": "የቤተ ክርስቲያንዎን ስም ያሳያል። ለመጠቀም ወደ ቤተ ክርስቲያን የሥራ ቦታ ይቀይሩ።",
+      "churchThemes": "የቤተ ክርስቲያኑ ገጽታዎች",
+      "noThemes": "እስካሁን የተቀመጠ ገጽታ የለም። ገጽታውን አዘጋጅተው ለመላው ቤተ ክርስቲያን ያስቀምጡት።",
+      "apply": "«{name}»ን ተጠቀም",
+      "churchDefault": "የቤተ ክርስቲያኑ ነባሪ",
+      "saveAs": "የአሁኑን ገጽታ አስቀምጥ",
+      "themeName": "የገጽታው ስም",
+      "save": "አስቀምጥ",
+      "cancel": "ተው",
+      "update": "«{name}»ን አዘምን",
+      "deleteTheme": "«{name}»ን ሰርዝ",
+      "makeDefault": "የቤተ ክርስቲያኑ ነባሪ አድርግ",
+      "clearDefault": "ነባሪ መሆኑን አቁም",
+      "themeSaved": "ገጽታው ተቀምጧል።",
+      "themeDeleted": "ገጽታው ተሰርዟል።",
+      "defaultSet": "የቤተ ክርስቲያኑ ነባሪ ገጽታ ተቀይሯል።",
+      "favorites": "ተወዳጆች",
+      "favorite": "ይህን ዳራ በቤተ ክርስቲያኑ ተወዳጆች ውስጥ አስገባ",
+      "unfavorite": "ይህን ዳራ ከተወዳጆች አስወግድ",
+      "uploads": "የቤተ ክርስቲያኑ ዳራዎች",
+      "noUploads": "እስካሁን የተጫነ ዳራ የለም።",
+      "upload": "ምስል ወይም ቪዲዮ ጫን",
+      "uploading": "በመጫን ላይ…",
+      "uploaded": "ዳራው ተጭኗል።",
+      "usage": "ከ{limit} {used} ጥቅም ላይ ውሏል",
+      "uploadHint": "JPG፣ PNG ወይም WebP እስከ {image}፤ MP4 ወይም WebM ቪዲዮ እስከ {video}።",
+      "deleteBackground": "ይህን ዳራ ሰርዝ",
+      "backgroundDeleted": "ዳራው ተሰርዟል።",
+      "video": "ቪዲዮ"
     },
     "extra": "በስቱዲዮ የተጨመረ",
-    "editService": "አገልግሎቱን አርትዕ"
+    "editService": "አገልግሎቱን አርትዕ",
+    "order": {
+      "edit": "የአዘማመር ቅደም ተከተል",
+      "title": "የ{title} የአዘማመር ቅደም ተከተል",
+      "description": "ለቤተ ክርስቲያንዎ ብቻ ይቀመጣል። መዝሙሩ ራሱ አይቀየርም።",
+      "saved": "የአዘማመር ቅደም ተከተሉ ተቀምጧል።"
+    }
   },
   "church": {
     "newTitle": "ቤተ ክርስቲያን ይፍጠሩ",
@@ -536,6 +570,21 @@
       "alreadyInvited": "ይህ ሰው ክፍት ግብዣ አለው።",
       "tooMany": "ለአሁኑ ከፍተኛው የቤተ ክርስቲያናት ቁጥር ላይ ደርሰዋል።",
       "nameRequired": "የቤተ ክርስቲያኑን ስም ያስገቡ።"
+    },
+    "branding": {
+      "title": "አርማ እና ገጽታ",
+      "description": "በፕሮጀክተሩ የአርማ ገጽ ላይ ይታያል፣ በአምልኮ ስቱዲዮም እንደ መነሻ ገጽታ ያገለግላል።",
+      "logo": "የቤተ ክርስቲያኑ አርማ",
+      "noLogo": "እስካሁን አርማ የለም — የአርማው ገጽ መስቀል ያሳያል።",
+      "uploadLogo": "አርማ ጫን",
+      "replaceLogo": "አርማውን ቀይር",
+      "removeLogo": "አርማውን አስወግድ",
+      "logoHint": "JPG፣ PNG ወይም WebP እስከ {size}። ግልጽ ዳራ ያለው PNG የተሻለ ይመስላል።",
+      "logoSaved": "አርማው ተቀይሯል።",
+      "logoRemoved": "አርማው ተወግዷል።",
+      "defaultTheme": "ነባሪ ገጽታ",
+      "noDefault": "አብሮ የሚመጣው ገጽታ",
+      "noThemesYet": "እዚህ ለመምረጥ በአምልኮ ስቱዲዮ ውስጥ ገጽታ ያስቀምጡ።"
     }
   },
   "invite": {
@@ -636,7 +685,9 @@
     "needsTitle": "ማስቀመጥ ለመጀመር ርዕስ ያስገቡ",
     "onlySectionGroup": "አንድ ክፍል ብቻ",
     "newSongHint": "ዝርዝሩ ውስጥ የለም?",
-    "newSongLink": "አዲስ መዝሙር ያክሉ"
+    "newSongLink": "አዲስ መዝሙር ያክሉ",
+    "theme": "ገጽታ",
+    "themeDefault": "የስቱዲዮው የአሁኑ ገጽታ"
   },
   "import": {
     "title": "መዝሙሮችን አስገባ",
@@ -700,5 +751,14 @@
     "importMore": "ተጨማሪ አስገባ",
     "sourceNote": "ከ{source} የገባ",
     "nothing": "መዝሙሮቹን እዚህ ለማየት ፋይል ያክሉ ወይም ግጥም ይለጥፉ።"
+  },
+  "media": {
+    "type": "ይህ ዓይነት ፋይል አይፈቀድም። JPG፣ PNG ወይም WebP ምስሎችን፣ ወይም MP4 ወይም WebM ቪዲዮዎችን ይጠቀሙ።",
+    "tooBig": "ፋይሉ በጣም ትልቅ ነው።",
+    "videoNotIncluded": "የቪዲዮ ዳራዎች በእቅድዎ ውስጥ አልተካተቱም።",
+    "quota": "የቤተ ክርስቲያኑ ማከማቻ ሞልቷል። መጀመሪያ አንድ ዳራ ይሰርዙ።",
+    "notAllowed": "ይህን ለማድረግ ፈቃድ የለዎትም።",
+    "rateLimited": "በጣም ብዙ ፋይሎች ተጭነዋል። ትንሽ ቆይተው እንደገና ይሞክሩ።",
+    "failed": "መጫኑ አልተጠናቀቀም። ግንኙነትዎን አረጋግጠው እንደገና ይሞክሩ።"
   }
 }

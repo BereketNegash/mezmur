@@ -8,6 +8,8 @@ export type SetEntry =
       sequence?: string[] | null;
       /** Only this section (e.g. just the chorus). */
       sectionId?: string | null;
+      /** A church theme chosen in the planner for this item. */
+      themeId?: string | null;
       extra?: boolean;
     }
   | {
@@ -16,6 +18,7 @@ export type SetEntry =
       title: string;
       text: string;
       reference: string;
+      themeId?: string | null;
       extra?: boolean;
     };
 
@@ -27,6 +30,7 @@ export function normalizeEntries(value: unknown): SetEntry[] {
     const e = raw as Record<string, unknown>;
     if (typeof e.id !== "string") return [];
     const extra = e.extra === true;
+    const themeId = typeof e.themeId === "string" ? e.themeId : null;
     if ((e.kind === undefined || e.kind === "song") && typeof e.songId === "string") {
       return [
         {
@@ -37,6 +41,7 @@ export function normalizeEntries(value: unknown): SetEntry[] {
             ? e.sequence.filter((s): s is string => typeof s === "string")
             : null,
           sectionId: typeof e.sectionId === "string" ? e.sectionId : null,
+          themeId,
           extra,
         },
       ];
@@ -55,6 +60,7 @@ export function normalizeEntries(value: unknown): SetEntry[] {
           title: str(e.title),
           text: str(e.text),
           reference: str(e.reference),
+          themeId,
           extra,
         },
       ];

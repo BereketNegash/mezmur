@@ -107,6 +107,7 @@ export function Stage({
           {state.logo ? (
             <LogoLayer
               text={state.logoText}
+              url={state.logoUrl}
               testId={testIdPrefix ? `${testIdPrefix}-logo` : undefined}
             />
           ) : null}
@@ -193,7 +194,8 @@ function TextLayers({
   );
 }
 
-function LogoLayer({ text, testId }: { text: string; testId?: string }) {
+function LogoLayer({ text, url, testId }: { text: string; url: string | null; testId?: string }) {
+  const [failed, setFailed] = useState(false);
   return (
     <div
       className="absolute inset-0 flex flex-col items-center justify-center gap-12 text-white"
@@ -206,7 +208,18 @@ function LogoLayer({ text, testId }: { text: string; testId?: string }) {
             "drop-shadow(0 0 28px rgba(233,196,106,0.55)) drop-shadow(0 6px 18px rgba(0,0,0,0.5))",
         }}
       >
-        <CrossMark variant="gold" className="h-[240px] w-[240px]" />
+        {url && !failed ? (
+          // eslint-disable-next-line @next/next/no-img-element -- signed storage URL
+          <img
+            src={url}
+            alt=""
+            className="max-h-[360px] max-w-[720px] object-contain"
+            onError={() => setFailed(true)}
+            data-testid="logo-image"
+          />
+        ) : (
+          <CrossMark variant="gold" className="h-[240px] w-[240px]" />
+        )}
       </div>
       {text ? (
         <div

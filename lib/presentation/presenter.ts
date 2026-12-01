@@ -17,6 +17,8 @@ export interface PresenterItem {
   secondary?: string | null;
   /** Added in the studio, not part of the saved service. */
   extra?: boolean;
+  /** The planner chose a church theme for this item: used while it is live (Spec §9.7). */
+  themeOverride?: Theme | null;
   title: string;
   titleEn: string | null;
   lang: "am" | "en";
@@ -38,6 +40,7 @@ export interface PresenterState {
   logo: boolean;
   theme: Theme;
   logoText: string;
+  logoUrl: string | null;
 }
 
 export type PresenterAction =
@@ -68,6 +71,7 @@ export function initialPresenterState(
   theme: Theme,
   logoText: string,
   items: PresenterItem[] = [],
+  logoUrl: string | null = null,
 ): PresenterState {
   return {
     items,
@@ -78,6 +82,7 @@ export function initialPresenterState(
     logo: false,
     theme,
     logoText,
+    logoUrl,
   };
 }
 
@@ -200,6 +205,11 @@ export function presenterReducer(state: PresenterState, action: PresenterAction)
   }
 }
 
+/** The theme for the item at `cursor`: its planned theme, else the studio's current one. */
+export function themeFor(state: PresenterState, cursor: Cursor | null): Theme {
+  return (cursor && state.items[cursor.item]?.themeOverride) || state.theme;
+}
+
 export function slideContent(state: PresenterState, cursor: Cursor | null): SlideContent | null {
   if (!cursor) return null;
   const item = state.items[cursor.item];
@@ -210,7 +220,7 @@ export function slideContent(state: PresenterState, cursor: Cursor | null): Slid
     lines: slide.lines,
     secondary:
       item.secondary ||
-      (state.theme.typography.secondary === "title" ? item.titleEn : null) ||
+      (themeFor(state, cursor).typography.secondary === "title" ? item.titleEn : null) ||
       null,
     lang: item.lang,
   };
@@ -224,6 +234,7 @@ export function toDisplayState(state: PresenterState): DisplayState {
     clear: state.clear,
     logo: state.logo,
     logoText: state.logoText,
-    theme: state.theme,
+    logoUrl: state.logoUrl,
+    theme: themeFor(state, state.live),
   };
 }

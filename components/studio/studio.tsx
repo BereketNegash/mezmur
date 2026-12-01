@@ -3,6 +3,7 @@
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
+  ListOrderedIcon,
   LogOutIcon,
   PanelRightCloseIcon,
   PanelRightOpenIcon,
@@ -28,12 +29,15 @@ import {
   presenterReducer,
   previewCursor,
   slideContent,
+  themeFor,
   toDisplayState,
   type Cursor,
   type PresenterItem,
 } from "@/lib/presentation/presenter";
 import { themeSchema, type DisplayState, type Theme } from "@/lib/presentation/schema";
 import { DEFAULT_THEME } from "@/lib/presentation/themes";
+import { resolveTheme, themeForStorage } from "@/lib/presentation/resolve";
+import type { StudioMedia } from "@/lib/media/queries";
 import { buildSlides, buildTextSlides, DEFAULT_SLIDE_SETTINGS } from "@/lib/slides/engine";
 import { moveItem } from "@/lib/songs/arrangement";
 import { loadSongsForPresentation, type PresentationSong } from "@/lib/studio/actions";
@@ -43,6 +47,8 @@ import { cn } from "@/lib/utils";
 import { AppearancePanel } from "./appearance-panel";
 import { DisplayButton } from "./display-button";
 import { SetPanel } from "./set-panel";
+import type { MediaPermissions } from "./church-media";
+import { OrderDialog } from "./order-dialog";
 import { SlideGrid } from "./slide-grid";
 import { usePresentationSync } from "./use-presentation-sync";
 
@@ -81,11 +87,16 @@ export function Studio({
   workspace,
   service,
   addSongId,
+  media: initialMedia,
+  permissions,
 }: {
   workspace: { id: string; name: string; logoText: string; canEdit: boolean };
   /** A planned service to present; null for the quick set. */
   service: StudioServiceProp | null;
   addSongId: string | null;
+  /** The church's themes, uploaded backgrounds, favourites and logo. */
+  media: StudioMedia;
+  permissions: MediaPermissions;
 }) {
   const t = useTranslations("studio");
   const tPlanner = useTranslations("planner");
@@ -97,8 +108,14 @@ export function Studio({
   const [linesPerSlide, setLinesPerSlide] = useState(DEFAULT_SLIDE_SETTINGS.maxLinesPerSlide);
   const [panelOpen, setPanelOpen] = useState(true);
   const [jump, setJump] = useState("");
+  const [media, setMediaState] = useState(initialMedia);
+  const setMedia = useCallback(
+    (update: (m: StudioMedia) => StudioMedia) => setMediaState(update),
+    [],
+  );
+  const [orderOpen, setOrderOpen] = useState(false);
   const [state, dispatch] = useReducer(presenterReducer, undefined, () =>
-    initialPresenterState(DEFAULT_THEME, workspace.logoText),
+    initialPresenterState(DEFAULT_THEME, workspace.logoText, [], initialMedia.logoUrl),
   );
   const pendingRestore = useRef<SavedLive | null>(null);
   const setKey = service ? `service.${service.id}` : `quick.${workspace.id}`;
@@ -150,8 +167,11 @@ export function Studio({
     const lines = readJson<number>(window.localStorage, keys.lines(workspace.id));
     if (lines && lines >= 1 && lines <= 8) setLinesPerSlide(lines);
     /* eslint-enable react-hooks/set-state-in-effect */
+    // This browser's last look for the workspace, else the church default theme.
     const theme = themeSchema.safeParse(readJson(window.localStorage, keys.theme(workspace.id)));
-    if (theme.success) dispatch({ type: "setTheme", theme: theme.data });
+    const churchDefault = initialMedia.themes.find((s) => s.id === initialMedia.defaultThemeId);
+    const start = theme.success ? theme.data : churchDefault?.theme;
+    if (start) dispatch({ type: "setTheme", theme: resolveTheme(start, initialMedia.uploads) });
     pendingRestore.current = readJson<SavedLive>(window.sessionStorage, keys.live(id, setKey));
     setHydrated(true);
     // `service` is fixed for the life of the page.
@@ -199,13 +219,24 @@ export function Studio({
     );
   }, [hydrated, entries, songs, workspace.id, service]);
   useEffect(() => {
-    if (hydrated) writeJson(window.localStorage, keys.theme(workspace.id), state.theme);
+    if (hydrated)
+      writeJson(window.localStorage, keys.theme(workspace.id), themeForStorage(state.theme));
   }, [hydrated, state.theme, workspace.id]);
   useEffect(() => {
     if (hydrated) writeJson(window.localStorage, keys.lines(workspace.id), linesPerSlide);
   }, [hydrated, linesPerSlide, workspace.id]);
 
   // Set entries + song content → presenter items with slides.
+  // A theme chosen in the planner, fitted to this projector's screen shape and margins.
+  const { aspect, safeArea } = state.theme;
+  const themeOverride = useCallback(
+    (themeId: string | null | undefined) => {
+      const saved = themeId ? media.themes.find((s) => s.id === themeId) : undefined;
+      return saved ? { ...resolveTheme(saved.theme, media.uploads), aspect, safeArea } : null;
+    },
+    [media.themes, media.uploads, aspect, safeArea],
+  );
+
   const items = useMemo<PresenterItem[]>(() => {
     const settings = { ...DEFAULT_SLIDE_SETTINGS, maxLinesPerSlide: linesPerSlide };
     return entries.map((entry): PresenterItem => {
@@ -222,6 +253,7 @@ export function Studio({
           secondary: entry.kind === "scripture" ? entry.reference || null : null,
           lang: "am",
           extra: entry.extra,
+          themeOverride: themeOverride(entry.themeId),
           slides: buildTextSlides(entry.id, text, settings),
         };
       }
@@ -242,10 +274,11 @@ export function Studio({
         titleEn: song?.titleEn ?? null,
         lang: song?.lang ?? "am",
         extra: entry.extra,
+        themeOverride: themeOverride(entry.themeId),
         slides: song ? buildSlides(sections, order, settings) : [],
       };
     });
-  }, [entries, songs, linesPerSlide, tPlanner]);
+  }, [entries, songs, linesPerSlide, tPlanner, themeOverride]);
 
   // Layout effect: the presenter state must hold the same items as the slide grid before
   // anything is painted, so a key pressed the moment slides appear is never lost.
@@ -336,12 +369,15 @@ export function Studio({
   const preview = previewCursor(state);
   const previewState: DisplayState = {
     ...displayState,
+    theme: themeFor(state, preview),
     slide: slideContent(state, preview),
     black: false,
     clear: false,
     logo: false,
   };
   const liveItem = state.live ? items[state.live.item] : undefined;
+  const selectedEntry = entries[state.selectedItem];
+  const selectedSong = selectedEntry?.kind === "song" ? songs[selectedEntry.songId] : undefined;
   const nextText = preview
     ? (items[preview.item]?.slides[preview.slide]?.lines.join(" / ") ?? "")
     : t("endOfSet");
@@ -426,6 +462,23 @@ export function Studio({
               </figure>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto">
+              {selectedEntry?.kind === "song" &&
+              !selectedEntry.sectionId &&
+              !selectedEntry.sequence?.length &&
+              selectedSong?.sections.length &&
+              permissions.canPresent ? (
+                <div className="flex items-center justify-end gap-2 px-3 pt-3">
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => setOrderOpen(true)}
+                    data-testid="edit-order"
+                  >
+                    <ListOrderedIcon aria-hidden />
+                    {t("order.edit")}
+                  </Button>
+                </div>
+              ) : null}
               <SlideGrid
                 item={items[state.selectedItem]}
                 itemIndex={state.selectedItem}
@@ -446,6 +499,10 @@ export function Studio({
                 theme={state.theme}
                 linesPerSlide={linesPerSlide}
                 churchName={workspace.logoText}
+                organizationId={workspace.id}
+                media={media}
+                setMedia={setMedia}
+                permissions={permissions}
                 onTheme={(theme: Theme) => dispatch({ type: "setTheme", theme })}
                 onLinesPerSlide={setLinesPerSlide}
               />
@@ -519,6 +576,15 @@ export function Studio({
           </a>
         </footer>
       </div>
+      {selectedSong ? (
+        <OrderDialog
+          open={orderOpen}
+          onOpenChange={setOrderOpen}
+          song={selectedSong}
+          organizationId={workspace.id}
+          onSaved={() => void refreshSongs([selectedSong.id])}
+        />
+      ) : null}
     </>
   );
 }

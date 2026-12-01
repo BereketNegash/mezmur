@@ -5,13 +5,24 @@ import { z } from "zod";
 import { Studio } from "@/components/studio/studio";
 import { getCurrentUser } from "@/lib/auth/session";
 import { canEditIn } from "@/lib/songs/queries";
+import { getStudioMedia } from "@/lib/media/queries";
 import { loadServiceForStudio } from "@/lib/studio/service";
+import type { OrgRole } from "@/lib/workspaces/queries";
 import { getMyWorkspaces, resolveActiveWorkspace } from "@/lib/workspaces/queries";
 
 /**
  * Worship Studio. `/studio/quick` is an ad-hoc set kept in this browser for the active
  * workspace; `/studio/<service id>` presents a planned service of the service's church.
  */
+function permissionsFor(role: OrgRole | null) {
+  const has = (...roles: OrgRole[]) => Boolean(role && roles.includes(role));
+  return {
+    canPresent: has("owner", "admin", "worship_leader", "operator"),
+    canUpload: has("owner", "admin", "worship_leader"),
+    canSetDefault: has("owner", "admin"),
+  };
+}
+
 export default async function StudioPage({
   params,
   searchParams,
@@ -43,6 +54,8 @@ export default async function StudioPage({
           entries: service.entries,
         }}
         addSongId={null}
+        media={await getStudioMedia(org.id)}
+        permissions={permissionsFor(service.role)}
       />
     );
   }
@@ -61,6 +74,8 @@ export default async function StudioPage({
       }}
       service={null}
       addSongId={add.success ? add.data : null}
+      media={await getStudioMedia(active.id)}
+      permissions={permissionsFor(active.role)}
     />
   );
 }

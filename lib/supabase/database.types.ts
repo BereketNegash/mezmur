@@ -150,6 +150,90 @@ export type Database = {
           },
         ];
       };
+      background_favorites: {
+        Row: {
+          background_ref: string;
+          created_at: string;
+          created_by: string | null;
+          organization_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          background_ref: string;
+          created_at?: string;
+          created_by?: string | null;
+          organization_id: string;
+        };
+        Update: {
+          background_ref?: string;
+          created_at?: string;
+          created_by?: string | null;
+          organization_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "background_favorites_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      backgrounds: {
+        Row: {
+          category: string | null;
+          created_at: string;
+          created_by: string | null;
+          file_size: number;
+          id: string;
+          kind: Database["public"]["Enums"]["background_kind"];
+          license_note: string | null;
+          mime_type: string;
+          name: string;
+          organization_id: string;
+          storage_path: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          category?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          file_size: number;
+          id?: string;
+          kind: Database["public"]["Enums"]["background_kind"];
+          license_note?: string | null;
+          mime_type: string;
+          name: string;
+          organization_id: string;
+          storage_path: string;
+          updated_at?: string;
+        };
+        Update: {
+          category?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          file_size?: number;
+          id?: string;
+          kind?: Database["public"]["Enums"]["background_kind"];
+          license_note?: string | null;
+          mime_type?: string;
+          name?: string;
+          organization_id?: string;
+          storage_path?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "backgrounds_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       categories: {
         Row: {
           created_at: string;
@@ -322,6 +406,7 @@ export type Database = {
           created_at: string;
           created_by: string | null;
           default_locale: string;
+          default_theme_id: string | null;
           deleted_at: string | null;
           description: string | null;
           id: string;
@@ -338,6 +423,7 @@ export type Database = {
           created_at?: string;
           created_by?: string | null;
           default_locale?: string;
+          default_theme_id?: string | null;
           deleted_at?: string | null;
           description?: string | null;
           id?: string;
@@ -353,6 +439,7 @@ export type Database = {
           created_at?: string;
           created_by?: string | null;
           default_locale?: string;
+          default_theme_id?: string | null;
           deleted_at?: string | null;
           description?: string | null;
           id?: string;
@@ -362,7 +449,15 @@ export type Database = {
           type?: Database["public"]["Enums"]["org_type"];
           updated_at?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "organizations_default_theme_id_fkey";
+            columns: ["default_theme_id"];
+            isOneToOne: false;
+            referencedRelation: "themes";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       platform_admins: {
         Row: {
@@ -524,6 +619,13 @@ export type Database = {
             columns: ["song_id"];
             isOneToOne: false;
             referencedRelation: "songs";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "service_items_theme_override_fk";
+            columns: ["theme_override_id"];
+            isOneToOne: false;
+            referencedRelation: "themes";
             referencedColumns: ["id"];
           },
         ];
@@ -848,6 +950,45 @@ export type Database = {
           },
         ];
       };
+      themes: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          name: string;
+          organization_id: string;
+          settings: NonNullable<Json>;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          name: string;
+          organization_id: string;
+          settings: NonNullable<Json>;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          name?: string;
+          organization_id?: string;
+          settings?: NonNullable<Json>;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "themes_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -938,6 +1079,7 @@ export type Database = {
     };
     Enums: {
       artist_kind: "solo" | "group" | "choir";
+      background_kind: "image" | "video";
       org_role: "owner" | "admin" | "worship_leader" | "operator" | "musician" | "member";
       org_type: "church" | "personal";
       rights_status:
@@ -1073,6 +1215,7 @@ export const Constants = {
   public: {
     Enums: {
       artist_kind: ["solo", "group", "choir"],
+      background_kind: ["image", "video"],
       org_role: ["owner", "admin", "worship_leader", "operator", "musician", "member"],
       org_type: ["church", "personal"],
       rights_status: [

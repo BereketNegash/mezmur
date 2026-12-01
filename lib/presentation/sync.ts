@@ -18,7 +18,8 @@ function sameSlide(a: SlideContent | null, b: SlideContent | null): boolean {
 const json = (value: unknown) => JSON.stringify(value);
 
 export function diffDisplayStates(prev: DisplayState | null, next: DisplayState): MessageBody[] {
-  if (!prev || prev.logoText !== next.logoText) return [{ type: "STATE_SNAPSHOT", state: next }];
+  if (!prev || prev.logoText !== next.logoText || prev.logoUrl !== next.logoUrl)
+    return [{ type: "STATE_SNAPSHOT", state: next }];
   const messages: MessageBody[] = [];
   if (!sameSlide(prev.slide, next.slide))
     messages.push({ type: "SLIDE_CHANGE", slide: next.slide });

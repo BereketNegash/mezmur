@@ -108,12 +108,15 @@ export function Planner({
   initialUpdatedAt,
   initialSongs,
   canEdit,
+  themes = [],
 }: {
   initial: Service;
   /** null for a service that hasn't been saved yet. */
   initialUpdatedAt: string | null;
   initialSongs: Record<string, SongInfo>;
   canEdit: boolean;
+  /** The church's saved themes (choosable per item). */
+  themes?: { id: string; name: string }[];
 }) {
   const t = useTranslations();
   const locale = useLocale();
@@ -343,6 +346,7 @@ export function Planner({
                     song={item.songId ? songs[item.songId] : undefined}
                     organizationId={service.organizationId}
                     canEdit={canEdit}
+                    themes={themes}
                     onChange={(patch) => updateItem(item.id, patch)}
                     onMove={(to) => move(index, to)}
                     onDuplicate={() =>
@@ -436,6 +440,7 @@ function ItemCard({
   song,
   organizationId,
   canEdit,
+  themes,
   onChange,
   onMove,
   onDuplicate,
@@ -447,6 +452,7 @@ function ItemCard({
   song: SongInfo | undefined;
   organizationId: string;
   canEdit: boolean;
+  themes: { id: string; name: string }[];
   onChange: (patch: Partial<ServiceItem>) => void;
   onMove: (to: number) => void;
   onDuplicate: () => void;
@@ -577,6 +583,29 @@ function ItemCard({
           {field("reference", t("planner.reference"))}
           {field("text", t("planner.itemText"), true)}
         </div>
+      ) : null}
+      {themes.length ? (
+        <FormField id={`${item.id}-theme`} label={t("planner.theme")}>
+          {(aria) => (
+            <Select
+              value={item.themeId ?? "none"}
+              onValueChange={(v) => onChange({ themeId: v === "none" ? null : v })}
+              disabled={!canEdit}
+            >
+              <SelectTrigger {...aria} className="h-8 text-sm sm:max-w-sm" data-testid="item-theme">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">{t("planner.themeDefault")}</SelectItem>
+                {themes.map((th) => (
+                  <SelectItem key={th.id} value={th.id}>
+                    {th.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+        </FormField>
       ) : null}
       <FormField id={`${item.id}-notes`} label={t("planner.itemNotes")}>
         {(aria) => (

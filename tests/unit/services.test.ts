@@ -125,7 +125,15 @@ describe("text slides", () => {
 describe("studio set entries", () => {
   it("upgrades quick sets saved before item kinds existed", () => {
     expect(normalizeEntries([{ id: "1", songId: SONG }])).toEqual([
-      { id: "1", kind: "song", songId: SONG, sequence: null, sectionId: null, extra: false },
+      {
+        id: "1",
+        kind: "song",
+        songId: SONG,
+        sequence: null,
+        sectionId: null,
+        themeId: null,
+        extra: false,
+      },
     ]);
   });
 
@@ -137,7 +145,15 @@ describe("studio set entries", () => {
       "nonsense",
     ]);
     expect(entries).toEqual([
-      { id: "2", kind: "announcement", title: "Welcome", text: "", reference: "", extra: true },
+      {
+        id: "2",
+        kind: "announcement",
+        title: "Welcome",
+        text: "",
+        reference: "",
+        themeId: null,
+        extra: true,
+      },
     ]);
     expect(normalizeEntries("not an array")).toEqual([]);
   });

@@ -130,3 +130,18 @@ One line per decision: **what** — _why_. Newest at the bottom of each section.
 - **Possible duplicates (`find_similar_songs` on title or first line) and repeats within the same import are unticked by default, not blocked** — the user decides; nothing is silently skipped.
 - **Old non-Unicode Amharic fonts are detected (legacy font names + almost no Ethiopic letters) and the file is held back with instructions to convert it** — importing would store unreadable Latin "garbage"; converting legacy encodings ourselves is a separate project.
 - **Rights default to "Not sure yet" (like the editor) and can be set for the whole import** — the church declares its own rights; songs stay private either way.
+
+## Themes, backgrounds and media (M3, session 7)
+
+- **Uploads go browser → storage with a one-time signed upload URL; the server checks before (role, allow-listed type, size cap, quota) and after (magic bytes and real size via a ranged read) and deletes anything that fails** — 50 MB videos never pass through the Next.js server (proxy body limits, slow Ethiopian uplinks), yet nothing unchecked is ever recorded (Spec §6).
+- **Background rows are inserted only with server credentials (no client insert grant)** — a row exists only for a file that passed the checks.
+- **One private bucket `org-media`, folders `<org id>/backgrounds/…` and `<org id>/logo/…`; storage policies: members read, editors upload/delete backgrounds, owners/admins the logo** — tenant isolation in the database, matching who may change church settings.
+- **Signed URLs (12 h) travel inside the background settings to the display; saved themes store only `upload:<id>` (+ a built-in fallback)** — the display still never fetches data or needs a session, and saved themes never hold expiring URLs.
+- **Video/image failure → the built-in background that was selected before the upload (stored as `fallback`)** — Spec §9.7's automatic fallback with a sensible, user-chosen look.
+- **Themes and background favourites: editors and operators may save them (like singing orders); uploads: editors; the church default theme and logo: owners/admins** — operators run the studio on Sunday; storage and branding stay with leaders.
+- **Uploaded backgrounds and themes are hard-deleted (file + row)** — they are media/configuration, not authored content; deleting must free storage quota. Items or defaults that pointed at them fall back (FK `on delete set null`, built-in fallback).
+- **A church theme applies the look but keeps this projector's screen shape and margins** — the shape belongs to the room, not the theme.
+- **Theme per service item is used only while that item is live; the studio's current look applies to everything else** — operators can still adjust the look live; planned items keep their chosen theme.
+- **The studio starts from this browser's last look for the workspace, else the church default theme** — a new laptop gets the church look; an operator's adjustments persist on their machine.
+- **Studio "Singing order" edits the church's default arrangement for that song (the same one the editor and planner use); hidden for items that use a planner-chosen order or a single section** — Spec §9.5 without ambiguity about which order changes.
+- **Entitlements module with placeholder limits (images 5 MB, videos 50 MB, 1 GB per church, all features on) until M5** — limits are enforced on the server today through one module; M5 swaps the source to `plans`/`subscriptions` without touching callers.

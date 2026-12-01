@@ -22,6 +22,8 @@ export const serviceItemSchema = z
     text: z.string().max(8000),
     reference: z.string().max(200),
     notes: z.string().max(2000),
+    /** A church theme for this item (Spec §9.7). */
+    themeId: z.uuid().nullable().default(null),
   })
   .refine((item) => item.kind !== "song" || item.songId !== null, { path: ["songId"] });
 export type ServiceItem = z.infer<typeof serviceItemSchema>;
@@ -48,6 +50,7 @@ export function emptyItem(kind: ServiceItemKind, songId: string | null = null): 
     text: "",
     reference: "",
     notes: "",
+    themeId: null,
   };
 }
 
@@ -76,6 +79,7 @@ export function toSavePayload(service: Service) {
           ? {}
           : { title: item.title.trim(), text: item.text, reference: item.reference.trim() },
       notes: item.notes,
+      theme_override_id: item.themeId,
     })),
   };
 }
