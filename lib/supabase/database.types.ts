@@ -758,6 +758,7 @@ export type Database = {
       search_key: { Args: { input: string }; Returns: string };
       search_songs: {
         Args: {
+          p_album_id?: string;
           p_artist_id?: string;
           p_category_id?: string;
           p_favorites_only?: boolean;
@@ -777,6 +778,7 @@ export type Database = {
           is_favorite: boolean;
           language: string;
           match_kind: string;
+          matched_line: string;
           owner_organization_id: string;
           rank: number;
           title_am: string;

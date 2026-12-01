@@ -31,8 +31,8 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   return (
     <ul className="grid gap-1">
-      {NAV_ITEMS.map(({ href, labelKey, icon: Icon }) => {
-        const active = pathname === href || pathname.startsWith(`${href}/`);
+      {NAV_ITEMS.map(({ href, labelKey, icon: Icon, also = [] }) => {
+        const active = [href, ...also].some((p) => pathname === p || pathname.startsWith(`${p}/`));
         return (
           <li key={href}>
             <Link

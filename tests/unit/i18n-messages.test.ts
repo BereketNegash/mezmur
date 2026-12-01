@@ -51,7 +51,7 @@ describe("message catalogues", () => {
 
   it("Amharic strings are actually Amharic (Ethiopic script), apart from proper names", () => {
     const am = catalogues.am!;
-    const allowedLatin = new Set(["common.languages.en"]);
+    const allowedLatin = new Set(["common.languages.en", "song.bpm", "song.copyright"]);
     const latinOnly = Object.entries(am).filter(
       ([key, value]) => !allowedLatin.has(key) && !/[ሀ-᎟ⶀ-⷟]/.test(value),
     );

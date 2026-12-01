@@ -7,7 +7,7 @@ import { refreshSession } from "@/lib/supabase/proxy";
 const intl = createIntlMiddleware(routing);
 
 /** Paths (after the locale prefix) that need a signed-in user. */
-const PROTECTED_PREFIXES = ["/dashboard", "/settings"];
+const PROTECTED_PREFIXES = ["/dashboard", "/library", "/songs", "/settings"];
 /** Paths a signed-in user doesn't need; they're sent to the dashboard. */
 const GUEST_ONLY_PREFIXES = ["/login", "/register"];
 

@@ -46,13 +46,17 @@ export function setRateLimiter(next: RateLimiter): void {
   limiter = next;
 }
 
-/** Named policies so limits live in one place. */
+/**
+ * Named policies so limits live in one place. Per-account limits stop password guessing;
+ * per-IP limits are deliberately generous because many users share one address (carrier-grade
+ * NAT on Ethiopian mobile networks, a whole congregation on church Wi-Fi on Sunday morning).
+ */
 export const RATE_LIMITS = {
-  signUpPerIp: { limit: 10, windowSeconds: 60 * 60 },
-  signInPerIp: { limit: 30, windowSeconds: 5 * 60 },
+  signUpPerIp: { limit: 30, windowSeconds: 60 * 60 },
+  signInPerIp: { limit: 120, windowSeconds: 5 * 60 },
   signInPerEmail: { limit: 10, windowSeconds: 5 * 60 },
   emailPerAddress: { limit: 5, windowSeconds: 60 * 60 },
-  emailPerIp: { limit: 20, windowSeconds: 60 * 60 },
+  emailPerIp: { limit: 60, windowSeconds: 60 * 60 },
 } as const;
 
 export type RateLimitPolicy = keyof typeof RATE_LIMITS;

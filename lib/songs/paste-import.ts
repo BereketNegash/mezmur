@@ -31,8 +31,24 @@ export interface PasteImportResult {
 }
 
 const ETHIOPIC_DIGITS: Record<string, number> = {
-  "፩": 1, "፪": 2, "፫": 3, "፬": 4, "፭": 5, "፮": 6, "፯": 7, "፰": 8, "፱": 9,
-  "፲": 10, "፳": 20, "፴": 30, "፵": 40, "፶": 50, "፷": 60, "፸": 70, "፹": 80, "፺": 90,
+  "፩": 1,
+  "፪": 2,
+  "፫": 3,
+  "፬": 4,
+  "፭": 5,
+  "፮": 6,
+  "፯": 7,
+  "፰": 8,
+  "፱": 9,
+  "፲": 10,
+  "፳": 20,
+  "፴": 30,
+  "፵": 40,
+  "፶": 50,
+  "፷": 60,
+  "፸": 70,
+  "፹": 80,
+  "፺": 90,
 };
 
 /** Parses "3", "፫", "፲፪" (12). Returns null for anything else. */
@@ -173,7 +189,12 @@ export function parsePastedLyrics(raw: string): PasteImportResult {
     const inline = block[0]!.match(INLINE_LABEL_RE);
     if (inline) {
       const lyrics = [inline[3]!, ...block.slice(1)].join("\n").trim();
-      addSection({ type: labelType(inline[1]!), number: parseNumber(inline[2]), label: null, lyrics });
+      addSection({
+        type: labelType(inline[1]!),
+        number: parseNumber(inline[2]),
+        label: null,
+        lyrics,
+      });
       continue;
     }
 
@@ -188,7 +209,9 @@ export function parsePastedLyrics(raw: string): PasteImportResult {
   }
 
   // 3. Number verses that weren't numbered explicitly, in order of appearance.
-  const used = new Set(sections.filter((s) => s.type === "verse" && s.number !== null).map((s) => s.number));
+  const used = new Set(
+    sections.filter((s) => s.type === "verse" && s.number !== null).map((s) => s.number),
+  );
   let next = 1;
   for (const section of sections) {
     if (section.type !== "verse" || section.number !== null) continue;

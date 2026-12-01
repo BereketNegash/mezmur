@@ -388,7 +388,8 @@ create or replace function public.search_songs(
   p_favorites_only boolean default false,
   p_sort text default 'relevance',
   p_limit integer default 20,
-  p_offset integer default 0
+  p_offset integer default 0,
+  p_album_id uuid default null
 )
 returns table (
   id uuid,
@@ -399,6 +400,7 @@ returns table (
   owner_organization_id uuid,
   visibility public.song_visibility,
   first_line text,
+  matched_line text,
   artist_names text,
   category_id uuid,
   is_favorite boolean,
@@ -447,6 +449,9 @@ begin
   if p_language is not null then
     v_filters := v_filters || ' and s.language = $4';
   end if;
+  if p_album_id is not null then
+    v_filters := v_filters || ' and s.album_id = $9';
+  end if;
   if p_favorites_only then
     v_filters := v_filters
       || ' and exists (select 1 from public.favorites f where f.song_id = s.id and f.user_id = auth.uid())';
@@ -462,6 +467,15 @@ begin
   v_sql := $sql$
     select s.id, s.title_am, s.title_en, s.transliteration, s.language::text,
            s.owner_organization_id, s.visibility, s.first_line,
+           -- The first lyric line containing the whole query (shown in results).
+           case when $6 = '' then null else (
+             select btrim(l)
+             from public.song_sections ss
+             cross join lateral regexp_split_to_table(ss.lyrics, E'\n') with ordinality as x(l, n)
+             where ss.song_id = s.id and public.search_key(l) like '%%' || $6 || '%%'
+             order by ss.sort_order, x.n
+             limit 1
+           ) end as matched_line,
            (select string_agg(coalesce(a.name_am, a.name_en), ', ' order by a.name_am)
               from public.song_artists sa
               join public.artists a on a.id = sa.artist_id and a.deleted_at is null
@@ -510,7 +524,8 @@ begin
   $sql$;
 
   return query execute format(v_sql, 'tokens', v_filters, v_token_filter, v_order)
-    using p_organization_id, p_category_id, p_artist_id, p_language, v_patterns, v_query, v_limit, v_offset;
+    using p_organization_id, p_category_id, p_artist_id, p_language, v_patterns, v_query, v_limit, v_offset,
+          p_album_id;
 
   if not found and v_query <> '' and v_offset = 0 and char_length(v_query) >= 3 then
     return query execute format(
@@ -518,13 +533,14 @@ begin
       ' and $6 operator(extensions.<%) s.search_all_norm',
       'm.rank desc, s.title_am, s.id'
     )
-    using p_organization_id, p_category_id, p_artist_id, p_language, v_patterns, v_query, v_limit, v_offset;
+    using p_organization_id, p_category_id, p_artist_id, p_language, v_patterns, v_query, v_limit, v_offset,
+          p_album_id;
   end if;
 end;
 $$;
 
-revoke all on function public.search_songs(text, uuid, uuid, uuid, text, boolean, text, integer, integer) from public;
-grant execute on function public.search_songs(text, uuid, uuid, uuid, text, boolean, text, integer, integer)
+revoke all on function public.search_songs(text, uuid, uuid, uuid, text, boolean, text, integer, integer, uuid) from public;
+grant execute on function public.search_songs(text, uuid, uuid, uuid, text, boolean, text, integer, integer, uuid)
   to anon, authenticated, service_role;
 
 -- find_similar_songs: duplicate warning in the editor (Spec §9.1) ------------------------------

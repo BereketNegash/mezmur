@@ -90,7 +90,8 @@ describe("parsePastedLyrics", () => {
   });
 
   it("treats a label on its own as a repeat, without copying lyrics", () => {
-    const raw = "Verse 1\nfirst verse\n\nChorus\nchorus line\n\nVerse 2\nsecond verse\n\nChorus\n\nChorus";
+    const raw =
+      "Verse 1\nfirst verse\n\nChorus\nchorus line\n\nVerse 2\nsecond verse\n\nChorus\n\nChorus";
     const result = parsePastedLyrics(raw);
     expect(result.sections).toHaveLength(3);
     expect(result.order).toEqual([0, 1, 2, 1, 1]);

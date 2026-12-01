@@ -482,6 +482,29 @@ describe("search_songs and find_similar_songs", () => {
     expect(data?.[0]?.is_favorite).toBe(true);
   });
 
+  it("filters by artist and album", async () => {
+    const { data: album } = await leader.client
+      .from("albums")
+      .insert({ organization_id: churchA, title_am: "የማጣሪያ አልበም" })
+      .select("id")
+      .single();
+    const tagged = songPayload(churchA, { artist_ids: [DEMO.artist], album_id: album!.id });
+    expect((await saveSong(leader.client, tagged)).error).toBeNull();
+
+    const byArtist = await leader.client.rpc("search_songs", {
+      p_organization_id: churchA,
+      p_artist_id: DEMO.artist,
+    });
+    expect(byArtist.data?.map((r) => r.id)).toContain(tagged.id);
+    expect(byArtist.data?.some((r) => r.id === song.id)).toBe(false);
+
+    const byAlbum = await leader.client.rpc("search_songs", {
+      p_organization_id: churchA,
+      p_album_id: album!.id,
+    });
+    expect(byAlbum.data?.map((r) => r.id)).toEqual([tagged.id]);
+  });
+
   it("warns about likely duplicates in the same workspace only", async () => {
     const { data } = await leader.client.rpc("find_similar_songs", {
       p_organization_id: churchA,

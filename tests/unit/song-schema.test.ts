@@ -14,7 +14,12 @@ const base = {
 describe("songSchema", () => {
   it("accepts a minimal song and fills defaults", () => {
     const song = songSchema.parse(base);
-    expect(song).toMatchObject({ language: "am", rightsStatus: "unknown", arrangement: [], artistIds: [] });
+    expect(song).toMatchObject({
+      language: "am",
+      rightsStatus: "unknown",
+      arrangement: [],
+      artistIds: [],
+    });
   });
 
   it("requires a title", () => {
@@ -42,7 +47,10 @@ describe("songSchema", () => {
   });
 
   it("rejects duplicate section ids", () => {
-    const result = songSchema.safeParse({ ...base, sections: [base.sections[0], base.sections[0]] });
+    const result = songSchema.safeParse({
+      ...base,
+      sections: [base.sections[0], base.sections[0]],
+    });
     expect(result.error?.issues[0]?.message).toBe("duplicateSectionIds");
   });
 
