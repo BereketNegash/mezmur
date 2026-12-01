@@ -13,6 +13,6 @@ Before doing anything else in a session:
 Environment notes:
 
 - The local Supabase stack needs Docker. In a fresh cloud container you may have to start the daemon
-  first (`dockerd > /tmp/dockerd.log 2>&1 &`), then `pnpm db:start` and `./scripts/write-local-env.sh`.
+  first (`dockerd > /tmp/dockerd.log 2>&1 &`), then `pnpm db:start` and `pnpm env:local`.
 - Next.js 16 conventions apply: `proxy.ts` (not `middleware.ts`), async `params`/`searchParams`,
   global `PageProps`/`LayoutProps` types from `next typegen`.

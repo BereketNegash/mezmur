@@ -13,6 +13,7 @@ One line per decision: **what** — _why_. Newest at the bottom of each section.
 - **Vitest 5 with `unit` and `integration` projects** — one runner; integration tests need the local Supabase stack and run separately.
 - **Playwright pinned to 1.63.0** — matches the Chromium preinstalled in the build container, and CI installs the same version.
 - **Prettier + `prettier-plugin-tailwindcss`** — consistent formatting and sorted Tailwind classes.
+- **`pnpm env:local` (Node script) instead of a bash script; `.gitattributes` forces LF line endings** — the owner develops on Windows, where Git converts to CRLF by default and a bash script wouldn't run from PowerShell. Replaced `scripts/write-local-env.sh` (2026-12-01).
 - **Supabase CLI 3.4 as a dev dependency** — reproducible local stack in dev and CI (`pnpm db:start`). Studio, analytics, edge runtime and vector buckets are disabled locally to keep startup light.
 
 ## Dependencies (one-line justifications)

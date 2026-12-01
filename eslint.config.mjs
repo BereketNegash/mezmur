@@ -32,6 +32,11 @@ const eslintConfig = defineConfig([
       ],
     },
   },
+  {
+    // CLI scripts talk to the terminal.
+    files: ["scripts/**"],
+    rules: { "no-console": "off" },
+  },
   globalIgnores([
     ".next/**",
     "out/**",

@@ -44,7 +44,7 @@ jobs:
       - name: Start local Supabase
         run: pnpm db:start
       - name: Write .env.local from the local stack
-        run: ./scripts/write-local-env.sh
+        run: pnpm env:local
       - name: Integration tests (RLS)
         run: pnpm test:integration
       - name: Install Playwright Chromium

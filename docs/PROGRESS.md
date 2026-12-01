@@ -94,6 +94,12 @@
 
 **Next task:** M1, first item: songs/sections/arrangements/catalogue migrations with RLS + integration tests, together with `lib/search/ethiopic.ts` and its SQL mirror.
 
+### Session 2 — 2026-12-01 (setup support)
+
+- Owner is setting up locally on **Windows**. Replaced `scripts/write-local-env.sh` with the cross-platform `pnpm env:local` (`scripts/write-local-env.mjs`) and added `.gitattributes` (LF everywhere). Updated README, CLAUDE.md and CI.
+- Verified: `pnpm env:local` writes the same `.env.local` as the old script; `pnpm format:check`, `pnpm lint`, `pnpm typecheck` clean; `pnpm test` 90/90; `pnpm test:integration` 51/51.
+- Still to confirm: the first GitHub Actions run (no GitHub API access from the container).
+
 ## Deliverables checklist (Spec §13)
 
 - [ ] Source code, typed and linted (ongoing; clean as of M0)

@@ -27,12 +27,14 @@ product specification and [`docs/PROGRESS.md`](docs/PROGRESS.md) for current sta
 
 ## Getting started
 
-Prerequisites: Node 22, pnpm 10, and Docker (for the local Supabase stack).
+Prerequisites: Node 22, pnpm 10 (`npm install -g pnpm@10.28.0`), and Docker Desktop running
+(for the local Supabase stack). On Windows, any terminal works (PowerShell, Command Prompt or
+Git Bash).
 
 ```bash
 pnpm install
 pnpm db:start                 # starts Postgres, Auth, Storage, Mailpit (first run pulls images)
-./scripts/write-local-env.sh  # writes .env.local from the running stack
+pnpm env:local                # writes .env.local from the running stack
 pnpm dev                      # http://localhost:3000
 ```
 
@@ -45,16 +47,17 @@ pnpm dev                      # http://localhost:3000
 
 ## Scripts
 
-| Script                                                | What it does                                                    |
-| ----------------------------------------------------- | --------------------------------------------------------------- |
-| `pnpm dev` / `pnpm build` / `pnpm start`              | Next.js dev server / production build / serve the build         |
-| `pnpm lint`                                           | ESLint (zero warnings allowed)                                  |
-| `pnpm typecheck`                                      | Generates Next route types, then `tsc --noEmit`                 |
-| `pnpm format` / `pnpm format:check`                   | Prettier                                                        |
-| `pnpm test`                                           | Unit tests (Vitest, jsdom)                                      |
-| `pnpm test:integration`                               | RLS/integration tests against the local Supabase stack          |
-| `pnpm test:e2e`                                       | Playwright E2E (starts `pnpm dev`, or `pnpm start` when `CI=1`) |
-| `pnpm db:start` / `db:stop` / `db:reset` / `db:types` | Local Supabase helpers                                          |
+| Script                                                | What it does                                                       |
+| ----------------------------------------------------- | ------------------------------------------------------------------ |
+| `pnpm dev` / `pnpm build` / `pnpm start`              | Next.js dev server / production build / serve the build            |
+| `pnpm lint`                                           | ESLint (zero warnings allowed)                                     |
+| `pnpm typecheck`                                      | Generates Next route types, then `tsc --noEmit`                    |
+| `pnpm format` / `pnpm format:check`                   | Prettier                                                           |
+| `pnpm test`                                           | Unit tests (Vitest, jsdom)                                         |
+| `pnpm test:integration`                               | RLS/integration tests against the local Supabase stack             |
+| `pnpm test:e2e`                                       | Playwright E2E (starts `pnpm dev`, or `pnpm start` when `CI=1`)    |
+| `pnpm db:start` / `db:stop` / `db:reset` / `db:types` | Local Supabase helpers                                             |
+| `pnpm env:local`                                      | Writes `.env.local` from the running local Supabase stack (any OS) |
 
 CI (`.github/workflows/ci.yml`) runs format, lint, typecheck and unit tests, then starts the
 Supabase CLI stack and runs the integration and E2E suites against a production build.
