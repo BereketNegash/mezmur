@@ -20,7 +20,13 @@ export default async function AppLayout({ children, params }: LayoutProps<"/[loc
   return (
     <AppShell
       user={{ displayName: profile?.displayName || user.email, email: user.email }}
-      workspaces={workspaces.map(({ id, name, type, role }) => ({ id, name, type, role }))}
+      workspaces={workspaces.map(({ id, name, slug, type, role }) => ({
+        id,
+        name,
+        slug,
+        type,
+        role,
+      }))}
       activeWorkspaceId={active?.id ?? null}
     >
       {children}

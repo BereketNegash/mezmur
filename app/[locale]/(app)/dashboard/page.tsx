@@ -23,6 +23,7 @@ export async function generateMetadata({
 const NOTICES = {
   confirmed: "auth.notices.confirmed",
   passwordUpdated: "auth.notices.passwordUpdated",
+  joined: "invite.joined",
 } as const;
 
 function SongLinks({ songs }: { songs: SongLink[] }) {

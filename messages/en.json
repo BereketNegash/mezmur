@@ -117,7 +117,9 @@
     "dashboard": "Dashboard",
     "settings": "Settings",
     "library": "Library",
-    "studio": "Worship Studio"
+    "studio": "Worship Studio",
+    "church": "Church",
+    "services": "Services"
   },
   "workspace": {
     "label": "Workspace",
@@ -131,7 +133,8 @@
       "operator": "Operator",
       "musician": "Musician",
       "member": "Member"
-    }
+    },
+    "createChurch": "Create a church"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -464,6 +467,168 @@
       "footerToggle": "Show the church name at the bottom of every slide",
       "footerAlign": "Footer position",
       "footerNeedsChurch": "Shows your church's name. Switch to a church workspace to use it."
+    },
+    "extra": "Added in studio",
+    "editService": "Edit service"
+  },
+  "church": {
+    "newTitle": "Create a church",
+    "newDescription": "A church workspace shares songs, services and themes with your worship team. You'll be its owner.",
+    "name": "Church name",
+    "city": "City",
+    "country": "Country",
+    "defaultLanguage": "Default language",
+    "description": "About (optional)",
+    "create": "Create church",
+    "tabs": {
+      "label": "Church sections",
+      "members": "Members",
+      "settings": "Settings"
+    },
+    "settings": {
+      "title": "Church settings",
+      "saved": "Church settings saved.",
+      "readOnly": "Only owners and admins can change these settings."
+    },
+    "members": {
+      "title": "Members",
+      "count": "{count, plural, one {# member} other {# members}}",
+      "you": "You",
+      "role": "Role",
+      "changeRole": "Change role for {name}",
+      "remove": "Remove",
+      "removeConfirm": "Remove {name} from {church}?",
+      "removeBody": "They will lose access to this church's songs and services.",
+      "removed": "{name} was removed.",
+      "roleChanged": "Role updated.",
+      "leave": "Leave church",
+      "leaveConfirm": "Leave {church}?",
+      "leaveBody": "You will lose access to its songs and services until you're invited again.",
+      "invite": "Invite someone",
+      "inviteDescription": "They'll get an email with a link to join. The link works for 7 days.",
+      "email": "Email address",
+      "send": "Send invitation",
+      "pending": "Pending invitations",
+      "expires": "Expires {date}",
+      "revoke": "Cancel invitation",
+      "revoked": "Invitation cancelled.",
+      "invited": "Invitation sent to {email}.",
+      "inviteLink": "Invitation link",
+      "notEmailed": "Email isn't set up yet, so nothing was sent. Copy this link and send it to {email} yourself:",
+      "copy": "Copy link",
+      "copied": "Link copied."
+    },
+    "roles": {
+      "owner": "Owner — everything, including billing and deleting the church",
+      "admin": "Admin — manage members and settings",
+      "worship_leader": "Worship leader — songs and services",
+      "operator": "Operator — present services",
+      "musician": "Musician — read songs and services",
+      "member": "Member — read songs and services"
+    },
+    "errors": {
+      "notAllowed": "You don't have permission to do that.",
+      "lastOwner": "A church must always have at least one owner. Make someone else an owner first.",
+      "selfPromotion": "You can't give yourself a higher role.",
+      "ownerOnly": "Only an owner can change another owner's role or make someone an owner.",
+      "alreadyInvited": "That person already has an open invitation.",
+      "tooMany": "You've reached the maximum number of churches for now.",
+      "nameRequired": "Enter the church name."
     }
+  },
+  "invite": {
+    "title": "You're invited",
+    "body": "You've been invited to join {church} as {role}.",
+    "signInPrompt": "Sign in or create an account with {email} to accept.",
+    "signIn": "Sign in",
+    "register": "Create an account",
+    "accept": "Join {church}",
+    "joined": "You joined the church. It is now your active workspace.",
+    "status": {
+      "revoked": "This invitation was cancelled.",
+      "accepted": "This invitation was already used.",
+      "expired": "This invitation has expired. Ask for a new one.",
+      "invalid": "This invitation link isn't valid."
+    },
+    "errors": {
+      "emailMismatch": "This invitation was sent to a different email address. Sign in with that address to accept it.",
+      "expired": "This invitation has expired. Ask for a new one.",
+      "used": "This invitation was already used.",
+      "invalid": "This invitation link isn't valid.",
+      "unconfirmed": "Confirm your email address first."
+    }
+  },
+  "services": {
+    "title": "Services",
+    "new": "New service",
+    "empty": "No services yet",
+    "emptyBody": "Plan Sunday's service: songs in order, announcements, scripture and more.",
+    "emptyReadOnly": "Your worship leaders haven't planned any services yet.",
+    "upcoming": "Upcoming",
+    "past": "Past",
+    "noDate": "No date",
+    "items": "{count, plural, one {# item} other {# items}}",
+    "status": {
+      "draft": "Draft",
+      "ready": "Ready"
+    },
+    "present": "Present",
+    "copy": "Copy",
+    "copyTitle": "Copy “{title}”",
+    "copyDescription": "Makes a new draft with the same items — handy for “copy last Sunday”.",
+    "copyDate": "Date of the new service",
+    "copied": "Service copied.",
+    "open": "Open"
+  },
+  "planner": {
+    "newTitle": "New service",
+    "editTitle": "Plan service",
+    "title": "Title",
+    "titlePlaceholder": "e.g. Sunday worship",
+    "date": "Date",
+    "notes": "Notes for the team",
+    "markReady": "Mark as ready",
+    "markDraft": "Back to draft",
+    "items": "Order of service",
+    "emptyItems": "Add songs, announcements, scripture and more.",
+    "add": "Add",
+    "addSong": "Song",
+    "addCustom": "Custom slide",
+    "addScripture": "Scripture",
+    "addAnnouncement": "Announcement",
+    "addBlank": "Blank slide",
+    "kinds": {
+      "song": "Song",
+      "custom": "Custom slide",
+      "scripture": "Scripture",
+      "announcement": "Announcement",
+      "blank": "Blank"
+    },
+    "chooseSong": "Choose a song",
+    "searchSongs": "Search songs…",
+    "arrangement": "Singing order",
+    "defaultOrder": "Church's usual order",
+    "wholeSong": "Whole song",
+    "onlySection": "Only: {section}",
+    "part": "What to sing",
+    "itemTitle": "Title",
+    "itemText": "Text",
+    "reference": "Reference",
+    "referencePlaceholder": "e.g. መዝሙር 23:1–3 / Psalm 23:1–3",
+    "itemNotes": "Notes",
+    "itemNotesPlaceholder": "e.g. key change, who leads",
+    "duplicate": "Duplicate",
+    "remove": "Remove",
+    "drag": "Drag to reorder",
+    "conflict": "Someone else changed this service while you were editing.",
+    "conflictReload": "Load their version",
+    "conflictOverwrite": "Keep my version",
+    "deleteService": "Delete service",
+    "deleteConfirm": "Delete this service?",
+    "deleteBody": "It will be removed from the list.",
+    "deleted": "Service deleted.",
+    "readOnly": "Only owners, admins and worship leaders can change services. You can still present it.",
+    "present": "Present this service",
+    "missingSong": "This song is no longer available."
   }
 }

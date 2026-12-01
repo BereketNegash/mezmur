@@ -453,6 +453,129 @@ export type Database = {
           },
         ];
       };
+      service_items: {
+        Row: {
+          arrangement_id: string | null;
+          created_at: string;
+          custom_content: NonNullable<Json>;
+          id: string;
+          kind: Database["public"]["Enums"]["service_item_kind"];
+          notes: string | null;
+          section_id: string | null;
+          service_id: string;
+          song_id: string | null;
+          sort_order: number;
+          theme_override_id: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          arrangement_id?: string | null;
+          created_at?: string;
+          custom_content?: NonNullable<Json>;
+          id?: string;
+          kind: Database["public"]["Enums"]["service_item_kind"];
+          notes?: string | null;
+          section_id?: string | null;
+          service_id: string;
+          song_id?: string | null;
+          sort_order?: number;
+          theme_override_id?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          arrangement_id?: string | null;
+          created_at?: string;
+          custom_content?: NonNullable<Json>;
+          id?: string;
+          kind?: Database["public"]["Enums"]["service_item_kind"];
+          notes?: string | null;
+          section_id?: string | null;
+          service_id?: string;
+          song_id?: string | null;
+          sort_order?: number;
+          theme_override_id?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "service_items_arrangement_id_fkey";
+            columns: ["arrangement_id"];
+            isOneToOne: false;
+            referencedRelation: "song_arrangements";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "service_items_section_id_fkey";
+            columns: ["section_id"];
+            isOneToOne: false;
+            referencedRelation: "song_sections";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "service_items_service_id_fkey";
+            columns: ["service_id"];
+            isOneToOne: false;
+            referencedRelation: "services";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "service_items_song_id_fkey";
+            columns: ["song_id"];
+            isOneToOne: false;
+            referencedRelation: "songs";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      services: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          deleted_at: string | null;
+          id: string;
+          notes: string | null;
+          organization_id: string;
+          service_date: string | null;
+          status: Database["public"]["Enums"]["service_status"];
+          title: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+          id?: string;
+          notes?: string | null;
+          organization_id: string;
+          service_date?: string | null;
+          status?: Database["public"]["Enums"]["service_status"];
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+          id?: string;
+          notes?: string | null;
+          organization_id?: string;
+          service_date?: string | null;
+          status?: Database["public"]["Enums"]["service_status"];
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "services_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       song_arrangements: {
         Row: {
           created_at: string;
@@ -731,6 +854,15 @@ export type Database = {
     };
     Functions: {
       accept_invite: { Args: { p_token: string }; Returns: string };
+      copy_service: {
+        Args: { p_date?: string; p_service_id: string; p_title?: string };
+        Returns: string;
+      };
+      create_church: {
+        Args: { p_city?: string; p_country?: string; p_default_locale?: string; p_name: string };
+        Returns: string;
+      };
+      delete_service: { Args: { p_service_id: string }; Returns: undefined };
       delete_song: { Args: { p_song_id: string }; Returns: undefined };
       find_similar_songs: {
         Args: {
@@ -746,6 +878,15 @@ export type Database = {
           title_am: string;
         }[];
       };
+      invite_preview: {
+        Args: { p_token: string };
+        Returns: {
+          email: string;
+          organization_name: string;
+          role: Database["public"]["Enums"]["org_role"];
+          status: string;
+        }[];
+      };
       rate_limit_hit: {
         Args: { p_key: string; p_limit: number; p_window_seconds: number };
         Returns: {
@@ -753,6 +894,10 @@ export type Database = {
           remaining: number;
           reset_at: string;
         }[];
+      };
+      save_service: {
+        Args: { p_expected_updated_at?: string; p_force?: boolean; p_service: Json };
+        Returns: Json;
       };
       save_song: { Args: { p_song: Json }; Returns: Json };
       search_key: { Args: { input: string }; Returns: string };
@@ -807,6 +952,8 @@ export type Database = {
         | "refrain"
         | "tag"
         | "custom";
+      service_item_kind: "song" | "custom" | "scripture" | "announcement" | "blank";
+      service_status: "draft" | "ready";
       song_status:
         "draft" | "pending_review" | "approved" | "rejected" | "needs_revision" | "archived";
       song_visibility: "private" | "public";
@@ -946,6 +1093,8 @@ export const Constants = {
         "tag",
         "custom",
       ],
+      service_item_kind: ["song", "custom", "scripture", "announcement", "blank"],
+      service_status: ["draft", "ready"],
       song_status: [
         "draft",
         "pending_review",

@@ -1,6 +1,6 @@
 "use client";
 
-import { BuildingIcon, ChevronsUpDownIcon, UserIcon } from "lucide-react";
+import { BuildingIcon, ChevronsUpDownIcon, PlusIcon, UserIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useTransition } from "react";
@@ -9,18 +9,22 @@ import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { toast } from "@/components/ui/toaster";
+import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { switchWorkspaceAction } from "@/lib/workspaces/actions";
 
 export interface WorkspaceOption {
   id: string;
   name: string;
+  slug: string;
   type: "church" | "personal";
   role: "owner" | "admin" | "worship_leader" | "operator" | "musician" | "member";
 }
@@ -93,6 +97,13 @@ export function WorkspaceSwitcher({
             </DropdownMenuRadioItem>
           ))}
         </DropdownMenuRadioGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem asChild>
+          <Link href="/church/new" data-testid="create-church">
+            <PlusIcon aria-hidden />
+            {t("createChurch")}
+          </Link>
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );

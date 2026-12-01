@@ -21,17 +21,23 @@ import { cn } from "@/lib/utils";
 
 import { Brand } from "./brand";
 import { LanguageSwitcher } from "./language-switcher";
-import { NAV_ITEMS } from "./nav-items";
+import { navItems } from "./nav-items";
 import { WorkspaceSwitcher, type WorkspaceOption } from "./workspace-switcher";
 
 const SIGN_OUT_FORM_ID = "sign-out-form";
 
-function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
+function NavLinks({
+  churchSlug,
+  onNavigate,
+}: {
+  churchSlug: string | null;
+  onNavigate?: () => void;
+}) {
   const t = useTranslations("nav");
   const pathname = usePathname();
   return (
     <ul className="grid gap-1">
-      {NAV_ITEMS.map(({ href, labelKey, icon: Icon, also = [], unlocalized }) => {
+      {navItems(churchSlug).map(({ href, labelKey, icon: Icon, also = [], unlocalized }) => {
         const active = [href, ...also].some((p) => pathname === p || pathname.startsWith(`${p}/`));
         const className = cn(
           "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-text-secondary transition-colors hover:bg-surface-hover hover:text-text-primary",
@@ -58,6 +64,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
                 onClick={onNavigate}
                 aria-current={active ? "page" : undefined}
                 className={className}
+                data-testid={`nav-${labelKey}`}
               >
                 {content}
               </Link>
@@ -93,6 +100,8 @@ export function AppShell({
   const t = useTranslations();
   const locale = useLocale();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const active = workspaces.find((w) => w.id === activeWorkspaceId);
+  const churchSlug = active?.type === "church" ? active.slug : null;
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_1fr]">
@@ -107,7 +116,7 @@ export function AppShell({
         </Link>
         <WorkspaceSwitcher workspaces={workspaces} activeId={activeWorkspaceId} />
         <nav aria-label={t("nav.mainNavigation")}>
-          <NavLinks />
+          <NavLinks churchSlug={churchSlug} />
         </nav>
       </aside>
 
@@ -125,7 +134,7 @@ export function AppShell({
               </SheetTitle>
               <WorkspaceSwitcher workspaces={workspaces} activeId={activeWorkspaceId} />
               <nav aria-label={t("nav.mainNavigation")}>
-                <NavLinks onNavigate={() => setMobileOpen(false)} />
+                <NavLinks churchSlug={churchSlug} onNavigate={() => setMobileOpen(false)} />
               </nav>
             </SheetContent>
           </Sheet>

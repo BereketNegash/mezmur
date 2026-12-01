@@ -57,6 +57,8 @@ export const RATE_LIMITS = {
   signInPerEmail: { limit: 10, windowSeconds: 5 * 60 },
   emailPerAddress: { limit: 5, windowSeconds: 60 * 60 },
   emailPerIp: { limit: 60, windowSeconds: 60 * 60 },
+  invitesPerUser: { limit: 30, windowSeconds: 60 * 60 },
+  churchesPerUser: { limit: 5, windowSeconds: 24 * 60 * 60 },
 } as const;
 
 export type RateLimitPolicy = keyof typeof RATE_LIMITS;
