@@ -84,3 +84,19 @@ One line per decision: **what** — _why_. Newest at the bottom of each section.
 - **Demo seed songs are platform-owned, public, approved, `permission_granted`, with `source_note` starting "DEMO DATA"** — they satisfy the public-visibility constraint honestly (we wrote them) and are badged "Demo content" in the reader.
 - **Per-IP auth rate limits raised (sign-in 120/5 min, sign-up 30/h, emails 60/h); per-account limits unchanged (10 sign-ins/5 min per email)** — Ethio Telecom's carrier-grade NAT and church Wi-Fi put many people behind one IP; per-account limits are what stop password guessing.
 - **Reading preferences (text size, light/dark) are per device in localStorage** — no account round trip, works offline; synced settings can come later.
+
+## Worship Studio and display (M2, session 4)
+
+- **Studio and display live outside `/[locale]` with their own root layouts; their language comes from the saved `NEXT_LOCALE` cookie** — Spec §4 ("no locale chrome"); `i18n/request.ts` falls back to the cookie when the URL has no locale.
+- **`/studio/quick` is an ad-hoc set kept in localStorage per workspace until services exist (M3)** — the studio can be used now without inventing the M3 schema early; M3 adds `/studio/<serviceId>`.
+- **The display route needs no sign-in** — it shows only what the presenter window in the same browser sends over BroadcastChannel/localStorage; it never fetches data.
+- **One reference stage (1920 px on the long side) scaled with CSS for every surface** — the studio previews and the projector render identically, and auto-fit is deterministic regardless of window size.
+- **Auto-fit keeps each lyric line on one row whenever possible; wrapping only when even the smallest size can't fit; a manual font size acts as a maximum** — matches how lyrics are sung and still guarantees "never clip" (Spec §9.6).
+- **Slide balancing weighs lines by graphemes (`Intl.Segmenter`, 42 per line) and minimises the fullest slide, filling earlier slides first on ties** — 10 lines → 4+3+3, never a lonely last line; nothing is ever split mid-line or mid-grapheme.
+- **A blank line inside a section is a slide break, like `---`** — pasted lyrics often use blank lines for stanza breaks within a section.
+- **Messages carry `epoch` (presenter instance) + `seq`; the display applies only newer ones; epochs are `ms × 1000 + counter`** — a reloaded presenter always wins, stale or duplicate messages are ignored, and two instances in one millisecond can't collide.
+- **The presenter mirrors its latest snapshot to localStorage; the display restores from it (and its own sessionStorage) before asking for a snapshot** — refreshing the display shows the current slide immediately, even if the presenter is slow or gone.
+- **Showing a slide lifts "clear" and "logo"; "black" stays on until lifted** — black is the safety state (prayer, technical trouble) and lets the operator move ahead unseen.
+- **"." also blacks the screen** — common presentation clickers send "." for their black-screen button.
+- **Built-in themes and backgrounds are code, not database rows** — versioned with the renderer, available offline, nothing to license; M3 org themes reference them by id.
+- **Presenter items are synced into the reducer with `useLayoutEffect`** — the state must match the slide grid before paint so no key press is lost.

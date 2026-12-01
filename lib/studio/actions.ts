@@ -1,0 +1,106 @@
+"use server";
+
+import { z } from "zod";
+
+import { getCurrentUser } from "@/lib/auth/session";
+import type { SlideSection } from "@/lib/slides/engine";
+import { createClient } from "@/lib/supabase/server";
+
+export interface StudioSearchResult {
+  id: string;
+  title: string;
+  titleEn: string | null;
+  line: string;
+  isPublic: boolean;
+}
+
+export interface PresentationSong {
+  id: string;
+  title: string;
+  titleEn: string | null;
+  lang: "am" | "en";
+  sections: SlideSection[];
+  arrangement: string[];
+}
+
+const uuid = z.uuid();
+
+/** Quick search in the studio: the workspace's songs first, then the public library. */
+export async function studioSearchAction(
+  query: string,
+  organizationId: string,
+): Promise<StudioSearchResult[]> {
+  if (!uuid.safeParse(organizationId).success || !(await getCurrentUser())) return [];
+  const supabase = await createClient();
+  const q = query.slice(0, 200);
+  const sort = q ? "relevance" : "title";
+  const [own, pub] = await Promise.all([
+    supabase.rpc("search_songs", {
+      p_query: q,
+      p_organization_id: organizationId,
+      p_limit: 8,
+      p_sort: sort,
+    }),
+    supabase.rpc("search_songs", { p_query: q, p_limit: 6, p_sort: sort }),
+  ]);
+  const map = (rows: typeof own.data, isPublic: boolean): StudioSearchResult[] =>
+    (rows ?? []).map((r) => ({
+      id: r.id,
+      title: r.title_am,
+      titleEn: r.title_en,
+      line: r.matched_line || r.first_line,
+      isPublic,
+    }));
+  return [...map(own.data, false), ...map(pub.data, true)];
+}
+
+/**
+ * Songs ready to present: sections plus the singing order. Org songs use their own
+ * organization's arrangement; public songs use the presenting workspace's arrangement.
+ */
+export async function loadSongsForPresentation(
+  songIds: string[],
+  organizationId: string,
+): Promise<PresentationSong[]> {
+  const ids = [...new Set(songIds)].filter((id) => uuid.safeParse(id).success).slice(0, 100);
+  if (!ids.length || !uuid.safeParse(organizationId).success || !(await getCurrentUser()))
+    return [];
+  const supabase = await createClient();
+  const [songs, arrangements] = await Promise.all([
+    supabase
+      .from("songs")
+      .select(
+        "id, title_am, title_en, language, owner_organization_id, song_sections(id, type, number, label, lyrics, sort_order)",
+      )
+      .in("id", ids)
+      .order("sort_order", { referencedTable: "song_sections" }),
+    supabase
+      .from("song_arrangements")
+      .select("song_id, organization_id, sequence")
+      .in("song_id", ids)
+      .eq("is_default", true),
+  ]);
+  if (songs.error) throw songs.error;
+  return (songs.data ?? []).map((song) => {
+    const orgForOrder = song.owner_organization_id ?? organizationId;
+    const sequence = arrangements.data?.find(
+      (a) => a.song_id === song.id && a.organization_id === orgForOrder,
+    )?.sequence;
+    return {
+      id: song.id,
+      title: song.title_am,
+      titleEn: song.title_en,
+      lang: song.language === "en" ? "en" : "am",
+      sections: song.song_sections.map((s) => ({
+        id: s.id,
+        type: s.type,
+        number: s.number,
+        label: s.label,
+        lyrics: s.lyrics,
+      })),
+      arrangement: Array.isArray(sequence)
+        ? sequence.filter((v): v is string => typeof v === "string")
+        : [],
+    };
+  });
+}

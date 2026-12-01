@@ -4,6 +4,7 @@ import {
   AArrowDownIcon,
   AArrowUpIcon,
   HeartIcon,
+  MonitorPlayIcon,
   MoonIcon,
   PencilIcon,
   SunIcon,
@@ -129,15 +130,25 @@ export function SongReader({
               </p>
             ) : null}
           </div>
-          {canEdit ? (
-            <Link
-              href={`/songs/${song.id}/edit`}
-              className={buttonVariants({ variant: "secondary", size: "sm" })}
+          <div className="flex shrink-0 flex-wrap justify-end gap-2">
+            <a
+              href={`/studio/quick?add=${song.id}`}
+              className={cn(buttonVariants({ size: "sm" }), "hidden xl:inline-flex")}
+              data-testid="present-song"
             >
-              <PencilIcon aria-hidden />
-              {t("song.edit")}
-            </Link>
-          ) : null}
+              <MonitorPlayIcon aria-hidden />
+              {t("song.present")}
+            </a>
+            {canEdit ? (
+              <Link
+                href={`/songs/${song.id}/edit`}
+                className={buttonVariants({ variant: "secondary", size: "sm" })}
+              >
+                <PencilIcon aria-hidden />
+                {t("song.edit")}
+              </Link>
+            ) : null}
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">

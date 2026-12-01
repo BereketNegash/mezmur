@@ -2,9 +2,9 @@
 
 > Updated at the end of every session. Read `SPEC.md` first, then this file, then `DECISIONS.md`.
 
-## Current milestone: M1 — Songs and search ✅ complete → next: M2 — Worship Studio + dual-screen display
+## Current milestone: M2 — Worship Studio + dual-screen display ✅ complete → next: M3 — Churches, teams, service planner
 
-**Status:** M0 done (session 1). M1 acceptance criteria met and verified in session 3 (2026-12-01). Next session starts M2 (see "Next task" below).
+**Status:** M0 done (session 1), M1 done (session 3), M2 acceptance criteria met and verified in session 4 (2026-12-01). Next session starts M3 (see "Next task" below).
 
 ### M0 implementation plan (one page)
 
@@ -65,16 +65,34 @@
 - "Submit to public library" needs the submissions/moderation flow → M6 (no button until then).
 - dnd-kit screen-reader announcements are dnd-kit's English defaults; translate them in the M7 accessibility pass. Move up/down menu items give a fully translated keyboard alternative now.
 
-## M2 task checklist (next)
+## M2 task checklist
 
-- [ ] `lib/slides`: lyrics → slides engine (pure; split only at line breaks, balance lines, `---` markers, arrangement expansion, never split graphemes) + thorough unit tests
-- [ ] `lib/presentation`: typed, versioned, Zod-validated sync protocol; BroadcastChannel adapter + localStorage fallback behind `PresentationChannel`; presenter state reducer; heartbeat; sessionStorage/IndexedDB persistence + unit tests
-- [ ] Studio route `app/studio/[serviceId]` (own root layout, locale from cookie/profile): items + quick search, slide grid, Preview/Live, bottom bar, keyboard controls (disabled in inputs), next-slide text, desktop-only message under 1280px
-- [ ] Display route `app/display/[sessionId]`: no chrome, minimal JS, REQUEST_SNAPSHOT on load (refresh restores), auto-fit text that never clips, aspect ratios + letterboxing, black/clear/logo
-- [ ] Open display: Window Management API placement where available, step-by-step instructions otherwise
-- [ ] Built-in themes and 15–20 original CSS/canvas backgrounds; transitions ≤ 400ms; video fallback
-- [ ] Until services exist (M3), the studio presents an ad-hoc set of songs chosen from the library (decide and record in DECISIONS)
-- [ ] E2E: two-window sync, display refresh recovery, black/clear, keyboard navigation, no clipping at every aspect ratio
+- [x] `lib/slides`: lyrics → slides engine (split only at line breaks, optimal balancing with grapheme-weighted long lines, `---`/blank-line breaks, arrangement expansion with unique slide ids) + 23 unit tests
+- [x] `lib/presentation`: Zod-validated, versioned protocol (all 10 message types); BroadcastChannel + localStorage adapters behind `PresentationChannel`; presenter reducer; display reducer with epoch/seq ordering; message diffing; heartbeat status; aspect/letterbox maths; auto-fit search; keyboard mapping + unit tests
+- [x] Studio `app/studio/[serviceId]` (own root layout, locale from saved preference): set list + quick search + **quick add new song (paste lyrics)**, slide grid, Preview/Live, next-slide text, appearance panel, bottom bar, keyboard controls (ignored in fields), desktop-only message under 1280 px, presenter refresh recovery
+- [x] Display `app/display/[sessionId]`: no chrome, restores from a mirrored snapshot then REQUEST_SNAPSHOT (refresh restores the slide), auto-fit text that never clips, letterboxing, black/clear/logo, fullscreen on click, cursor auto-hide, background layer never re-rendered by slide changes
+- [x] Open display: Window Management API placement on a second screen where available; step-by-step instructions otherwise; never claims to control the projector
+- [x] 7 built-in themes and 19 original CSS/canvas backgrounds across all 9 categories; transitions none/fade/crossfade/slide/minimal (≤ 350 ms)
+- [x] Until services exist (M3), the studio presents an ad-hoc "quick" set per workspace (DECISIONS)
+- [x] E2E: two-window sync, display refresh recovery, black/clear/logo, keyboard navigation and jumps, shortcuts ignored while typing, presenter refresh, localStorage fallback, quick-add + no clipping at all 8 screen shapes, "Present" from a song page
+
+**Acceptance (Spec §12 M2):** "the Playwright two-window test passes, refreshing the display restores the current slide, and Amharic text never clips at any aspect ratio" → `tests/e2e/studio.spec.ts` (first and quick-add tests), run 4× in a row with retries off: 24/24.
+
+**Deferred (with reason):**
+
+- Video/image backgrounds and the "video fails → static fallback" rule arrive with custom background uploads (M3); built-ins are CSS/canvas only.
+- Saving themes per organization (M3: `themes` table); today appearance is remembered per browser per workspace.
+- Slide edits in the studio becoming an org-level arrangement override (Spec §9.5): today the operator opens the song editor from the set (↗ button) and the studio reloads the song on focus. In-studio slide editing → M3 with services.
+- Window Management placement can't be exercised in headless CI (one virtual screen); the manual-instructions path is covered.
+
+## M3 task checklist (next)
+
+- [ ] Church creation, workspace switcher shows churches, church settings (name, logo, location, default language, default theme)
+- [ ] Invites by email (Resend behind an interface; console/Mailpit adapter locally), accept page using `accept_invite()`, members screen (change role / remove with the Section 6 rules)
+- [ ] `services` + `service_items` (all item kinds), RLS + integration tests, planner UI (drag reorder, duplicate, notes, copy last Sunday, draft → ready, last-write-wins with conflict warning)
+- [ ] Studio loads real services (`/studio/<serviceId>`), keeps "quick" set; studio slide edits → org arrangement override
+- [ ] `themes` + `backgrounds` tables (org themes, uploads to private storage with MIME/magic-byte checks, size caps, video fallback), entitlement placeholders
+- [ ] E2E: a worship leader builds a service, an operator on another account presents it; cross-tenant RLS for services/themes/backgrounds
 
 ## Session log
 
@@ -144,14 +162,34 @@
 
 **Next task:** M2, first item: the slide engine in `lib/slides` with unit tests, then the presentation sync protocol.
 
+### Session 4 — 2026-12-01 (M2: Worship Studio + display)
+
+**Finished:** all M2 tasks above, plus the owner's request to keep adding new song lyrics easy: the studio has a **New song** quick add (paste lyrics → preview → saved to the workspace → added to the set), and every song page has **Present** (opens the studio with that song).
+
+- Lib: `lib/slides/engine.ts`; `lib/presentation/{schema,aspect,autofit,keyboard,backgrounds,themes,presenter,display-model,sync,channel}.ts`; `lib/studio/actions.ts`.
+- UI: `components/presentation/{stage,background-layer,particles-canvas,fitted-text}.tsx`, `components/display/display-client.tsx`, `components/studio/{studio,set-panel,slide-grid,appearance-panel,display-button,use-presentation-sync}.tsx`; routes `app/studio/*`, `app/display/*`; sidebar "Worship Studio"; "Present" on song pages.
+- Infra: `proxy.ts` handles un-prefixed `/studio` (signed-in only) and `/display` (public, same-browser data only); login keeps the full `next` URL (query included); `i18n/request.ts` falls back to the saved language cookie.
+- Found and fixed while testing: a key pressed the instant slides appeared could be lost (presenter state lagged the grid by one effect) → layout-effect sync; two presenter instances in one millisecond shared an epoch → unique epochs; auto-fit preferred giant text that broke lyric lines → keeps each line whole unless impossible.
+
+**Tests (final run, all fresh):**
+
+- `pnpm format:check` clean · `pnpm lint` 0 errors / 0 warnings · `pnpm typecheck` clean · `pnpm build` compiled successfully
+- `pnpm test` → **12 files, 247/247 passed** (new: slide engine 23, presentation core 42)
+- `pnpm test:integration` → **3 files, 94/94 passed** (unchanged)
+- `CI=1 pnpm test:e2e` (production build) → **20/20 passed** (new: 7 studio tests); studio suite also 24/24 with `--repeat-each 4 --retries 0`.
+
+**Known issues / follow-ups:** first GitHub Actions run still unconfirmed from the container. Owner needs `git pull` + `pnpm install` (no new DB migrations in M2).
+
+**Next task:** M3, first item: church creation + church settings, then invites and the members screen.
+
 ## Deliverables checklist (Spec §13)
 
 - [ ] Source code, typed and linted (ongoing; clean as of M0)
 - [ ] SQL migrations + RLS policies + RLS tests (M0 + M1 tables done)
 - [ ] Auth, organizations, roles, invites (auth done; roles/invites enforced in DB; UI in M3)
 - [x] Song editor, paste-import, arrangements, Ethiopic search
-- [ ] Worship Studio + audience display + sync recovery
-- [ ] Themes, typography, backgrounds, transitions
+- [x] Worship Studio + audience display + sync recovery
+- [ ] Themes, typography, backgrounds, transitions (built-ins, controls and transitions done; org themes + uploads in M3)
 - [ ] Service planner
 - [ ] Offline PWA with verified downloads
 - [ ] Billing, plans, entitlements, data export

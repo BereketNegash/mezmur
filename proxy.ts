@@ -21,7 +21,13 @@ function splitLocale(pathname: string): { locale: string | null; rest: string } 
   return { locale: null, rest: pathname };
 }
 
+/** Routes without a locale prefix (Spec §4: no locale chrome). */
+const UNLOCALIZED_PREFIXES = ["/studio", "/display"];
+
 export async function proxy(request: NextRequest) {
+  const path = request.nextUrl.pathname;
+  if (matches(path, UNLOCALIZED_PREFIXES)) return unlocalized(request);
+
   // Amharic is the default. Only an explicit choice (the NEXT_LOCALE cookie) switches
   // language, so ignore the browser's Accept-Language (see docs/DECISIONS.md).
   const intlHeaders = new Headers(request.headers);
@@ -38,7 +44,7 @@ export async function proxy(request: NextRequest) {
   if (!userId && matches(rest, PROTECTED_PREFIXES)) {
     const url = request.nextUrl.clone();
     url.pathname = `/${activeLocale}/login`;
-    url.search = `?next=${encodeURIComponent(request.nextUrl.pathname)}`;
+    url.search = `?next=${encodeURIComponent(request.nextUrl.pathname + request.nextUrl.search)}`;
     return withCookies(NextResponse.redirect(url), response);
   }
 
@@ -51,6 +57,27 @@ export async function proxy(request: NextRequest) {
 
   // Session cookies may have been refreshed; never let a CDN cache that response.
   response.headers.set("Cache-Control", "private, no-store");
+  return response;
+}
+
+/**
+ * Studio: signed-in users only (session refreshed here). Display: no session needed — it
+ * only shows what the presenter window on the same computer sends it.
+ */
+async function unlocalized(request: NextRequest) {
+  const response = NextResponse.next();
+  response.headers.set("Cache-Control", "private, no-store");
+  if (request.nextUrl.pathname.startsWith("/display")) return response;
+
+  const { userId } = await refreshSession(request, response);
+  if (!userId) {
+    const cookieLocale = request.cookies.get("NEXT_LOCALE")?.value;
+    const locale = isAppLocale(cookieLocale) ? cookieLocale : routing.defaultLocale;
+    const url = request.nextUrl.clone();
+    url.pathname = `/${locale}/login`;
+    url.search = `?next=${encodeURIComponent(request.nextUrl.pathname + request.nextUrl.search)}`;
+    return withCookies(NextResponse.redirect(url), response);
+  }
   return response;
 }
 

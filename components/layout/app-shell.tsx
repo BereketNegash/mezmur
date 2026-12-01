@@ -31,25 +31,37 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   return (
     <ul className="grid gap-1">
-      {NAV_ITEMS.map(({ href, labelKey, icon: Icon, also = [] }) => {
+      {NAV_ITEMS.map(({ href, labelKey, icon: Icon, also = [], unlocalized }) => {
         const active = [href, ...also].some((p) => pathname === p || pathname.startsWith(`${p}/`));
+        const className = cn(
+          "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-text-secondary transition-colors hover:bg-surface-hover hover:text-text-primary",
+          active && "bg-accent-soft text-text-primary",
+        );
+        const content = (
+          <>
+            <Icon
+              aria-hidden
+              className={cn("size-4", active ? "text-accent-text" : "text-text-muted")}
+            />
+            {t(labelKey)}
+          </>
+        );
         return (
           <li key={href}>
-            <Link
-              href={href}
-              onClick={onNavigate}
-              aria-current={active ? "page" : undefined}
-              className={cn(
-                "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-text-secondary transition-colors hover:bg-surface-hover hover:text-text-primary",
-                active && "bg-accent-soft text-text-primary",
-              )}
-            >
-              <Icon
-                aria-hidden
-                className={cn("size-4", active ? "text-accent-text" : "text-text-muted")}
-              />
-              {t(labelKey)}
-            </Link>
+            {unlocalized ? (
+              <a href={href} className={className} data-testid={`nav-${labelKey}`}>
+                {content}
+              </a>
+            ) : (
+              <Link
+                href={href}
+                onClick={onNavigate}
+                aria-current={active ? "page" : undefined}
+                className={className}
+              >
+                {content}
+              </Link>
+            )}
           </li>
         );
       })}
