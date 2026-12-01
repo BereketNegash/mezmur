@@ -116,3 +116,47 @@ export async function cleanup(): Promise<void> {
     await admin.auth.admin.deleteUser(id);
   }
 }
+
+// Songs ---------------------------------------------------------------------------------------
+
+export const DEMO = {
+  song1: "00000000-0000-4000-8000-000000000301",
+  song2: "00000000-0000-4000-8000-000000000302",
+  categoryPraise: "00000000-0000-4000-8000-000000000101",
+  artist: "00000000-0000-4000-8000-000000000201",
+} as const;
+
+export interface SongPayload {
+  id: string;
+  organization_id: string;
+  title_am: string;
+  sections: { id: string; type: string; number?: number | null; lyrics: string; label?: string }[];
+  arrangement?: string[] | null;
+  artist_ids?: string[];
+  [key: string]: unknown;
+}
+
+export function songPayload(orgId: string, overrides: Partial<SongPayload> = {}): SongPayload {
+  const v1 = crypto.randomUUID();
+  const chorus = crypto.randomUUID();
+  return {
+    id: crypto.randomUUID(),
+    organization_id: orgId,
+    title_am: "የሙከራ መዝሙር",
+    title_en: "Test song",
+    language: "am",
+    rights_status: "church_use_only",
+    sections: [
+      { id: v1, type: "verse", number: 1, lyrics: "ሠላም ለዓለም ይሁን\nሁለተኛ መስመር" },
+      { id: chorus, type: "chorus", number: null, lyrics: "ፀጋው በዝቶልናል\nሃሌ ሉያ" },
+    ],
+    arrangement: [v1, chorus, chorus],
+    ...overrides,
+  };
+}
+
+export async function saveSong(client: Client, payload: SongPayload) {
+  return client.rpc("save_song", {
+    p_song: payload as unknown as Database["public"]["Functions"]["save_song"]["Args"]["p_song"],
+  });
+}

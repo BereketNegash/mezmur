@@ -23,6 +23,208 @@ export type Database = {
   };
   public: {
     Tables: {
+      albums: {
+        Row: {
+          copyright_owner: string | null;
+          cover_path: string | null;
+          created_at: string;
+          created_by: string | null;
+          deleted_at: string | null;
+          id: string;
+          language: string | null;
+          organization_id: string | null;
+          primary_artist_id: string | null;
+          release_year: number | null;
+          title_am: string;
+          title_en: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          copyright_owner?: string | null;
+          cover_path?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+          id?: string;
+          language?: string | null;
+          organization_id?: string | null;
+          primary_artist_id?: string | null;
+          release_year?: number | null;
+          title_am: string;
+          title_en?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          copyright_owner?: string | null;
+          cover_path?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+          id?: string;
+          language?: string | null;
+          organization_id?: string | null;
+          primary_artist_id?: string | null;
+          release_year?: number | null;
+          title_am?: string;
+          title_en?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "albums_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "albums_primary_artist_id_fkey";
+            columns: ["primary_artist_id"];
+            isOneToOne: false;
+            referencedRelation: "artists";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      artists: {
+        Row: {
+          bio: string | null;
+          created_at: string;
+          created_by: string | null;
+          deleted_at: string | null;
+          id: string;
+          image_path: string | null;
+          kind: Database["public"]["Enums"]["artist_kind"];
+          links: NonNullable<Json>;
+          name_am: string;
+          name_en: string | null;
+          organization_id: string | null;
+          search_name_norm: string;
+          slug: string | null;
+          updated_at: string;
+          verification_status: Database["public"]["Enums"]["verification_status"];
+        };
+        ComputedFields: never;
+        Insert: {
+          bio?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+          id?: string;
+          image_path?: string | null;
+          kind?: Database["public"]["Enums"]["artist_kind"];
+          links?: NonNullable<Json>;
+          name_am: string;
+          name_en?: string | null;
+          organization_id?: string | null;
+          search_name_norm?: string;
+          slug?: string | null;
+          updated_at?: string;
+          verification_status?: Database["public"]["Enums"]["verification_status"];
+        };
+        Update: {
+          bio?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+          id?: string;
+          image_path?: string | null;
+          kind?: Database["public"]["Enums"]["artist_kind"];
+          links?: NonNullable<Json>;
+          name_am?: string;
+          name_en?: string | null;
+          organization_id?: string | null;
+          search_name_norm?: string;
+          slug?: string | null;
+          updated_at?: string;
+          verification_status?: Database["public"]["Enums"]["verification_status"];
+        };
+        Relationships: [
+          {
+            foreignKeyName: "artists_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      categories: {
+        Row: {
+          created_at: string;
+          deleted_at: string | null;
+          id: string;
+          name_am: string;
+          name_en: string | null;
+          organization_id: string | null;
+          slug: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          deleted_at?: string | null;
+          id?: string;
+          name_am: string;
+          name_en?: string | null;
+          organization_id?: string | null;
+          slug: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          deleted_at?: string | null;
+          id?: string;
+          name_am?: string;
+          name_en?: string | null;
+          organization_id?: string | null;
+          slug?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "categories_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      favorites: {
+        Row: {
+          created_at: string;
+          id: string;
+          song_id: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          song_id: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          song_id?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "favorites_song_id_fkey";
+            columns: ["song_id"];
+            isOneToOne: false;
+            referencedRelation: "songs";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       organization_invites: {
         Row: {
           accepted_at: string | null;
@@ -215,12 +417,335 @@ export type Database = {
         };
         Relationships: [];
       };
+      recent_songs: {
+        Row: {
+          created_at: string;
+          id: string;
+          last_opened_at: string;
+          song_id: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          last_opened_at?: string;
+          song_id: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          last_opened_at?: string;
+          song_id?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "recent_songs_song_id_fkey";
+            columns: ["song_id"];
+            isOneToOne: false;
+            referencedRelation: "songs";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      song_arrangements: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          is_default: boolean;
+          name: string;
+          organization_id: string;
+          sequence: NonNullable<Json>;
+          song_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          is_default?: boolean;
+          name?: string;
+          organization_id: string;
+          sequence?: NonNullable<Json>;
+          song_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          is_default?: boolean;
+          name?: string;
+          organization_id?: string;
+          sequence?: NonNullable<Json>;
+          song_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "song_arrangements_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "song_arrangements_song_id_fkey";
+            columns: ["song_id"];
+            isOneToOne: false;
+            referencedRelation: "songs";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      song_artists: {
+        Row: {
+          artist_id: string;
+          created_at: string;
+          id: string;
+          role: string;
+          song_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          artist_id: string;
+          created_at?: string;
+          id?: string;
+          role?: string;
+          song_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          artist_id?: string;
+          created_at?: string;
+          id?: string;
+          role?: string;
+          song_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "song_artists_artist_id_fkey";
+            columns: ["artist_id"];
+            isOneToOne: false;
+            referencedRelation: "artists";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "song_artists_song_id_fkey";
+            columns: ["song_id"];
+            isOneToOne: false;
+            referencedRelation: "songs";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      song_sections: {
+        Row: {
+          created_at: string;
+          id: string;
+          label: string | null;
+          lyrics: string;
+          number: number | null;
+          song_id: string;
+          sort_order: number;
+          type: Database["public"]["Enums"]["section_type"];
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          label?: string | null;
+          lyrics?: string;
+          number?: number | null;
+          song_id: string;
+          sort_order?: number;
+          type?: Database["public"]["Enums"]["section_type"];
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          label?: string | null;
+          lyrics?: string;
+          number?: number | null;
+          song_id?: string;
+          sort_order?: number;
+          type?: Database["public"]["Enums"]["section_type"];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "song_sections_song_id_fkey";
+            columns: ["song_id"];
+            isOneToOne: false;
+            referencedRelation: "songs";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      songs: {
+        Row: {
+          album_id: string | null;
+          approved_at: string | null;
+          approved_by: string | null;
+          category_id: string | null;
+          copyright_owner: string | null;
+          created_at: string;
+          created_by: string | null;
+          deleted_at: string | null;
+          first_line: string;
+          forked_from_song_id: string | null;
+          id: string;
+          key: string | null;
+          language: string;
+          license_reference: string | null;
+          owner_organization_id: string | null;
+          rights_status: Database["public"]["Enums"]["rights_status"];
+          search_all_norm: string;
+          search_artist_norm: string;
+          search_lead_norm: string;
+          search_text_norm: string;
+          search_title_norm: string;
+          slug: string | null;
+          source_note: string | null;
+          status: Database["public"]["Enums"]["song_status"];
+          submitted_by: string | null;
+          tempo: number | null;
+          title_am: string;
+          title_en: string | null;
+          transliteration: string | null;
+          updated_at: string;
+          visibility: Database["public"]["Enums"]["song_visibility"];
+        };
+        ComputedFields: never;
+        Insert: {
+          album_id?: string | null;
+          approved_at?: string | null;
+          approved_by?: string | null;
+          category_id?: string | null;
+          copyright_owner?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+          first_line?: string;
+          forked_from_song_id?: string | null;
+          id?: string;
+          key?: string | null;
+          language?: string;
+          license_reference?: string | null;
+          owner_organization_id?: string | null;
+          rights_status?: Database["public"]["Enums"]["rights_status"];
+          search_all_norm?: string;
+          search_artist_norm?: string;
+          search_lead_norm?: string;
+          search_text_norm?: string;
+          search_title_norm?: string;
+          slug?: string | null;
+          source_note?: string | null;
+          status?: Database["public"]["Enums"]["song_status"];
+          submitted_by?: string | null;
+          tempo?: number | null;
+          title_am: string;
+          title_en?: string | null;
+          transliteration?: string | null;
+          updated_at?: string;
+          visibility?: Database["public"]["Enums"]["song_visibility"];
+        };
+        Update: {
+          album_id?: string | null;
+          approved_at?: string | null;
+          approved_by?: string | null;
+          category_id?: string | null;
+          copyright_owner?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+          first_line?: string;
+          forked_from_song_id?: string | null;
+          id?: string;
+          key?: string | null;
+          language?: string;
+          license_reference?: string | null;
+          owner_organization_id?: string | null;
+          rights_status?: Database["public"]["Enums"]["rights_status"];
+          search_all_norm?: string;
+          search_artist_norm?: string;
+          search_lead_norm?: string;
+          search_text_norm?: string;
+          search_title_norm?: string;
+          slug?: string | null;
+          source_note?: string | null;
+          status?: Database["public"]["Enums"]["song_status"];
+          submitted_by?: string | null;
+          tempo?: number | null;
+          title_am?: string;
+          title_en?: string | null;
+          transliteration?: string | null;
+          updated_at?: string;
+          visibility?: Database["public"]["Enums"]["song_visibility"];
+        };
+        Relationships: [
+          {
+            foreignKeyName: "songs_album_id_fkey";
+            columns: ["album_id"];
+            isOneToOne: false;
+            referencedRelation: "albums";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "songs_category_id_fkey";
+            columns: ["category_id"];
+            isOneToOne: false;
+            referencedRelation: "categories";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "songs_forked_from_song_id_fkey";
+            columns: ["forked_from_song_id"];
+            isOneToOne: false;
+            referencedRelation: "songs";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "songs_owner_organization_id_fkey";
+            columns: ["owner_organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;
     };
     Functions: {
       accept_invite: { Args: { p_token: string }; Returns: string };
+      delete_song: { Args: { p_song_id: string }; Returns: undefined };
+      find_similar_songs: {
+        Args: {
+          p_exclude_id?: string;
+          p_first_line?: string;
+          p_organization_id: string;
+          p_title: string;
+        };
+        Returns: {
+          first_line: string;
+          id: string;
+          score: number;
+          title_am: string;
+        }[];
+      };
       rate_limit_hit: {
         Args: { p_key: string; p_limit: number; p_window_seconds: number };
         Returns: {
@@ -229,10 +754,61 @@ export type Database = {
           reset_at: string;
         }[];
       };
+      save_song: { Args: { p_song: Json }; Returns: Json };
+      search_key: { Args: { input: string }; Returns: string };
+      search_songs: {
+        Args: {
+          p_artist_id?: string;
+          p_category_id?: string;
+          p_favorites_only?: boolean;
+          p_language?: string;
+          p_limit?: number;
+          p_offset?: number;
+          p_organization_id?: string;
+          p_query?: string;
+          p_sort?: string;
+        };
+        Returns: {
+          artist_names: string;
+          category_id: string;
+          created_at: string;
+          first_line: string;
+          id: string;
+          is_favorite: boolean;
+          language: string;
+          match_kind: string;
+          owner_organization_id: string;
+          rank: number;
+          title_am: string;
+          title_en: string;
+          total_count: number;
+          transliteration: string;
+          updated_at: string;
+          visibility: Database["public"]["Enums"]["song_visibility"];
+        }[];
+      };
+      touch_recent_song: { Args: { p_song_id: string }; Returns: undefined };
     };
     Enums: {
+      artist_kind: "solo" | "group" | "choir";
       org_role: "owner" | "admin" | "worship_leader" | "operator" | "musician" | "member";
       org_type: "church" | "personal";
+      rights_status:
+        "unknown" | "church_use_only" | "permission_granted" | "public_domain" | "restricted";
+      section_type:
+        | "verse"
+        | "chorus"
+        | "pre_chorus"
+        | "bridge"
+        | "intro"
+        | "outro"
+        | "refrain"
+        | "tag"
+        | "custom";
+      song_status:
+        "draft" | "pending_review" | "approved" | "rejected" | "needs_revision" | "archived";
+      song_visibility: "private" | "public";
+      verification_status: "unverified" | "pending" | "verified";
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -347,8 +923,37 @@ export const Constants = {
   },
   public: {
     Enums: {
+      artist_kind: ["solo", "group", "choir"],
       org_role: ["owner", "admin", "worship_leader", "operator", "musician", "member"],
       org_type: ["church", "personal"],
+      rights_status: [
+        "unknown",
+        "church_use_only",
+        "permission_granted",
+        "public_domain",
+        "restricted",
+      ],
+      section_type: [
+        "verse",
+        "chorus",
+        "pre_chorus",
+        "bridge",
+        "intro",
+        "outro",
+        "refrain",
+        "tag",
+        "custom",
+      ],
+      song_status: [
+        "draft",
+        "pending_review",
+        "approved",
+        "rejected",
+        "needs_revision",
+        "archived",
+      ],
+      song_visibility: ["private", "public"],
+      verification_status: ["unverified", "pending", "verified"],
     },
   },
 } as const;
