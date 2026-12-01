@@ -10,6 +10,7 @@ export interface StudioService {
   id: string;
   title: string;
   updatedAt: string;
+  date: string | null;
   entries: SetEntry[];
   organization: { id: string; name: string; type: "church" | "personal" };
   canEdit: boolean;
@@ -46,6 +47,7 @@ export async function loadServiceForStudio(
     id: service.id,
     title: service.title,
     updatedAt: service.updatedAt,
+    date: service.date || null,
     organization: {
       id: service.organizationId,
       name: service.organizationName,

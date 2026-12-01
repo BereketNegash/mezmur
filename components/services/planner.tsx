@@ -39,6 +39,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 
 import { SaveIndicator } from "@/components/forms/save-indicator";
+import { OfflineDownload } from "@/components/offline/offline-download";
 import { useSectionName } from "@/components/songs/section-name";
 import { useAutosave } from "@/components/songs/editor/use-autosave";
 import { Badge } from "@/components/ui/badge";
@@ -82,6 +83,7 @@ import {
   type ServiceItem,
   type ServiceItemKind,
 } from "@/lib/services/schema";
+import { deleteDraft, getDraft, putDraft, type OfflineDraft } from "@/lib/offline/store";
 import { moveItem } from "@/lib/songs/arrangement";
 import type { SectionType } from "@/lib/songs/sections";
 import { studioSearchAction, type StudioSearchResult } from "@/lib/studio/actions";
@@ -130,7 +132,12 @@ export function Planner({
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, startDelete] = useTransition();
   const updatedAt = useRef(initialUpdatedAt);
+  const [lastSavedAt, setLastSavedAt] = useState(initialUpdatedAt);
   const force = useRef(false);
+  // Offline edits (Spec §9.8): saved when the connection returns; if the server has a newer
+  // version by then, the server wins and the offline edits are kept as a draft.
+  const editedOffline = useRef(false);
+  const [draft, setDraft] = useState<OfflineDraft | null>(null);
 
   const value = useMemo(() => savable(service, songs), [service, songs]);
   const save = useCallback(
@@ -141,6 +148,7 @@ export function Planner({
   const onSaved = useCallback(
     (result: Extract<SaveServiceResult, { ok: true }>) => {
       updatedAt.current = result.updatedAt;
+      setLastSavedAt(result.updatedAt);
       force.current = false;
       if (!saved) {
         setSaved(true);
@@ -177,7 +185,50 @@ export function Planner({
     setService(latest.service);
     setSongs(latest.songs);
     updatedAt.current = latest.updatedAt;
+    setLastSavedAt(latest.updatedAt);
     markSaved(savable(latest.service, latest.songs));
+  };
+
+  useEffect(() => {
+    void getDraft(initial.id).then((d) => d && setDraft(d));
+  }, [initial.id]);
+
+  useEffect(() => {
+    if (status === "offline") editedOffline.current = true;
+    else if (status === "saved" && editedOffline.current) {
+      editedOffline.current = false;
+      toast.success(t("offline.syncSaved"));
+    } else if (status === "conflict" && editedOffline.current) {
+      editedOffline.current = false;
+      const kept: OfflineDraft = {
+        serviceId: service.id,
+        service,
+        savedAt: new Date().toISOString(),
+      };
+      void putDraft(kept)
+        .catch(() => undefined)
+        .then(() => {
+          setDraft(kept);
+          return loadTheirs();
+        });
+    }
+    // Reacts to status changes only.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [status]);
+
+  const restoreDraft = () => {
+    if (!draft) return;
+    force.current = true;
+    setService(draft.service);
+    void deleteDraft(draft.serviceId);
+    setDraft(null);
+    toast.success(t("offline.draftRestored"));
+  };
+  const discardDraft = () => {
+    if (!draft) return;
+    void deleteDraft(draft.serviceId);
+    setDraft(null);
+    toast.success(t("offline.draftDiscarded"));
   };
   const keepMine = () => {
     force.current = true;
@@ -230,6 +281,7 @@ export function Planner({
               }}
             />
           ) : null}
+          {saved ? <OfflineDownload serviceId={service.id} updatedAt={lastSavedAt} /> : null}
           {saved ? (
             <Button
               variant="secondary"
@@ -243,7 +295,23 @@ export function Planner({
         </div>
       </div>
 
-      {status === "conflict" ? (
+      {draft ? (
+        <Alert variant="info">
+          <div className="grid gap-2" data-testid="offline-draft">
+            <p className="font-medium">{t("offline.draftTitle")}</p>
+            <p>{t("offline.draftBody")}</p>
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" onClick={restoreDraft} data-testid="draft-restore">
+                {t("offline.draftRestore")}
+              </Button>
+              <Button size="sm" variant="ghost" onClick={discardDraft}>
+                {t("offline.draftDiscard")}
+              </Button>
+            </div>
+          </div>
+        </Alert>
+      ) : null}
+      {status === "conflict" && !draft ? (
         <Alert>
           <div className="grid gap-3">
             <p>{t("planner.conflict")}</p>

@@ -4,6 +4,7 @@ import { CopyIcon, MonitorPlayIcon } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 
+import { OfflineDownload } from "@/components/offline/offline-download";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -66,6 +67,7 @@ export function ServiceList({
                 {formatDate(s.date)} · {t("items", { count: s.itemCount })}
               </span>
             </Link>
+            <OfflineDownload serviceId={s.id} updatedAt={s.updatedAt} compact />
             <Badge variant={s.status === "ready" ? "success" : "neutral"}>
               {t(`status.${s.status}`)}
             </Badge>

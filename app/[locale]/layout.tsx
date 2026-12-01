@@ -8,6 +8,7 @@ import { routing } from "@/i18n/routing";
 import { siteConfig } from "@/lib/config";
 import { fontVariables } from "@/lib/fonts";
 import { localeDirection } from "@/lib/i18n/direction";
+import { RegisterServiceWorker } from "@/components/pwa/register-service-worker";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -59,6 +60,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
           {children}
           <Toaster />
         </NextIntlClientProvider>
+        <RegisterServiceWorker />
       </body>
     </html>
   );

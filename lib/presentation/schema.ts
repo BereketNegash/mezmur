@@ -9,6 +9,15 @@ export const PROTOCOL_VERSION = 1 as const;
 
 const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 
+/**
+ * Where a background or logo file comes from: a signed storage URL, or (offline) a copy
+ * saved on this computer and served by the service worker. Nothing else is accepted.
+ */
+const mediaUrl = z.union([
+  z.url({ protocol: /^https?$/ }).max(4096),
+  z.string().regex(/^\/offline-media\/[A-Za-z0-9_-][A-Za-z0-9._-]{0,199}$/),
+]);
+
 export const aspectSchema = z.object({
   w: z.number().min(1).max(100),
   h: z.number().min(1).max(100),
@@ -43,10 +52,7 @@ export const backgroundSettingsSchema = z.object({
   blur: z.number().min(0).max(20),
   speed: z.number().min(0).max(3),
   /** Uploads only: a short-lived signed URL (never stored in saved themes). */
-  src: z
-    .url({ protocol: /^https?$/ })
-    .max(4096)
-    .optional(),
+  src: mediaUrl.optional(),
   kind: z.enum(["image", "video"]).optional(),
   /** Built-in background shown if the upload can't be loaded (Spec §9.7). */
   fallback: z.string().min(1).max(64).optional(),
@@ -85,11 +91,7 @@ export const displayStateSchema = z.object({
   logo: z.boolean(),
   logoText: z.string().max(120),
   /** The church's logo (signed URL) for the logo screen; the cross is shown without one. */
-  logoUrl: z
-    .url({ protocol: /^https?$/ })
-    .max(4096)
-    .nullable()
-    .default(null),
+  logoUrl: mediaUrl.nullable().default(null),
   theme: themeSchema,
 });
 export type DisplayState = z.infer<typeof displayStateSchema>;

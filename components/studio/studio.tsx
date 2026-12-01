@@ -21,6 +21,7 @@ import {
 
 import { Brand } from "@/components/layout/brand";
 import { Stage } from "@/components/presentation/stage";
+import { Badge } from "@/components/ui/badge";
 import { Button, IconButton } from "@/components/ui/button";
 import { readJson, writeJson } from "@/lib/presentation/channel";
 import { commandForKey } from "@/lib/presentation/keyboard";
@@ -38,6 +39,8 @@ import { themeSchema, type DisplayState, type Theme } from "@/lib/presentation/s
 import { DEFAULT_THEME } from "@/lib/presentation/themes";
 import { resolveTheme, themeForStorage } from "@/lib/presentation/resolve";
 import type { StudioMedia } from "@/lib/media/queries";
+import { STUDIO_SHELL } from "@/lib/offline/constants";
+import { getPackage } from "@/lib/offline/store";
 import { buildSlides, buildTextSlides, DEFAULT_SLIDE_SETTINGS } from "@/lib/slides/engine";
 import { moveItem } from "@/lib/songs/arrangement";
 import { loadSongsForPresentation, type PresentationSong } from "@/lib/studio/actions";
@@ -89,6 +92,7 @@ export function Studio({
   addSongId,
   media: initialMedia,
   permissions,
+  offline = null,
 }: {
   workspace: { id: string; name: string; logoText: string; canEdit: boolean };
   /** A planned service to present; null for the quick set. */
@@ -97,9 +101,12 @@ export function Studio({
   /** The church's themes, uploaded backgrounds, favourites and logo. */
   media: StudioMedia;
   permissions: MediaPermissions;
+  /** Presenting a downloaded service: songs come from the package, never the server. */
+  offline?: { songs: PresentationSong[] } | null;
 }) {
   const t = useTranslations("studio");
   const tPlanner = useTranslations("planner");
+  const tOffline = useTranslations("offline");
   const locale = useLocale();
   const [hydrated, setHydrated] = useState(false);
   const [session, setSession] = useState("");
@@ -159,11 +166,21 @@ export function Studio({
     }
     setSongs(
       Object.fromEntries(
-        (readJson<PresentationSong[]>(window.localStorage, keys.songs(workspace.id)) ?? []).map(
-          (s) => [s.id, s],
-        ),
+        [
+          ...(readJson<PresentationSong[]>(window.localStorage, keys.songs(workspace.id)) ?? []),
+          ...(offline?.songs ?? []),
+        ].map((s) => [s.id, s]),
       ),
     );
+    // A downloaded copy of this service: present from it straight away, whatever the network.
+    if (service && !offline)
+      void getPackage(service.id).then((pkg) => {
+        if (pkg)
+          setSongs((prev) => ({
+            ...Object.fromEntries(pkg.songs.map((s) => [s.id, s])),
+            ...prev,
+          }));
+      });
     const lines = readJson<number>(window.localStorage, keys.lines(workspace.id));
     if (lines && lines >= 1 && lines <= 8) setLinesPerSlide(lines);
     /* eslint-enable react-hooks/set-state-in-effect */
@@ -181,7 +198,7 @@ export function Studio({
   // Load song content (and reload when the window regains focus, e.g. after editing a song).
   const refreshSongs = useCallback(
     async (ids: string[]) => {
-      if (ids.length === 0) return;
+      if (ids.length === 0 || offline) return;
       try {
         const loaded = await loadSongsForPresentation(ids, workspace.id);
         setSongs((prev) => ({ ...prev, ...Object.fromEntries(loaded.map((s) => [s.id, s])) }));
@@ -189,7 +206,7 @@ export function Studio({
         // Offline or server unreachable: keep presenting from the cached copy.
       }
     },
-    [workspace.id],
+    [workspace.id, offline],
   );
 
   const entryIds = entries.flatMap((e) => (e.kind === "song" ? [e.songId] : [])).join(",");
@@ -400,12 +417,18 @@ export function Studio({
               <span className="truncate text-sm font-medium" data-testid="studio-service-title">
                 {service.title}
               </span>
-              <a
-                href={`/${locale}/services/${service.id}`}
-                className="shrink-0 text-xs text-accent-text underline-offset-2 hover:underline"
-              >
-                {t("editService")}
-              </a>
+              {offline ? (
+                <Badge variant="warning" data-testid="studio-offline">
+                  {tOffline("offlineBadge")}
+                </Badge>
+              ) : (
+                <a
+                  href={`/${locale}/services/${service.id}`}
+                  className="shrink-0 text-xs text-accent-text underline-offset-2 hover:underline"
+                >
+                  {t("editService")}
+                </a>
+              )}
             </>
           ) : null}
           <p className="ml-auto truncate text-xs text-text-muted">{t("shortcuts")}</p>
@@ -434,6 +457,7 @@ export function Studio({
             onAdd={addSong}
             onMove={(from, to) => setEntries((prev) => moveItem(prev, from, to))}
             onRemove={(index) => setEntries((prev) => prev.filter((_, i) => i !== index))}
+            offline={Boolean(offline)}
           />
 
           <main className="flex min-h-0 flex-col">
@@ -566,9 +590,17 @@ export function Studio({
               </Button>
             ))}
           </div>
-          {session ? <DisplayButton session={session} status={status} /> : null}
+          {session ? (
+            <DisplayButton session={session} status={status} offline={Boolean(offline)} />
+          ) : null}
           <a
-            href={service ? `/${locale}/services/${service.id}` : `/${locale}/library`}
+            href={
+              offline
+                ? STUDIO_SHELL
+                : service
+                  ? `/${locale}/services/${service.id}`
+                  : `/${locale}/library`
+            }
             className="ml-2 inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-sm text-text-secondary hover:bg-surface-hover hover:text-text-primary"
           >
             <LogOutIcon aria-hidden className="size-4" />

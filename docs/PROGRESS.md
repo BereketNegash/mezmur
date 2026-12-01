@@ -2,9 +2,9 @@
 
 > Updated at the end of every session. Read `SPEC.md` first, then this file, then `DECISIONS.md`.
 
-## Current milestone: M3 — Churches, teams, service planner ✅ complete → next: M4 — Offline + PWA
+## Current milestone: M4 — Offline + PWA ✅ complete → next: M5 — Billing and entitlements
 
-**Status:** M0 done (session 1), M1 done (session 3), M2 done (session 4), M3 done (sessions 5 and 7; acceptance test passes: a worship leader builds a service and an operator on another account presents it; cross-tenant RLS tests pass). Bulk song import added in session 6 at the owner's request. Next session starts M4.
+**Status:** M0 done (session 1), M1 done (session 3), M2 done (session 4), M3 done (sessions 5 and 7), M4 done (session 8; acceptance test passes: a full service is presented with the network disabled after download). Owner requests along the way: church-name footer + cross logo (session 5), bulk song import (session 6), moving backgrounds (session 8). Next session starts M5 (needs the owner's billing decisions — see Concerns #5).
 
 ### M0 implementation plan (one page)
 
@@ -84,6 +84,17 @@
 - Saving themes per organization (M3: `themes` table); today appearance is remembered per browser per workspace.
 - Slide edits in the studio becoming an org-level arrangement override (Spec §9.5): today the operator opens the song editor from the set (↗ button) and the studio reloads the song on focus. In-studio slide editing → M3 with services.
 - Window Management placement can't be exercised in headless CI (one virtual screen); the manual-instructions path is covered.
+
+## M4 task checklist
+
+- [x] PWA: web app manifest + icons (`app/manifest.ts`, `public/icons/*`, `app/apple-icon.png`), service worker registered in production
+- [x] Service worker (Serwist, `sw/sw.ts` built by `app/serwist/[path]/route.ts`): precaches every build file incl. fonts; offline copies of backgrounds/logo with Range support; offline studio/display pages from the cache first; pages that can't reach the server go to their offline versions
+- [x] "Download for offline" (planner + services list): service, all songs, church themes, the uploaded backgrounds they use, logo, studio + display pages and every file they load → IndexedDB + Cache Storage
+- [x] Verification: everything read back (sizes checked for media), per-file status on failure; "Ready offline ✓" only after verification; "changed since download" warning
+- [x] Offline studio (`/studio/offline?service=`) and display (`/display/offline?session=`) run entirely from local data; list of downloaded services at `/studio/offline`
+- [x] Reconnect sync: offline planner edits save when back online (user told); if the server changed meanwhile, the server wins and the offline edits are kept as a recoverable draft
+- [x] E2E: download → `context.setOffline(true)` → present a full service (lyrics, uploaded background, logo, display refresh); reconnect sync both ways
+- [x] Owner request: six moving built-in backgrounds (seamless loops)
 
 ## M3 task checklist
 
@@ -259,6 +270,30 @@
 
 **Next task:** M4 — Offline + PWA (service worker, offline service packages incl. songs, themes and uploaded backgrounds, verification, offline presenting, reconnect sync).
 
+### Session 8 — 2026-12-01 (M4: offline + PWA; moving backgrounds)
+
+**Finished:**
+
+- Owner request: **moving backgrounds** — six seamless loops drawn in code (flowing aurora, moving light rays, gentle waves, drifting clouds, rising light, flowing silk), shown first in the studio with a ▶ mark. `lib/presentation/motion.ts`, `components/presentation/motion-canvas.tsx`. Screenshot-checked; a test proves each loop ends exactly where it starts.
+- M4 as listed above. New: `sw/sw.ts`, `app/serwist/[path]/route.ts`, `app/manifest.ts`, `lib/offline/{constants,package,actions,store,download}.ts`, `components/offline/{offline-download,offline-studio,offline-display}.tsx`, `app/studio/offline`, `app/display/offline`, `components/pwa/register-service-worker.tsx`.
+- Found and fixed while testing: the display rejected offline background/logo paths (its schema only accepted full URLs) → now accepts exactly `/offline-media/<file>`.
+
+**Tests (final run, all fresh, this session):**
+
+- `pnpm format:check` clean · `pnpm lint` 0 errors / 0 warnings · `pnpm typecheck` clean (app + service worker) · `pnpm build` compiled successfully (service worker: 64 precache entries)
+- `pnpm test` → **17 files, 309/309 passed** (new: moving backgrounds 14, offline helpers 7, offline media paths 1)
+- `pnpm test:integration` → **5 files, 121/121 passed** (unchanged)
+- `CI=1 pnpm test:e2e` (production build) → **27/27 passed** (new: present a downloaded service with the network off; reconnect sync)
+
+**Known issues / follow-ups:**
+
+- Offline needs a production build and a browser with service workers (all current Chrome/Edge/Firefox/Safari); the app must have been opened once online.
+- Song search and adding new songs need the internet; offline the studio presents the downloaded service (its songs can still be reordered/removed for that session).
+- A download is a snapshot: edits to songs after downloading are noticed only through the service's own "changed since download" check — download again before Sunday after editing songs.
+- Owner needs `git pull`, `pnpm install` (new dependencies), restart. No new migration.
+
+**Next task:** M5 — Billing and entitlements (owner decisions on payment providers first; see Concerns #5).
+
 ## Deliverables checklist (Spec §13)
 
 - [ ] Source code, typed and linted (ongoing; clean as of M0)
@@ -268,7 +303,7 @@
 - [x] Worship Studio + audience display + sync recovery
 - [x] Themes, typography, backgrounds, transitions
 - [x] Service planner
-- [ ] Offline PWA with verified downloads
+- [x] Offline PWA with verified downloads
 - [ ] Billing, plans, entitlements, data export
 - [ ] Public library + moderation + takedowns + audit log
 - [ ] Platform admin dashboard

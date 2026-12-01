@@ -97,6 +97,16 @@ describe("uploaded backgrounds in themes", () => {
     expect(resolveTheme(uploadTheme(), []).background.id).toBe("midnight-blue");
   });
 
+  it("accepts offline copies by their saved path, and nothing else", () => {
+    const at = (src: string) =>
+      themeSchema.safeParse({ ...uploadTheme(), background: { ...uploadTheme().background, src } })
+        .success;
+    expect(at("/offline-media/abc-def.png")).toBe(true);
+    expect(at("/offline-media/../secret")).toBe(false);
+    expect(at("/offline-media/.hidden")).toBe(false);
+    expect(at("/somewhere/else.png")).toBe(false);
+  });
+
   it("only accepts web URLs for backgrounds and logos", () => {
     const bad = {
       ...uploadTheme(),

@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Alert } from "@/components/ui/states";
+import { DISPLAY_SHELL } from "@/lib/offline/constants";
 import type { ConnectionStatus } from "@/lib/presentation/display-model";
 import { cn } from "@/lib/utils";
 
@@ -40,10 +41,19 @@ const STATUS_STYLE: Record<ConnectionStatus, string> = {
  * Opens the audience window. With the Window Management API (Chromium) and a second
  * screen, the window is placed on that screen; otherwise we explain how to move it.
  */
-export function DisplayButton({ session, status }: { session: string; status: ConnectionStatus }) {
+export function DisplayButton({
+  session,
+  status,
+  offline = false,
+}: {
+  session: string;
+  status: ConnectionStatus;
+  /** Open the display page that is saved for offline use. */
+  offline?: boolean;
+}) {
   const t = useTranslations("studio.display");
   const [help, setHelp] = useState<null | "placed" | "manual" | "blocked">(null);
-  const url = `/display/${session}`;
+  const url = offline ? `${DISPLAY_SHELL}?session=${session}` : `/display/${session}`;
 
   const open = async () => {
     const w = window as WindowWithScreens;

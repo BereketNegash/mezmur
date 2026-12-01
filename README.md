@@ -44,6 +44,10 @@ pnpm dev                      # http://localhost:3000
 - After changing the schema, run `pnpm db:types` to regenerate `lib/supabase/database.types.ts`.
 - Environment variables are documented in [`.env.example`](.env.example). The secret key is
   server-only and must never get a `NEXT_PUBLIC_` prefix.
+- **Offline mode works only in a production build** (the service worker is not registered by
+  `pnpm dev`, so code changes are never hidden by a cache). To try it: `pnpm build && pnpm start`,
+  open a service, choose **Download for offline**, then turn the network off (or use the
+  browser's DevTools → Network → Offline) and open the service's studio.
 
 ## Scripts
 

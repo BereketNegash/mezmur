@@ -50,6 +50,7 @@ export function SetPanel({
   onAdd,
   onMove,
   onRemove,
+  offline = false,
 }: {
   items: PresenterItem[];
   selectedItem: number;
@@ -59,8 +60,11 @@ export function SetPanel({
   onAdd: (songId: string) => void;
   onMove: (from: number, to: number) => void;
   onRemove: (index: number) => void;
+  /** Presenting a downloaded service without the internet. */
+  offline?: boolean;
 }) {
   const t = useTranslations("studio");
+  const tOffline = useTranslations("offline");
   const locale = useLocale();
 
   return (
@@ -123,7 +127,7 @@ export function SetPanel({
               >
                 <ArrowDownIcon />
               </IconButton>
-              {item.songId ? (
+              {item.songId && !offline ? (
                 <a
                   href={`/${locale}/songs/${item.songId}/edit`}
                   target="_blank"
@@ -146,7 +150,16 @@ export function SetPanel({
           </li>
         ))}
       </ol>
-      <SongSearch workspaceId={workspace.id} onAdd={onAdd} />
+      {offline ? (
+        <p
+          className="border-t border-border p-3 text-xs text-text-muted"
+          data-testid="search-offline"
+        >
+          {tOffline("searchOffline")}
+        </p>
+      ) : (
+        <SongSearch workspaceId={workspace.id} onAdd={onAdd} />
+      )}
     </aside>
   );
 }

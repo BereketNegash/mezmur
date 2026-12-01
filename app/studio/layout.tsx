@@ -7,6 +7,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { isAppLocale } from "@/i18n/routing";
 import { fontVariables } from "@/lib/fonts";
 import { localeDirection } from "@/lib/i18n/direction";
+import { RegisterServiceWorker } from "@/components/pwa/register-service-worker";
 
 export const metadata: Metadata = {
   title: "Mezmur — Worship Studio",
@@ -29,6 +30,7 @@ export default async function StudioLayout({ children }: { children: ReactNode }
           {children}
           <Toaster />
         </NextIntlClientProvider>
+        <RegisterServiceWorker />
       </body>
     </html>
   );
