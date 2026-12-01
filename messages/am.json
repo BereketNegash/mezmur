@@ -204,7 +204,8 @@
     "noResultsBody": "ጥቂት ቃላትን ወይም የመስመር ክፍልን ይሞክሩ። እንደ ሀ/ሐ/ኀ እና ሰ/ሠ ያሉ የፊደል ልዩነቶች በራሳቸው ይገናኛሉ።",
     "errorTitle": "መዝሙሮችን መጫን አልተቻለም",
     "closeMatch": "ተቀራራቢ",
-    "favorite": "ተወዳጅ"
+    "favorite": "ተወዳጅ",
+    "importSongs": "መዝሙሮችን አስገባ"
   },
   "songLanguages": {
     "am": "አማርኛ",
@@ -636,5 +637,68 @@
     "onlySectionGroup": "አንድ ክፍል ብቻ",
     "newSongHint": "ዝርዝሩ ውስጥ የለም?",
     "newSongLink": "አዲስ መዝሙር ያክሉ"
+  },
+  "import": {
+    "title": "መዝሙሮችን አስገባ",
+    "description": "ብዙ መዝሙሮችን በአንድ ጊዜ ከWord (.docx)፣ ከPowerPoint (.pptx) ወይም ከጽሑፍ (.txt) ፋይሎች ያስገቡ፣ ወይም የመዝሙሮች ስብስብ ይለጥፉ። ፋይሎቹ የሚነበቡት በዚሁ ኮምፒውተር ላይ ነው፤ የመረጧቸው መዝሙሮች ብቻ ወደ {workspace} ይቀመጣሉ።",
+    "dropHere": "ፋይሎችን እዚህ ይጣሉ ወይም ይምረጡ",
+    "chooseFiles": "ፋይሎችን ይምረጡ",
+    "fileTypes": "Word (.docx)፣ PowerPoint (.pptx) እና ጽሑፍ (.txt) ፋይሎች፤ እያንዳንዱ እስከ 15 MB።",
+    "pasteLabel": "ወይም ብዙ መዝሙሮችን ይለጥፉ",
+    "pastePlaceholder": "የመዝሙሩ ርዕስ\n\nግጥሙ…\n\n\nየሚቀጥለው መዝሙር ርዕስ\n\nግጥሙ…",
+    "pasteHint": "በመዝሙሮች መካከል ሁለት ባዶ መስመሮችን ይተዉ፣ ወይም === ያለበት መስመር ያስገቡ።",
+    "pasted": "የተለጠፈ ጽሑፍ",
+    "removeFile": "{name}ን አስወግድ",
+    "songsFound": "{count, plural, one {# መዝሙር} other {# መዝሙሮች}}",
+    "errors": {
+      "oldFormat": "ይህ የቆየ የWord ወይም የPowerPoint ፋይል (.doc/.ppt) ነው። ከፍተው «Save As» በማለት .docx ወይም .pptx አድርገው ያስቀምጡት፣ ከዚያ እንደገና ያክሉት።",
+      "pdf": "PDF ፋይሎችን ማንበብ አይቻልም። PDFውን ከፍተው ግጥሞቹን ገልብጠው ከታች ይለጥፉ።",
+      "unsupported": "ይህ ዓይነት ፋይል አይደገፍም። .docx፣ .pptx ወይም .txt ይጠቀሙ።",
+      "tooBig": "ይህ ፋይል ከ15 MB ይበልጣል።",
+      "unreadable": "ይህን ፋይል ማንበብ አልተቻለም። ተበላሽቶ ወይም በይለፍ ቃል ተቆልፎ ሊሆን ይችላል።"
+    },
+    "legacyFont": "ይህ ፋይል ዩኒኮድ ያልሆነ የቆየ የአማርኛ ፊደል (እንደ Visual Geez ወይም Power Geez) የተጠቀመ ይመስላል፤ ስለዚህ ፊደላቱ በትክክል አይወጡም። መጀመሪያ ወደ ዩኒኮድ ይቀይሩት (Power Geez እና Visual Geez መቀየሪያ አላቸው)፣ ከዚያ እንደገና ያክሉት።",
+    "split": {
+      "label": "መዝሙሮቹ እንዴት ተለያይተዋል?",
+      "auto": "በራስ-ሰር (ይመከራል)",
+      "headings": "እያንዳንዱ ርዕስ አዲስ መዝሙር ይጀምራል",
+      "numbered": "በቁጥር የተሰጡ ርዕሶች (1. 2. 3. …)",
+      "gaps": "በመዝሙሮች መካከል ሁለት ባዶ መስመሮች (ወይም አዲስ ገጽ)",
+      "one": "እያንዳንዱ ፋይል አንድ መዝሙር ነው"
+    },
+    "ruleShort": {
+      "headings": "በርዕሶች",
+      "numbered": "በቁጥሮች",
+      "gaps": "በባዶ መስመሮች",
+      "one": "አንድ መዝሙር"
+    },
+    "details": "ለሁሉም የሚገቡ መዝሙሮች",
+    "singers": "ዘማሪ(ዎች)",
+    "album": "አልበም",
+    "rights": "የመብት ሁኔታ",
+    "preview": "ቅድመ እይታ",
+    "summary": "ከ{total} መዝሙሮች {selected} ተመርጠዋል",
+    "selectAll": "ሁሉንም ምረጥ",
+    "selectNone": "ምርጫውን አጽዳ",
+    "include": "«{title}»ን አስገባ",
+    "titleLabel": "ርዕስ",
+    "showLyrics": "ግጥሙን አሳይ",
+    "issues": {
+      "noLyrics": "ግጥም አልተገኘም",
+      "tooLong": "ለአንድ መዝሙር በጣም ረጅም ነው — በፋይሉ ውስጥ ይለያዩት",
+      "repeated": "በዚህ ማስገቢያ ውስጥ ሁለት ጊዜ አለ",
+      "noTitle": "ርዕስ ያስፈልገዋል",
+      "exists": "ቀድሞውኑ በመዝሙሮችዎ ውስጥ አለ?"
+    },
+    "openExisting": "ያለውን መዝሙር ክፈት",
+    "from": "ከ{source}",
+    "import": "{count, plural, one {# መዝሙር አስገባ} other {# መዝሙሮችን አስገባ}}",
+    "importing": "በማስገባት ላይ… ከ{total} {done}",
+    "done": "{count, plural, one {# መዝሙር} other {# መዝሙሮች}} ወደ {workspace} ገብተዋል።",
+    "failed": "{count, plural, one {# መዝሙር ማስቀመጥ አልተቻለም፦} other {# መዝሙሮችን ማስቀመጥ አልተቻለም፦}}",
+    "openLibrary": "መዝሙሮችን ክፈት",
+    "importMore": "ተጨማሪ አስገባ",
+    "sourceNote": "ከ{source} የገባ",
+    "nothing": "መዝሙሮቹን እዚህ ለማየት ፋይል ያክሉ ወይም ግጥም ይለጥፉ።"
   }
 }

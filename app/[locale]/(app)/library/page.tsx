@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LibraryIcon, PlusIcon, SearchXIcon } from "lucide-react";
+import { LibraryIcon, PlusIcon, SearchXIcon, UploadIcon } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
 
@@ -71,14 +71,24 @@ export default async function LibraryPage({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold sm:text-3xl">{t("title")}</h1>
         {canEdit && organization ? (
-          <Link
-            href={`/songs/new?workspace=${organization.id}`}
-            className={buttonVariants()}
-            data-testid="new-song"
-          >
-            <PlusIcon aria-hidden />
-            {t("newSong")}
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href={`/songs/import?workspace=${organization.id}`}
+              className={buttonVariants({ variant: "secondary" })}
+              data-testid="import-songs"
+            >
+              <UploadIcon aria-hidden />
+              {t("importSongs")}
+            </Link>
+            <Link
+              href={`/songs/new?workspace=${organization.id}`}
+              className={buttonVariants()}
+              data-testid="new-song"
+            >
+              <PlusIcon aria-hidden />
+              {t("newSong")}
+            </Link>
+          </div>
         ) : null}
       </div>
 
@@ -208,10 +218,19 @@ async function Results({
         }
         action={
           canEdit && organization ? (
-            <Link href={`/songs/new?workspace=${organization.id}`} className={buttonVariants()}>
-              <PlusIcon aria-hidden />
-              {t("library.newSong")}
-            </Link>
+            <div className="flex flex-wrap justify-center gap-2">
+              <Link href={`/songs/new?workspace=${organization.id}`} className={buttonVariants()}>
+                <PlusIcon aria-hidden />
+                {t("library.newSong")}
+              </Link>
+              <Link
+                href={`/songs/import?workspace=${organization.id}`}
+                className={buttonVariants({ variant: "secondary" })}
+              >
+                <UploadIcon aria-hidden />
+                {t("library.importSongs")}
+              </Link>
+            </div>
           ) : undefined
         }
       />

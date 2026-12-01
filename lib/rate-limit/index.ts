@@ -59,6 +59,8 @@ export const RATE_LIMITS = {
   emailPerIp: { limit: 60, windowSeconds: 60 * 60 },
   invitesPerUser: { limit: 30, windowSeconds: 60 * 60 },
   churchesPerUser: { limit: 5, windowSeconds: 24 * 60 * 60 },
+  /** Bulk import: batches of up to 25 songs (≈ 7,500 songs an hour). */
+  importBatchesPerUser: { limit: 300, windowSeconds: 60 * 60 },
 } as const;
 
 export type RateLimitPolicy = keyof typeof RATE_LIMITS;

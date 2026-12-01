@@ -211,6 +211,29 @@
 
 **Next task:** M3 remaining — `themes` + `backgrounds` tables with uploads (and video fallback), church logo + default theme, theme per service item, then studio slide edits → arrangement override.
 
+### Session 6 — 2026-12-01 (owner request: bulk song import)
+
+**Context:** the owner asked to fill the app with real Ethiopian gospel singers, albums and lyrics from the internet. Declined (Spec §2: lyrics are copyrighted; "never seed, scrape, or reproduce real Gospel lyrics"), and the owner chose a **bulk import** so each church can bring in the songs it already has.
+
+**Finished:**
+
+- Library → **Import songs** (`/songs/import`): Word (.docx), PowerPoint (.pptx) and text (.txt) files (several at once, drag and drop) plus pasting a whole collection. Files are read in the browser; nothing is uploaded except the chosen songs.
+- Songs are found by headings, numbered titles (1. 2. 3. / ፩. ፪.), two empty lines or page breaks, a `===` line, or one song per file — "Automatic" picks per file and the user can override. Each song goes through the same lyrics parser as the editor (verses, chorus, repeats → singing order).
+- Preview: edit titles, untick songs, see the lyrics; flags songs with no lyrics, songs that appear twice, and songs that look like ones already in the workspace (left out by default, with a link to the existing song). Singer(s), album and rights can be set once for all.
+- Clear messages for old .doc/.ppt files, PDFs, damaged files, files over 15 MB, and documents typed with old non-Unicode Amharic fonts (Visual Geez / Power Geez legacy).
+- Import runs in batches of 25 with progress, then shows how many were saved and lists any that failed.
+- Lib: `lib/import/{extract,split,candidates,actions}.ts`; UI: `components/songs/import/song-importer.tsx`, `app/[locale]/(app)/songs/import/page.tsx`; rate limit `importBatchesPerUser`.
+- Found and fixed while testing: the duplicate check silently refused keys longer than 20 characters (keys include the file name) → limit raised.
+
+**Tests (final run, all fresh, this session):**
+
+- `pnpm format:check` clean · `pnpm lint` 0 errors / 0 warnings · `pnpm typecheck` clean · `pnpm build` compiled successfully
+- `pnpm test` → **14 files, 278/278 passed** (new: import 18)
+- `pnpm test:integration` → **4 files, 105/105 passed** (unchanged; songs are written through the already-tested `save_song`)
+- `CI=1 pnpm test:e2e` (production build) → **23/23 passed** (new: Word + PowerPoint + pasted import, singer and rights for all, re-import recognises existing songs)
+
+**Next task:** unchanged — M3 remaining (org themes + background uploads, church logo/default theme, studio slide edits → arrangement override).
+
 ## Deliverables checklist (Spec §13)
 
 - [ ] Source code, typed and linted (ongoing; clean as of M0)

@@ -204,7 +204,8 @@
     "noResultsBody": "Try fewer words or part of a line. Spelling variants such as ሀ/ሐ/ኀ and ሰ/ሠ are matched automatically.",
     "errorTitle": "Couldn't load songs",
     "closeMatch": "Close match",
-    "favorite": "Favourite"
+    "favorite": "Favourite",
+    "importSongs": "Import songs"
   },
   "songLanguages": {
     "am": "Amharic",
@@ -636,5 +637,68 @@
     "onlySectionGroup": "Only one part",
     "newSongHint": "Not in the list?",
     "newSongLink": "Add a new song"
+  },
+  "import": {
+    "title": "Import songs",
+    "description": "Add many songs at once from Word (.docx), PowerPoint (.pptx) or text (.txt) files, or paste a collection. Files are read on this computer; only the songs you choose are saved, to {workspace}.",
+    "dropHere": "Drop files here, or choose them",
+    "chooseFiles": "Choose files",
+    "fileTypes": "Word (.docx), PowerPoint (.pptx) and text (.txt) files, up to 15 MB each.",
+    "pasteLabel": "Or paste many songs",
+    "pastePlaceholder": "Song title\n\nLyrics…\n\n\nNext song title\n\nLyrics…",
+    "pasteHint": "Leave two empty lines between songs, or put a line with === between them.",
+    "pasted": "Pasted text",
+    "removeFile": "Remove {name}",
+    "songsFound": "{count, plural, one {# song} other {# songs}}",
+    "errors": {
+      "oldFormat": "This is an old Word or PowerPoint file (.doc/.ppt). Open it, use Save As to save it as .docx or .pptx, then add it again.",
+      "pdf": "PDF files can't be read. Open the PDF, copy the lyrics and paste them below.",
+      "unsupported": "This kind of file isn't supported. Use .docx, .pptx or .txt.",
+      "tooBig": "This file is larger than 15 MB.",
+      "unreadable": "This file couldn't be read. It may be damaged or password-protected."
+    },
+    "legacyFont": "This file seems to use an old Amharic font (like Visual Geez or Power Geez) that isn't Unicode, so the letters come out wrong. Convert it to Unicode first (Power Geez and Visual Geez have a converter), then add it again.",
+    "split": {
+      "label": "How are the songs separated?",
+      "auto": "Automatic (recommended)",
+      "headings": "Each heading or title starts a new song",
+      "numbered": "Numbered titles (1. 2. 3. …)",
+      "gaps": "Two empty lines (or a page break) between songs",
+      "one": "Each file is one song"
+    },
+    "ruleShort": {
+      "headings": "by headings",
+      "numbered": "by numbers",
+      "gaps": "by empty lines",
+      "one": "one song"
+    },
+    "details": "For all imported songs",
+    "singers": "Singer(s)",
+    "album": "Album",
+    "rights": "Rights",
+    "preview": "Preview",
+    "summary": "{selected} of {total} songs selected",
+    "selectAll": "Select all",
+    "selectNone": "Select none",
+    "include": "Import “{title}”",
+    "titleLabel": "Title",
+    "showLyrics": "Show lyrics",
+    "issues": {
+      "noLyrics": "No lyrics found",
+      "tooLong": "Too long for one song — split it in the file",
+      "repeated": "Appears twice in this import",
+      "noTitle": "Needs a title",
+      "exists": "Already in your songs?"
+    },
+    "openExisting": "Open the existing song",
+    "from": "From {source}",
+    "import": "{count, plural, one {Import # song} other {Import # songs}}",
+    "importing": "Importing… {done} of {total}",
+    "done": "{count, plural, one {# song imported} other {# songs imported}} to {workspace}.",
+    "failed": "{count, plural, one {# song couldn't be saved:} other {# songs couldn't be saved:}}",
+    "openLibrary": "Open the library",
+    "importMore": "Import more",
+    "sourceNote": "Imported from {source}",
+    "nothing": "Add a file or paste lyrics to see the songs here."
   }
 }

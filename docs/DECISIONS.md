@@ -118,3 +118,15 @@ One line per decision: **what** — _why_. Newest at the bottom of each section.
 - **Church-name footer: part of the theme (`footer.enabled`, `footer.align`), drawn only for church workspaces and hidden on the logo screen; the text area shrinks by the footer's height** — lyrics auto-fit around it and can never overlap it.
 - **Logo: a simple Latin cross drawn as SVG (`components/layout/cross-mark.tsx`), gold on the projector logo screen, white on the brand tile and favicon** — owner's request; original artwork, no asset licensing.
 - **Services "upcoming/past" use the server's calendar date** — simplest; per-church time zones can come with church settings.
+
+## Bulk song import (session 6)
+
+- **No scraped or pre-loaded real lyrics, singers or albums** — the owner asked for it; declined per Spec §2 (lyrics are copyrighted by their writers and singers). Churches import the songs they are entitled to use, into their private workspace.
+- **New dependency: `fflate` 0.8.2** — .docx/.pptx are zip archives; fflate is tiny, dependency-free, well maintained and works in the browser. Text is pulled from the XML with a small tokenizer instead of a full Word/PowerPoint library (mammoth etc. are far larger and we only need paragraphs, headings and slide titles).
+- **Files are read in the browser; only the chosen songs are sent** — privacy (whole hymnals stay on the computer), no upload limits or storage, works on slow connections. Only the needed XML parts are inflated, with size caps (15 MB file, 60 MB XML), and the file type is decided from the bytes (zip / OLE / PDF signatures), not just the name.
+- **Splitting rules: headings → numbered titles (≥ 5, strictly increasing) → two empty lines / page break → one song per file; `===` always separates; PowerPoint decks are one song unless slide titles change** — covers the common shapes of church lyric files; "Automatic" is a heuristic, so the rule is shown per file and can be overridden. Section-label headings ("Chorus", "ቁጥር 2") stay in the lyrics; a title repeated on every slide is not a new song.
+- **A song's first line is its title when a blank line or a label follows it; otherwise the first lyric line doubles as the title** — matches how worship songs are named when files have no separate title.
+- **Each song is parsed with the editor's paste parser and saved with `save_song` in batches of 25 (rate-limited per user)** — identical results to pasting by hand, one tested write path, and RLS decides where the user may write.
+- **Possible duplicates (`find_similar_songs` on title or first line) and repeats within the same import are unticked by default, not blocked** — the user decides; nothing is silently skipped.
+- **Old non-Unicode Amharic fonts are detected (legacy font names + almost no Ethiopic letters) and the file is held back with instructions to convert it** — importing would store unreadable Latin "garbage"; converting legacy encodings ourselves is a separate project.
+- **Rights default to "Not sure yet" (like the editor) and can be set for the whole import** — the church declares its own rights; songs stay private either way.
