@@ -101,6 +101,8 @@
 - Bug (reported by owner on Windows): with no `.env.local` (or `pnpm dev` started before it existed), choosing English crashed with "Supabase is not configured" because the language switch saved the preference through Supabase. Fixed: switching language only needs the cookie (saving to the profile is best effort); auth actions return a translated "not configured" error; `/auth/confirm` and signed-in pages redirect to sign-in; sign-in/register pages show a "not configured" banner with the fix (dev hint only outside production). Reproduced before the fix and verified after it against a dev server without settings.
 - Added E2E: guests switch the landing page to English and back, and the choice sticks.
 - Tests after the fix: `pnpm lint` clean, `pnpm typecheck` clean, `pnpm test` 90/90, `pnpm test:integration` 51/51, `pnpm test:e2e` 5/5.
+- Owner saw a dev-mode error pointing at `<RegisterForm />` on Windows. Could not reproduce in clean Chromium; reproduced by simulating Edge autofill / password-manager attributes (`fdprocessedid`) on form controls, which caused hydration warnings on every page with a form. Fixed with `suppressHydrationWarning` on form controls and buttons only (new `HiddenField` for hidden inputs). Added `tests/e2e/browser-extensions.spec.ts`. Not yet confirmed by the owner that this was their exact error.
+- Tests: `pnpm lint` clean, `pnpm typecheck` clean, `pnpm test` 90/90, `pnpm test:e2e` 9/9.
 - Still to confirm: the first GitHub Actions run (no GitHub API access from the container).
 
 ## Deliverables checklist (Spec §13)

@@ -7,6 +7,7 @@ import { PasswordInput } from "@/components/forms/password-input";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { Alert } from "@/components/ui/states";
+import { HiddenField } from "@/components/ui/input";
 import { updatePasswordAction } from "@/lib/auth/actions";
 import { resetPasswordSchema } from "@/lib/validation/auth";
 import { idleState } from "@/lib/validation/form-state";
@@ -25,7 +26,7 @@ export function ResetPasswordForm() {
 
   return (
     <form ref={formRef} action={formAction} onSubmit={onSubmit} noValidate className="grid gap-4">
-      <input type="hidden" name="locale" value={locale} />
+      <HiddenField name="locale" value={locale} />
       {state.message ? <Alert>{msg(state.message)}</Alert> : null}
       <FormField
         id="password"

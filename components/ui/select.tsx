@@ -19,6 +19,7 @@ export function SelectTrigger({
 }: React.ComponentProps<typeof SelectPrimitive.Trigger>) {
   return (
     <SelectPrimitive.Trigger
+      suppressHydrationWarning
       className={cn(fieldBase, "flex h-10 items-center justify-between gap-2 text-left", className)}
       {...props}
     >

@@ -6,7 +6,7 @@ import { useActionForm, useDynamicMessage } from "@/components/forms/use-action-
 import { PasswordInput } from "@/components/forms/password-input";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
-import { Input } from "@/components/ui/input";
+import { HiddenField, Input } from "@/components/ui/input";
 import { Alert } from "@/components/ui/states";
 import { Link } from "@/i18n/navigation";
 import { signInAction } from "@/lib/auth/actions";
@@ -28,8 +28,8 @@ export function LoginForm({ next, initialError }: { next?: string; initialError?
 
   return (
     <form ref={formRef} action={formAction} onSubmit={onSubmit} noValidate className="grid gap-4">
-      <input type="hidden" name="locale" value={locale} />
-      {next ? <input type="hidden" name="next" value={next} /> : null}
+      <HiddenField name="locale" value={locale} />
+      {next ? <HiddenField name="next" value={next} /> : null}
       {formMessage ? <Alert>{msg(formMessage)}</Alert> : null}
       <FormField id="email" label={t("email")} error={v(fieldError("email"))}>
         {(aria) => (

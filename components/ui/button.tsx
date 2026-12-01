@@ -30,6 +30,8 @@ export const buttonVariants = cva(
   },
 );
 
+// Browsers (Edge autofill) and password-manager extensions add attributes such as
+// `fdprocessedid` to form controls before React hydrates. Ignore those on this element only.
 export interface ButtonProps
   extends React.ComponentProps<"button">, VariantProps<typeof buttonVariants> {
   asChild?: boolean;
@@ -51,6 +53,7 @@ export function Button({
   return (
     <Comp
       data-slot="button"
+      suppressHydrationWarning
       className={cn(buttonVariants({ variant, size }), className)}
       disabled={asChild ? undefined : disabled || loading}
       aria-busy={loading || undefined}

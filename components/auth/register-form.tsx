@@ -6,7 +6,7 @@ import { useActionForm, useDynamicMessage } from "@/components/forms/use-action-
 import { PasswordInput } from "@/components/forms/password-input";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
-import { Input } from "@/components/ui/input";
+import { HiddenField, Input } from "@/components/ui/input";
 import { Alert } from "@/components/ui/states";
 import { signUpAction } from "@/lib/auth/actions";
 import { signUpSchema } from "@/lib/validation/auth";
@@ -26,7 +26,7 @@ export function RegisterForm() {
 
   return (
     <form ref={formRef} action={formAction} onSubmit={onSubmit} noValidate className="grid gap-4">
-      <input type="hidden" name="locale" value={locale} />
+      <HiddenField name="locale" value={locale} />
       {state.message ? <Alert>{msg(state.message)}</Alert> : null}
       <FormField
         id="displayName"

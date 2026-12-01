@@ -8,7 +8,7 @@ import { Controller } from "react-hook-form";
 import { useActionForm, useDynamicMessage } from "@/components/forms/use-action-form";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
-import { Input } from "@/components/ui/input";
+import { HiddenField, Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -86,7 +86,7 @@ export function ProfileForm({
             name="preferredLocale"
             render={({ field }) => (
               <>
-                <input type="hidden" name="preferredLocale" value={field.value} />
+                <HiddenField name="preferredLocale" value={field.value} />
                 <Select value={field.value} onValueChange={field.onChange}>
                   <SelectTrigger {...aria} data-testid="preferred-locale">
                     <SelectValue />

@@ -61,6 +61,7 @@ export function WorkspaceSwitcher({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
+        suppressHydrationWarning
         aria-label={t("switch")}
         aria-busy={pending || undefined}
         data-testid="workspace-switcher"

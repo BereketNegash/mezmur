@@ -14,6 +14,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { HiddenField } from "@/components/ui/input";
 import { Link, usePathname } from "@/i18n/navigation";
 import { signOutAction } from "@/lib/auth/actions";
 import { cn } from "@/lib/utils";
@@ -84,7 +85,7 @@ export function AppShell({
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_1fr]">
       <form id={SIGN_OUT_FORM_ID} action={signOutAction} className="hidden">
-        <input type="hidden" name="locale" value={locale} />
+        <HiddenField name="locale" value={locale} />
       </form>
 
       {/* Desktop sidebar */}
@@ -124,6 +125,7 @@ export function AppShell({
             <LanguageSwitcher />
             <DropdownMenu>
               <DropdownMenuTrigger
+                suppressHydrationWarning
                 aria-label={t("nav.userMenu")}
                 data-testid="user-menu"
                 className="flex size-9 items-center justify-center rounded-full bg-accent-soft text-sm font-semibold text-accent-text hover:bg-accent/30 focus-visible:outline-2 focus-visible:outline-ring"

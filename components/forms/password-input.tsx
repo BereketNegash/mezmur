@@ -14,6 +14,7 @@ export function PasswordInput(props: Omit<ComponentProps<typeof Input>, "type">)
       <Input {...props} type={visible ? "text" : "password"} className="pr-11" />
       <button
         type="button"
+        suppressHydrationWarning
         onClick={() => setVisible((v) => !v)}
         aria-label={visible ? t("hidePassword") : t("showPassword")}
         aria-pressed={visible}
