@@ -34,9 +34,10 @@ import {
 } from "@/lib/presentation/presenter";
 import { themeSchema, type DisplayState, type Theme } from "@/lib/presentation/schema";
 import { DEFAULT_THEME } from "@/lib/presentation/themes";
-import { buildSlides, DEFAULT_SLIDE_SETTINGS } from "@/lib/slides/engine";
+import { buildSlides, buildTextSlides, DEFAULT_SLIDE_SETTINGS } from "@/lib/slides/engine";
 import { moveItem } from "@/lib/songs/arrangement";
 import { loadSongsForPresentation, type PresentationSong } from "@/lib/studio/actions";
+import { normalizeEntries, type SetEntry } from "@/lib/studio/set-entries";
 import { cn } from "@/lib/utils";
 
 import { AppearancePanel } from "./appearance-panel";
@@ -44,11 +45,6 @@ import { DisplayButton } from "./display-button";
 import { SetPanel } from "./set-panel";
 import { SlideGrid } from "./slide-grid";
 import { usePresentationSync } from "./use-presentation-sync";
-
-interface SetEntry {
-  id: string;
-  songId: string;
-}
 
 interface SavedLive {
   live: Cursor | null;
@@ -60,11 +56,13 @@ interface SavedLive {
 
 const keys = {
   set: (org: string) => `mezmur.studio.set.${org}`,
+  /** A planned service's set as last shown here (keeps studio-only additions on refresh). */
+  service: (id: string) => `mezmur.studio.service.${id}`,
   theme: (org: string) => `mezmur.studio.theme.${org}`,
   lines: (org: string) => `mezmur.studio.lines.${org}`,
   songs: (org: string) => `mezmur.studio.songs.${org}`,
   session: "mezmur.studio.session",
-  live: (session: string) => `mezmur.studio.live.${session}`,
+  live: (session: string, set: string) => `mezmur.studio.live.${session}.${set}`,
 };
 
 const randomSession = () =>
@@ -72,14 +70,25 @@ const randomSession = () =>
     .join("")
     .slice(0, 16);
 
+export interface StudioServiceProp {
+  id: string;
+  title: string;
+  updatedAt: string;
+  entries: SetEntry[];
+}
+
 export function Studio({
   workspace,
+  service,
   addSongId,
 }: {
   workspace: { id: string; name: string; logoText: string; canEdit: boolean };
+  /** A planned service to present; null for the quick set. */
+  service: StudioServiceProp | null;
   addSongId: string | null;
 }) {
   const t = useTranslations("studio");
+  const tPlanner = useTranslations("planner");
   const locale = useLocale();
   const [hydrated, setHydrated] = useState(false);
   const [session, setSession] = useState("");
@@ -92,6 +101,7 @@ export function Studio({
     initialPresenterState(DEFAULT_THEME, workspace.logoText),
   );
   const pendingRestore = useRef<SavedLive | null>(null);
+  const setKey = service ? `service.${service.id}` : `quick.${workspace.id}`;
 
   // Restore the set, appearance and (after a refresh) the live position.
   useEffect(() => {
@@ -104,15 +114,29 @@ export function Studio({
     }
     /* eslint-disable react-hooks/set-state-in-effect -- one-time hydration from browser storage */
     setSession(id);
+    if (service) {
+      // The planned service, unless this browser holds the same version with additions.
+      const stored = readJson<{ updatedAt: string; entries: unknown }>(
+        window.localStorage,
+        keys.service(service.id),
+      );
+      setEntries(
+        stored?.updatedAt === service.updatedAt
+          ? normalizeEntries(stored.entries)
+          : service.entries,
+      );
+    }
     // "Present" from a song page adds the song to the set (once) and selects it.
-    const saved = readJson<SetEntry[]>(window.localStorage, keys.set(workspace.id)) ?? [];
-    const withAdded =
-      addSongId && !saved.some((e) => e.songId === addSongId)
-        ? [...saved, { id: crypto.randomUUID(), songId: addSongId }]
+    const saved = service
+      ? []
+      : normalizeEntries(readJson(window.localStorage, keys.set(workspace.id)));
+    const withAdded: SetEntry[] =
+      addSongId && !saved.some((e) => e.kind === "song" && e.songId === addSongId)
+        ? [...saved, { id: crypto.randomUUID(), kind: "song", songId: addSongId }]
         : saved;
-    setEntries(withAdded);
-    if (addSongId) {
-      const index = withAdded.findIndex((e) => e.songId === addSongId);
+    if (!service) setEntries(withAdded);
+    if (addSongId && !service) {
+      const index = withAdded.findIndex((e) => e.kind === "song" && e.songId === addSongId);
       setTimeout(() => dispatch({ type: "selectItem", item: index }), 0);
       window.history.replaceState(null, "", window.location.pathname);
     }
@@ -128,9 +152,11 @@ export function Studio({
     /* eslint-enable react-hooks/set-state-in-effect */
     const theme = themeSchema.safeParse(readJson(window.localStorage, keys.theme(workspace.id)));
     if (theme.success) dispatch({ type: "setTheme", theme: theme.data });
-    pendingRestore.current = readJson<SavedLive>(window.sessionStorage, keys.live(id));
+    pendingRestore.current = readJson<SavedLive>(window.sessionStorage, keys.live(id, setKey));
     setHydrated(true);
-  }, [workspace.id, addSongId]);
+    // `service` is fixed for the life of the page.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [workspace.id, addSongId, setKey]);
 
   // Load song content (and reload when the window regains focus, e.g. after editing a song).
   const refreshSongs = useCallback(
@@ -146,7 +172,7 @@ export function Studio({
     [workspace.id],
   );
 
-  const entryIds = entries.map((e) => e.songId).join(",");
+  const entryIds = entries.flatMap((e) => (e.kind === "song" ? [e.songId] : [])).join(",");
   useEffect(() => {
     if (!hydrated) return;
     // Async fetch: state is only set after the request resolves.
@@ -160,13 +186,18 @@ export function Studio({
   // Persist the set, appearance and song cache per workspace.
   useEffect(() => {
     if (!hydrated) return;
-    writeJson(window.localStorage, keys.set(workspace.id), entries);
+    if (service)
+      writeJson(window.localStorage, keys.service(service.id), {
+        updatedAt: service.updatedAt,
+        entries,
+      });
+    else writeJson(window.localStorage, keys.set(workspace.id), entries);
     writeJson(
       window.localStorage,
       keys.songs(workspace.id),
-      entries.map((e) => songs[e.songId]).filter(Boolean),
+      entries.flatMap((e) => (e.kind === "song" && songs[e.songId] ? [songs[e.songId]] : [])),
     );
-  }, [hydrated, entries, songs, workspace.id]);
+  }, [hydrated, entries, songs, workspace.id, service]);
   useEffect(() => {
     if (hydrated) writeJson(window.localStorage, keys.theme(workspace.id), state.theme);
   }, [hydrated, state.theme, workspace.id]);
@@ -175,33 +206,57 @@ export function Studio({
   }, [hydrated, linesPerSlide, workspace.id]);
 
   // Set entries + song content → presenter items with slides.
-  const items = useMemo<PresenterItem[]>(
-    () =>
-      entries.map((entry) => {
-        const song = songs[entry.songId];
+  const items = useMemo<PresenterItem[]>(() => {
+    const settings = { ...DEFAULT_SLIDE_SETTINGS, maxLinesPerSlide: linesPerSlide };
+    return entries.map((entry): PresenterItem => {
+      if (entry.kind !== "song") {
+        // Custom slides and announcements show their text (or the title when there is none);
+        // scripture shows the reference under the text.
+        const text = entry.kind === "blank" ? "" : entry.text.trim() ? entry.text : entry.title;
         return {
           id: entry.id,
-          songId: entry.songId,
-          title: song?.title ?? "…",
-          titleEn: song?.titleEn ?? null,
-          lang: song?.lang ?? "am",
-          slides: song
-            ? buildSlides(song.sections, song.arrangement, {
-                ...DEFAULT_SLIDE_SETTINGS,
-                maxLinesPerSlide: linesPerSlide,
-              })
-            : [],
+          songId: "",
+          kind: entry.kind,
+          title: entry.title || entry.reference || tPlanner(`kinds.${entry.kind}`),
+          titleEn: null,
+          secondary: entry.kind === "scripture" ? entry.reference || null : null,
+          lang: "am",
+          extra: entry.extra,
+          slides: buildTextSlides(entry.id, text, settings),
         };
-      }),
-    [entries, songs, linesPerSlide],
-  );
+      }
+      const song = songs[entry.songId];
+      const sections = entry.sectionId
+        ? (song?.sections.filter((s) => s.id === entry.sectionId) ?? [])
+        : (song?.sections ?? []);
+      const order = entry.sectionId
+        ? [entry.sectionId]
+        : entry.sequence?.length
+          ? entry.sequence
+          : (song?.arrangement ?? []);
+      return {
+        id: entry.id,
+        songId: entry.songId,
+        kind: "song",
+        title: song?.title ?? "…",
+        titleEn: song?.titleEn ?? null,
+        lang: song?.lang ?? "am",
+        extra: entry.extra,
+        slides: song ? buildSlides(sections, order, settings) : [],
+      };
+    });
+  }, [entries, songs, linesPerSlide, tPlanner]);
 
   // Layout effect: the presenter state must hold the same items as the slide grid before
   // anything is painted, so a key pressed the moment slides appear is never lost.
   useLayoutEffect(() => {
     dispatch({ type: "setItems", items });
     const saved = pendingRestore.current;
-    if (saved && items.length > 0 && items.every((i) => i.slides.length > 0 || songs[i.songId])) {
+    if (
+      saved &&
+      items.length > 0 &&
+      items.every((i) => i.kind !== "song" || i.slides.length > 0 || songs[i.songId])
+    ) {
       pendingRestore.current = null;
       dispatch({ type: "restore", ...saved });
     }
@@ -211,14 +266,14 @@ export function Studio({
   useEffect(() => {
     if (!hydrated || !session || pendingRestore.current) return;
     const { live, selectedItem, black, clear, logo } = state;
-    writeJson(window.sessionStorage, keys.live(session), {
+    writeJson(window.sessionStorage, keys.live(session, setKey), {
       live,
       selectedItem,
       black,
       clear,
       logo,
     });
-  }, [hydrated, session, state]);
+  }, [hydrated, session, state, setKey]);
 
   const displayState = useMemo(() => toDisplayState(state), [state]);
   const status = usePresentationSync(session, displayState, hydrated && Boolean(session));
@@ -270,7 +325,11 @@ export function Studio({
   }, []);
 
   const addSong = (songId: string) => {
-    setEntries((prev) => [...prev, { id: crypto.randomUUID(), songId }]);
+    // In a planned service, additions are for this presentation only (marked "Added in studio").
+    setEntries((prev) => [
+      ...prev,
+      { id: crypto.randomUUID(), kind: "song", songId, extra: service ? true : undefined },
+    ]);
     void refreshSongs([songId]);
   };
 
@@ -300,6 +359,19 @@ export function Studio({
           <Brand className="[&>span:last-child]:hidden" />
           <h1 className="text-sm font-semibold">{t("title")}</h1>
           <span className="truncate text-xs text-text-muted">{workspace.name}</span>
+          {service ? (
+            <>
+              <span className="truncate text-sm font-medium" data-testid="studio-service-title">
+                {service.title}
+              </span>
+              <a
+                href={`/${locale}/services/${service.id}`}
+                className="shrink-0 text-xs text-accent-text underline-offset-2 hover:underline"
+              >
+                {t("editService")}
+              </a>
+            </>
+          ) : null}
           <p className="ml-auto truncate text-xs text-text-muted">{t("shortcuts")}</p>
           <IconButton
             size="icon-sm"
@@ -439,7 +511,7 @@ export function Studio({
           </div>
           {session ? <DisplayButton session={session} status={status} /> : null}
           <a
-            href={`/${locale}/library`}
+            href={service ? `/${locale}/services/${service.id}` : `/${locale}/library`}
             className="ml-2 inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-sm text-text-secondary hover:bg-surface-hover hover:text-text-primary"
           >
             <LogOutIcon aria-hidden className="size-4" />

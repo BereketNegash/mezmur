@@ -98,6 +98,9 @@ export function SetPanel({
                 <span lang={item.lang} className="truncate text-sm font-medium">
                   {item.title}
                 </span>
+                {item.extra ? (
+                  <Badge className="shrink-0 px-1 py-0 text-[10px]">{t("extra")}</Badge>
+                ) : null}
               </span>
               <span className="text-xs text-text-muted">
                 {t("slideCount", { count: item.slides.length })}
@@ -120,16 +123,18 @@ export function SetPanel({
               >
                 <ArrowDownIcon />
               </IconButton>
-              <a
-                href={`/${locale}/songs/${item.songId}/edit`}
-                target="_blank"
-                rel="noreferrer"
-                aria-label={t("editSong", { title: item.title })}
-                title={t("editSong", { title: item.title })}
-                className="flex size-8 items-center justify-center rounded-md text-text-secondary hover:bg-surface-hover hover:text-text-primary"
-              >
-                <ExternalLinkIcon className="size-4" />
-              </a>
+              {item.songId ? (
+                <a
+                  href={`/${locale}/songs/${item.songId}/edit`}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={t("editSong", { title: item.title })}
+                  title={t("editSong", { title: item.title })}
+                  className="flex size-8 items-center justify-center rounded-md text-text-secondary hover:bg-surface-hover hover:text-text-primary"
+                >
+                  <ExternalLinkIcon className="size-4" />
+                </a>
+              ) : null}
               <IconButton
                 size="icon-sm"
                 label={t("remove", { title: item.title })}

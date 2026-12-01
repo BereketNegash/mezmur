@@ -100,3 +100,21 @@ One line per decision: **what** — _why_. Newest at the bottom of each section.
 - **"." also blacks the screen** — common presentation clickers send "." for their black-screen button.
 - **Built-in themes and backgrounds are code, not database rows** — versioned with the renderer, available offline, nothing to license; M3 org themes reference them by id.
 - **Presenter items are synced into the reducer with `useLayoutEffect`** — the state must match the slide grid before paint so no key press is lost.
+
+## Churches, invites and services (M3, session 5)
+
+- **Churches are created through `create_church()` (security definer): it inserts the church and the owner membership together, caps owned churches at 10, and makes an unguessable slug (`c-` + 10 hex)** — clients can't insert memberships directly, and slugs don't leak church names in URLs.
+- **The newly created or joined church becomes the active workspace (cookie)** — that's what the user wants to work in next.
+- **Mailer interface with three modes: Resend (`RESEND_API_KEY` + `EMAIL_FROM`), Mailpit in development, otherwise "not configured"; the members screen always shows the invite link to copy** — invites work today without email credentials (Spec §0: missing credentials → interface + clear state). No new dependency: Resend is called over HTTPS.
+- **Invite tokens are 32 random bytes (base64url); only their SHA-256 is stored; `invite_preview()` shows church, role and status to anyone holding the link** — the accept page can explain itself before sign-in without exposing other invites.
+- **Invite links use the church's default language** — the person invited most likely shares it.
+- **`service_items` carry `section_id` ("only the chorus") next to `arrangement_id`; a trigger checks the song belongs to the church or is approved-public, and that the arrangement/section belong to that song** — Spec §9.4's "specific section only" without trusting the client.
+- **Service saves are one `save_service()` call with client UUIDs; a save based on an older `updated_at` is refused (`service_conflict`) unless the user chooses "Keep my version"** — last-write-wins with a conflict warning (Spec §9.4), and autosave stays idempotent.
+- **The planner reuses the song editor's autosave hook (made generic) and doesn't `revalidatePath` on save** — revalidating would re-render the planner on every keystroke pause; list pages are dynamic anyway.
+- **Song items whose song was deleted or hidden are shown as "no longer available" and left out of saves and of the studio** — the database would refuse them, and presenting a removed song would be wrong.
+- **Custom slides and announcements show their text (or the title when the text is empty); scripture shows the reference as the secondary line; blank is one background-only slide** — the simplest predictable mapping; the title is for the team's order of service.
+- **In the studio, songs added to a planned service are for that presentation only (badged "Added in studio") and kept in this browser while the saved service is unchanged** — the planner stays the source of truth; a refresh doesn't lose the operator's additions.
+- **Studio live-position recovery is keyed by tab session + set (quick or service id)** — moving between sets in one tab can't restore a position from another set.
+- **Church-name footer: part of the theme (`footer.enabled`, `footer.align`), drawn only for church workspaces and hidden on the logo screen; the text area shrinks by the footer's height** — lyrics auto-fit around it and can never overlap it.
+- **Logo: a simple Latin cross drawn as SVG (`components/layout/cross-mark.tsx`), gold on the projector logo screen, white on the brand tile and favicon** — owner's request; original artwork, no asset licensing.
+- **Services "upcoming/past" use the server's calendar date** — simplest; per-church time zones can come with church settings.

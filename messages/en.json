@@ -321,7 +321,8 @@
       "offline": "Offline — changes will save when you reconnect",
       "needsTitle": "Add a title to start saving",
       "error": "Couldn't save",
-      "notAllowed": "You don't have permission to edit this song."
+      "notAllowed": "You don't have permission to edit this song.",
+      "conflict": "Someone else changed this meanwhile"
     },
     "retry": "Retry",
     "done": "Done",
@@ -629,6 +630,11 @@
     "deleted": "Service deleted.",
     "readOnly": "Only owners, admins and worship leaders can change services. You can still present it.",
     "present": "Present this service",
-    "missingSong": "This song is no longer available."
+    "missingSong": "This song is no longer available.",
+    "back": "All services",
+    "needsTitle": "Add a title to start saving",
+    "onlySectionGroup": "Only one part",
+    "newSongHint": "Not in the list?",
+    "newSongLink": "Add a new song"
   }
 }

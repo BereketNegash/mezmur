@@ -144,7 +144,7 @@ export function DisplayClient({
     >
       <Stage state={model.state} testIdPrefix="display" emptyLabel={labels.waiting} />
       {hint ? (
-        <div className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 rounded-md bg-black/70 px-3 py-1.5 text-sm text-white/80">
+        <div className="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 rounded-md bg-black/70 px-3 py-1.5 text-sm text-white/80">
           {labels.fullscreenHint}
         </div>
       ) : null}

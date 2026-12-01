@@ -191,3 +191,27 @@ export function buildSlides(
   });
   return slides;
 }
+
+/**
+ * Slides for a free-text item (custom slide, announcement, scripture). Same splitting rules
+ * as lyrics. Always at least one slide: an empty item shows the background only.
+ */
+export function buildTextSlides(
+  id: string,
+  text: string,
+  settings: SlideSettings = DEFAULT_SLIDE_SETTINGS,
+): Slide[] {
+  const parts = splitIntoChunks(text).flatMap((chunk) => balanceLines(chunk, settings));
+  const all = parts.length ? parts : [[]];
+  return all.map((lines, part) => ({
+    id: `0:${id}:${part}`,
+    sectionId: id,
+    occurrence: 0,
+    sectionType: "custom",
+    sectionNumber: null,
+    sectionLabel: null,
+    part,
+    partCount: all.length,
+    lines,
+  }));
+}

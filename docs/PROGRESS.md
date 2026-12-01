@@ -2,9 +2,9 @@
 
 > Updated at the end of every session. Read `SPEC.md` first, then this file, then `DECISIONS.md`.
 
-## Current milestone: M2 — Worship Studio + dual-screen display ✅ complete → next: M3 — Churches, teams, service planner
+## Current milestone: M3 — Churches, teams, service planner (in progress)
 
-**Status:** M0 done (session 1), M1 done (session 3), M2 acceptance criteria met and verified in session 4 (2026-12-01). Next session starts M3 (see "Next task" below).
+**Status:** M0 done (session 1), M1 done (session 3), M2 done (session 4). M3 session 5 (2026-12-01): churches, invites, members, services, planner and studio service mode are done and the M3 acceptance test passes (a worship leader builds a service, an operator on another account presents it). Still open in M3: org themes + background uploads, church logo/default theme, studio slide edits → arrangement override (see checklist).
 
 ### M0 implementation plan (one page)
 
@@ -85,14 +85,17 @@
 - Slide edits in the studio becoming an org-level arrangement override (Spec §9.5): today the operator opens the song editor from the set (↗ button) and the studio reloads the song on focus. In-studio slide editing → M3 with services.
 - Window Management placement can't be exercised in headless CI (one virtual screen); the manual-instructions path is covered.
 
-## M3 task checklist (next)
+## M3 task checklist
 
-- [ ] Church creation, workspace switcher shows churches, church settings (name, logo, location, default language, default theme)
-- [ ] Invites by email (Resend behind an interface; console/Mailpit adapter locally), accept page using `accept_invite()`, members screen (change role / remove with the Section 6 rules)
-- [ ] `services` + `service_items` (all item kinds), RLS + integration tests, planner UI (drag reorder, duplicate, notes, copy last Sunday, draft → ready, last-write-wins with conflict warning)
-- [ ] Studio loads real services (`/studio/<serviceId>`), keeps "quick" set; studio slide edits → org arrangement override
-- [ ] `themes` + `backgrounds` tables (org themes, uploads to private storage with MIME/magic-byte checks, size caps, video fallback), entitlement placeholders
-- [ ] E2E: a worship leader builds a service, an operator on another account presents it; cross-tenant RLS for services/themes/backgrounds
+- [x] Church creation (`create_church()`), workspace switcher lists churches + "Create a church", church settings (name, city, country, default language, about)
+- [ ] Church settings: logo + default theme (needs the themes/uploads work below)
+- [x] Invites by email (Mailer interface: Resend, Mailpit in development, otherwise a copyable link), accept page (`invite_preview()` + `accept_invite()`), members screen (change role, remove, leave, revoke invites; DB enforces the Section 6 rules)
+- [x] `services` + `service_items` (all item kinds), RLS + integration tests, planner UI (drag reorder + move buttons, duplicate, notes, copy last Sunday, draft → ready, autosave with last-write-wins conflict warning)
+- [x] Studio presents real services (`/studio/<serviceId>`): songs (usual order, a saved singing order, or one section only), custom slides, scripture (reference under the text), announcements, blank; "quick" set kept
+- [ ] Studio slide edits → org arrangement override (Spec §9.5)
+- [ ] `themes` + `backgrounds` tables (org themes, uploads to private storage with MIME/magic-byte checks, size caps, video fallback), theme per service item, entitlement placeholders
+- [x] E2E: a worship leader builds a service, an operator on another account presents it; outsiders see nothing; copy + conflict warning. Cross-tenant RLS tests for services (themes/backgrounds come with their tables)
+- [x] Owner requests: church-name footer on slides (toggle + left/centre/right), cross logo (app, favicon, projector logo screen)
 
 ## Session log
 
@@ -182,15 +185,41 @@
 
 **Next task:** M3, first item: church creation + church settings, then invites and the members screen.
 
+### Session 5 — 2026-12-01 (M3: churches, invites, services; footer + cross)
+
+**Finished:**
+
+- Owner requests: **church-name footer** on slides (Appearance → Footer: on/off + left/centre/right; only for church workspaces; text area shrinks so lyrics never overlap it) and a **small cross logo** (sidebar brand, browser icon `app/icon.svg`, gold cross on the projector logo screen). Screenshot-checked on the projector window.
+- DB: migration `20261202000100_churches_and_services.sql` — `create_church()`, `invite_preview()`, `services`, `service_items` (+ integrity trigger), `save_service()` (conflict check), `copy_service()`, `delete_service()`, RLS.
+- Lib: `lib/churches/{queries,actions}.ts`, `lib/email/mailer.ts`, `lib/services/{schema,queries,actions}.ts`, `lib/studio/{set-entries,service}.ts`, `buildTextSlides()` in the slide engine; autosave hook made generic (conflict state) and `SaveIndicator` shared.
+- UI: `/church/new`, `/church/[slug]/{members,settings}`, `/invite/[token]`, `/services`, `/services/new`, `/services/[id]` (planner), `/studio/<serviceId>`; sidebar Services + Church; switcher "Create a church".
+- Found and fixed while testing: a `"use server"` file exported a schema object (production build failed) → kept private; the display's full-screen hint sat over the new footer → moved to the top.
+
+**Tests (final run, all fresh, this session):**
+
+- `pnpm format:check` clean · `pnpm lint` 0 errors / 0 warnings · `pnpm typecheck` clean · `pnpm build` compiled successfully
+- `pnpm test` → **13 files, 260/260 passed** (new: services 13; footer tests in presentation)
+- `pnpm test:integration` → **4 files, 105/105 passed** (new: services/churches RLS 11)
+- `CI=1 pnpm test:e2e` (production build) → **22/22 passed** (new: 2 services tests)
+
+**Known issues / follow-ups:**
+
+- Signed-in pages stream behind `loading.tsx`, so a not-found service returns HTTP 200 with the not-found page (no data shown). Fine for security; revisit if SEO/status codes matter for app pages.
+- "Today" for upcoming/past services uses the server's date (no per-church time zone yet).
+- First GitHub Actions run still unconfirmed from the container.
+- Owner needs `git pull`, `pnpm install`, then **`pnpm db:reset`** (new migration; this erases local data) and restart `pnpm dev`.
+
+**Next task:** M3 remaining — `themes` + `backgrounds` tables with uploads (and video fallback), church logo + default theme, theme per service item, then studio slide edits → arrangement override.
+
 ## Deliverables checklist (Spec §13)
 
 - [ ] Source code, typed and linted (ongoing; clean as of M0)
 - [ ] SQL migrations + RLS policies + RLS tests (M0 + M1 tables done)
-- [ ] Auth, organizations, roles, invites (auth done; roles/invites enforced in DB; UI in M3)
+- [x] Auth, organizations, roles, invites
 - [x] Song editor, paste-import, arrangements, Ethiopic search
 - [x] Worship Studio + audience display + sync recovery
 - [ ] Themes, typography, backgrounds, transitions (built-ins, controls and transitions done; org themes + uploads in M3)
-- [ ] Service planner
+- [x] Service planner
 - [ ] Offline PWA with verified downloads
 - [ ] Billing, plans, entitlements, data export
 - [ ] Public library + moderation + takedowns + audit log

@@ -18,7 +18,7 @@ import { WORKSPACE_COOKIE } from "@/lib/workspaces/queries";
 const uuid = z.uuid();
 const ROLES = ["admin", "worship_leader", "operator", "musician", "member"] as const;
 
-export const churchSchema = z.object({
+const churchSchema = z.object({
   name: z.string().trim().min(1, { error: "nameRequired" }).max(120, { error: "tooLong" }),
   city: z.string().trim().max(120, { error: "tooLong" }).default(""),
   country: z.string().trim().max(80, { error: "tooLong" }).default(""),

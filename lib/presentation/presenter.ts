@@ -10,7 +10,13 @@ import type { DisplayState, SlideContent, Theme } from "./schema";
 export interface PresenterItem {
   /** Unique per position in the set (a song can appear twice). */
   id: string;
+  /** Empty for items that aren't songs (custom, scripture, announcement, blank). */
   songId: string;
+  kind?: "song" | "custom" | "scripture" | "announcement" | "blank";
+  /** Shown under the text instead of the English title (e.g. a scripture reference). */
+  secondary?: string | null;
+  /** Added in the studio, not part of the saved service. */
+  extra?: boolean;
   title: string;
   titleEn: string | null;
   lang: "am" | "en";
@@ -202,7 +208,10 @@ export function slideContent(state: PresenterState, cursor: Cursor | null): Slid
   return {
     key: `${item.id}/${slide.id}`,
     lines: slide.lines,
-    secondary: state.theme.typography.secondary === "title" ? item.titleEn : null,
+    secondary:
+      item.secondary ||
+      (state.theme.typography.secondary === "title" ? item.titleEn : null) ||
+      null,
     lang: item.lang,
   };
 }

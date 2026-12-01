@@ -1,17 +1,10 @@
 "use client";
 
-import {
-  AlertTriangleIcon,
-  CheckIcon,
-  CloudOffIcon,
-  LoaderIcon,
-  PencilLineIcon,
-  RotateCwIcon,
-  Trash2Icon,
-} from "lucide-react";
+import { Trash2Icon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState, useTransition } from "react";
 
+import { SaveIndicator } from "@/components/forms/save-indicator";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Combobox, type ComboboxOption } from "@/components/ui/combobox";
@@ -46,12 +39,11 @@ import {
   type RightsStatus,
   type SongLanguage,
 } from "@/lib/validation/song";
-import { cn } from "@/lib/utils";
 
 import { ArrangementEditor } from "./arrangement-editor";
 import { PasteImportDialog } from "./paste-import-dialog";
 import { SectionsEditor, type EditorSection } from "./sections-editor";
-import { useAutosave, type SaveStatus } from "./use-autosave";
+import { useAutosave } from "./use-autosave";
 
 export interface EditorSong {
   id: string;
@@ -71,44 +63,6 @@ export interface EditorSong {
   sourceNote: string;
   sections: EditorSection[];
   arrangement: string[];
-}
-
-const STATUS_ICON: Record<SaveStatus, typeof CheckIcon> = {
-  saved: CheckIcon,
-  saving: LoaderIcon,
-  unsaved: PencilLineIcon,
-  offline: CloudOffIcon,
-  error: AlertTriangleIcon,
-  needsTitle: PencilLineIcon,
-  notAllowed: AlertTriangleIcon,
-};
-
-function SaveIndicator({ status, onRetry }: { status: SaveStatus; onRetry: () => void }) {
-  const t = useTranslations("editor");
-  const Icon = STATUS_ICON[status];
-  const bad = status === "error" || status === "notAllowed" || status === "offline";
-  return (
-    <span
-      role="status"
-      aria-live="polite"
-      data-testid="save-status"
-      data-status={status}
-      className={cn(
-        "inline-flex items-center gap-1.5 text-sm",
-        bad ? "text-warning" : "text-text-muted",
-        status === "saved" && "text-success",
-      )}
-    >
-      <Icon aria-hidden className={cn("size-4", status === "saving" && "animate-spin")} />
-      {t(`status.${status}`)}
-      {status === "error" ? (
-        <Button variant="link" size="sm" className="h-auto" onClick={onRetry}>
-          <RotateCwIcon aria-hidden />
-          {t("retry")}
-        </Button>
-      ) : null}
-    </span>
-  );
 }
 
 export function SongEditor({
