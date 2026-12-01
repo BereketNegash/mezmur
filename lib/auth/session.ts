@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 
 import { type AppLocale } from "@/i18n/routing";
+import { isSupabaseConfigured } from "@/lib/env/public";
 import { createClient } from "@/lib/supabase/server";
 
 export interface CurrentUser {
@@ -16,6 +17,8 @@ export interface CurrentUser {
  * place that decides who the user is — never trust a user id sent by the client.
  */
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
+  // Without Supabase settings nobody can be signed in; pages show a "not configured" notice.
+  if (!isSupabaseConfigured()) return null;
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getClaims();
   if (error || !data?.claims?.sub) return null;

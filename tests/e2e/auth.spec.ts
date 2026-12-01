@@ -34,6 +34,22 @@ test("defaults to Amharic even when the browser prefers English", async ({ page 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("የኢትዮጵያ ወንጌል መዝሙሮች፣ በውበት የቀረቡ");
 });
 
+test("guests can switch the landing page to English and back", async ({ page }) => {
+  await page.goto("/am");
+  await page.getByTestId("language-switcher").click();
+  await page.getByRole("menuitemradio", { name: "English" }).click();
+  await expect(page).toHaveURL(/\/en$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Ethiopian Gospel lyrics, beautifully presented",
+  );
+  // The choice sticks: the bare domain now opens in English.
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/en$/);
+  await page.getByTestId("language-switcher").click();
+  await page.getByRole("menuitemradio", { name: "አማርኛ" }).click();
+  await expect(page).toHaveURL(/\/am$/);
+});
+
 test("guests are sent to sign in and back after", async ({ page }) => {
   await page.goto("/en/settings");
   await expect(page).toHaveURL(/\/en\/login\?next=%2Fen%2Fsettings$/);

@@ -28,7 +28,11 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
   const change = (next: string) => {
     if (!isAppLocale(next) || next === locale) return;
     startTransition(async () => {
-      await setLocalePreferenceAction(next);
+      try {
+        await setLocalePreferenceAction(next);
+      } catch {
+        // Saving the preference is best effort; the URL switch below still changes language.
+      }
       // @ts-expect-error -- params always match the current pathname's dynamic segments.
       router.replace({ pathname, params }, { locale: next });
     });

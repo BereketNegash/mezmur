@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { isAppLocale, routing, type AppLocale } from "@/i18n/routing";
+import { isSupabaseConfigured } from "@/lib/env/public";
 import { clientIp } from "@/lib/http/request";
 import { safeRedirectPath } from "@/lib/http/safe-redirect";
 import { checkRateLimits } from "@/lib/rate-limit";
@@ -19,6 +20,7 @@ import { fieldErrorsFrom, type FormState } from "@/lib/validation/form-state";
 import { authErrorKey } from "./errors";
 
 const RATE_LIMITED: FormState = { status: "error", message: "common.errors.rateLimited" };
+const NOT_CONFIGURED: FormState = { status: "error", message: "common.errors.notConfigured" };
 
 function localeFrom(formData: FormData): AppLocale {
   const value = formData.get("locale");
@@ -36,6 +38,7 @@ async function rememberLocale(locale: AppLocale): Promise<void> {
 
 export async function signUpAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const locale = localeFrom(formData);
+  if (!isSupabaseConfigured()) return NOT_CONFIGURED;
   const parsed = signUpSchema.safeParse({
     displayName: formData.get("displayName"),
     email: formData.get("email"),
@@ -68,6 +71,7 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
 
 export async function signInAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const locale = localeFrom(formData);
+  if (!isSupabaseConfigured()) return NOT_CONFIGURED;
   const parsed = signInSchema.safeParse({
     email: formData.get("email"),
     password: formData.get("password"),
@@ -98,8 +102,10 @@ export async function signInAction(_prev: FormState, formData: FormData): Promis
 
 export async function signOutAction(formData: FormData): Promise<void> {
   const locale = localeFrom(formData);
-  const supabase = await createClient();
-  await supabase.auth.signOut();
+  if (isSupabaseConfigured()) {
+    const supabase = await createClient();
+    await supabase.auth.signOut();
+  }
   redirect(`/${locale}/login?notice=signedOut`);
 }
 
@@ -108,6 +114,7 @@ export async function resendVerificationAction(
   formData: FormData,
 ): Promise<FormState> {
   const locale = localeFrom(formData);
+  if (!isSupabaseConfigured()) return NOT_CONFIGURED;
   const parsed = emailOnlySchema.safeParse({ email: formData.get("email") });
   if (!parsed.success) return { status: "error", fieldErrors: fieldErrorsFrom(parsed.error) };
 
@@ -136,6 +143,7 @@ export async function forgotPasswordAction(
   formData: FormData,
 ): Promise<FormState> {
   const locale = localeFrom(formData);
+  if (!isSupabaseConfigured()) return NOT_CONFIGURED;
   const parsed = emailOnlySchema.safeParse({ email: formData.get("email") });
   if (!parsed.success) return { status: "error", fieldErrors: fieldErrorsFrom(parsed.error) };
 
@@ -161,6 +169,7 @@ export async function updatePasswordAction(
   formData: FormData,
 ): Promise<FormState> {
   const locale = localeFrom(formData);
+  if (!isSupabaseConfigured()) return NOT_CONFIGURED;
   const parsed = resetPasswordSchema.safeParse({
     password: formData.get("password"),
     confirmPassword: formData.get("confirmPassword"),

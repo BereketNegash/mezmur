@@ -2,6 +2,7 @@ import type { EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 
 import { isAppLocale, routing } from "@/i18n/routing";
+import { isSupabaseConfigured } from "@/lib/env/public";
 import { safeRedirectPath } from "@/lib/http/safe-redirect";
 import { createClient } from "@/lib/supabase/server";
 
@@ -28,6 +29,13 @@ export async function GET(request: NextRequest) {
   const code = searchParams.get("code");
   const fallback = type === "recovery" ? `/${locale}/reset-password` : `/${locale}/dashboard`;
   const next = safeRedirectPath(searchParams.get("next"), fallback);
+
+  if (!isSupabaseConfigured()) {
+    const target = request.nextUrl.clone();
+    target.pathname = `/${locale}/login`;
+    target.search = "";
+    return NextResponse.redirect(target);
+  }
 
   const supabase = await createClient();
   let ok = false;

@@ -27,7 +27,8 @@
     "errors": {
       "generic": "የሆነ ችግር ተፈጥሯል። እባክዎ እንደገና ይሞክሩ።",
       "rateLimited": "በጣም ብዙ ሙከራዎች ተደርገዋል። እባክዎ ጥቂት ደቂቃዎች ቆይተው እንደገና ይሞክሩ።",
-      "notConfigured": "አገልጋዩ ገና አልተዋቀረም (የSupabase ቁልፎች አልተገኙም)።"
+      "notConfigured": "አገልጋዩ ገና አልተዋቀረም (የSupabase ቁልፎች አልተገኙም)።",
+      "notConfiguredHint": "ለገንቢዎች፦ `pnpm db:start`ን፣ ከዚያ `pnpm env:local`ን ያሂዱ፤ ከዚያም `pnpm dev`ን አቁመው እንደገና ያስጀምሩ።"
     }
   },
   "metadata": {

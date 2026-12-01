@@ -27,7 +27,8 @@
     "errors": {
       "generic": "Something went wrong. Please try again.",
       "rateLimited": "Too many attempts. Please wait a few minutes and try again.",
-      "notConfigured": "The server isn't configured yet (Supabase keys are missing)."
+      "notConfigured": "The server isn't configured yet (Supabase keys are missing).",
+      "notConfiguredHint": "Developers: run `pnpm db:start`, then `pnpm env:local`, then stop and restart `pnpm dev`."
     }
   },
   "metadata": {
