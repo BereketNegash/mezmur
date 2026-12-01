@@ -28,6 +28,8 @@ One line per decision: **what** — _why_. Newest at the bottom of each section.
 - `sonner` — the toast primitive used by shadcn/ui.
 - `tw-animate-css` — enter/exit animations for Radix overlays (shadcn/ui default for Tailwind v4).
 - `server-only` — makes importing server modules (secret key, admin client) into client bundles a build error.
+- `@dnd-kit/core`, `@dnd-kit/sortable`, `@dnd-kit/utilities` — the spec's drag-and-drop choice; accessible keyboard sensor included.
+- `cmdk` — the command/list primitive behind shadcn/ui's Combobox; we pass our own Ethiopic-aware filter.
 - Dev: `vitest`, `@vitejs/plugin-react`, `jsdom`, `@testing-library/*` — unit/component tests. `@playwright/test` — E2E. `supabase` — local stack and type generation. `prettier-plugin-tailwindcss` — class sorting.
 
 ## Design and UI
@@ -65,3 +67,20 @@ One line per decision: **what** — _why_. Newest at the bottom of each section.
 - **`suppressHydrationWarning` on form controls and buttons only (Input, Textarea, HiddenField, Button, Select/menu triggers)** — Edge autofill and password managers add attributes like `fdprocessedid` before hydration; React would flag every form. Scoped to those elements so real mismatches elsewhere still surface.
 - **Missing Supabase settings degrade gracefully instead of throwing** — `getCurrentUser()` returns null, auth actions return `common.errors.notConfigured`, auth pages show a banner, and language switching never touches the database (cookie first, profile save is best effort). Found when the owner ran the app without `.env.local`.
 - **Email confirmation uses the token-hash flow (`/auth/confirm?token_hash=…&type=…`)** — works across devices/browsers, unlike PKCE code exchange which needs the original browser's verifier cookie.
+
+## Songs and search (M1, session 3)
+
+- **Search keys are computed in Postgres (`public.search_key`) and mirrored in TypeScript; the SQL fold strings are generated from the TS table** — one source of truth; a parity test runs every Ethiopic code point through both.
+- **Homophone folds: ሐ/ኀ→ሀ, ሠ→ሰ (incl. ሧ→ሷ), ዐ→አ, ፀ→ጸ (orders 1–7), plus ሃ→ሀ and ኣ→አ** — the spec's four families plus the 1st/4th-order spellings Amharic writers use interchangeably. 8th (labialized) forms are only folded where both families share the same sound.
+- **Accents are stripped with `normalize(NFKD)` + a combining-mark range instead of `unaccent`** — identical behaviour in SQL and JS (unaccent's dictionary has no JS twin); only ASCII and Ethiopic letters/digits survive into the key.
+- **Matching = every query word appears in titles+lyrics+artists (trigram-indexed `LIKE`), ranked title > first line/chorus > lyrics > artist; fuzzy `<%` word-similarity fallback only when nothing matches** — partial words and partial lines work, typos still find something. Whole-word bonus uses space-padded keys rather than a `simple` tsvector (equivalent, one less index).
+- **`search_songs`, `save_song`, `find_similar_songs`, `touch_recent_song` are `security invoker`** — RLS decides what each caller can see or write; no permission logic duplicated in app code.
+- **`save_song(jsonb)` writes song + sections + default arrangement + artists in one transaction, with client-generated UUIDs** — autosave is idempotent and sections keep stable ids for arrangements.
+- **Search-key maintenance via statement-level triggers with transition tables** — one refresh per song per statement instead of per section row.
+- **Clients never write `visibility`, `status`, approval columns, search keys or `deleted_at` (column-level grants)**; soft delete goes through `delete_song()` — an UPDATE that hides a row from its own SELECT policy is rejected by RLS.
+- **Catalogue rows (categories/artists/albums) have nullable `organization_id`: null = platform (readable by all, written only with server credentials), otherwise org-scoped** — the spec makes them org-scoped in M1 and platform-curated later (M6).
+- **Arrangements are per organization with one default per (song, organization); operators may edit them** — studio slide edits become org-level overrides (Spec §9.5) without touching the song.
+- **Library scopes: "My songs" = personal workspace, "Church songs" = the active church (or first church), "Public library" = approved public songs; the Church tab is hidden for users without a church** — matches the spec's tabs without dead UI.
+- **Demo seed songs are platform-owned, public, approved, `permission_granted`, with `source_note` starting "DEMO DATA"** — they satisfy the public-visibility constraint honestly (we wrote them) and are badged "Demo content" in the reader.
+- **Per-IP auth rate limits raised (sign-in 120/5 min, sign-up 30/h, emails 60/h); per-account limits unchanged (10 sign-ins/5 min per email)** — Ethio Telecom's carrier-grade NAT and church Wi-Fi put many people behind one IP; per-account limits are what stop password guessing.
+- **Reading preferences (text size, light/dark) are per device in localStorage** — no account round trip, works offline; synced settings can come later.

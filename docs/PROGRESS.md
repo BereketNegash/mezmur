@@ -2,9 +2,9 @@
 
 > Updated at the end of every session. Read `SPEC.md` first, then this file, then `DECISIONS.md`.
 
-## Current milestone: M0 — Foundation ✅ complete → next: M1 — Songs and search
+## Current milestone: M1 — Songs and search ✅ complete → next: M2 — Worship Studio + dual-screen display
 
-**Status:** M0 acceptance criteria met and verified in session 1 (2026-11-27). Next session starts M1 (see "Next task" below).
+**Status:** M0 done (session 1). M1 acceptance criteria met and verified in session 3 (2026-12-01). Next session starts M2 (see "Next task" below).
 
 ### M0 implementation plan (one page)
 
@@ -45,17 +45,36 @@
 
 **Acceptance (Spec §12 M0):** "a new user can sign up, verify, log in, switch language, and see an empty dashboard. RLS tests pass." → verified by `tests/e2e/auth.spec.ts` (against `next dev` and against a production build) and `tests/integration/rls/identity.test.ts`.
 
-## M1 task checklist (next)
+## M1 task checklist
 
-- [ ] Migrations: `artists`, `albums`, `categories`, `songs`, `song_artists`, `song_sections`, `song_arrangements`, `favorites`, `recent_songs` (org-scoped, soft delete, indexes, public-visibility check constraint)
-- [ ] `lib/search/ethiopic.ts` normalizer + mirrored SQL function, `pg_trgm`/`unaccent` indexes, unit tests (homophones, punctuation, mixed script, partial lines)
-- [ ] RLS for every M1 table + integration tests (anon, outsider, member, roles, cross-tenant)
-- [ ] Paste-import parser (pure, unit-tested: blank lines, Verse/Chorus/አዝማች/ቁጥር labels, `---` markers)
-- [ ] Song editor: sections with dnd-kit reorder/duplicate, arrangements, rights fields, autosave (saved/saving/offline), duplicate warning
-- [ ] Combobox component (artist/category pickers)
-- [ ] Library view (scope tabs, filters, debounced search, pagination, four states) + song reading view (font size, favourite), mobile-first
-- [ ] Demo seed: original placeholder songs only ("Demo Song 1 / ማሳያ መዝሙር ፩", "Demo Artist")
-- [ ] E2E: paste an Amharic song → save → find by partial lyric with a homophone variant → read on a mobile viewport
+- [x] Migrations: `categories`, `artists`, `albums`, `songs`, `song_artists`, `song_sections`, `song_arrangements`, `favorites`, `recent_songs` (org-scoped, soft delete, indexes, public-visibility check constraint)
+- [x] `lib/search/ethiopic.ts` normalizer + mirrored `public.search_key()` (fold strings generated from the TS table), `pg_trgm` GIN indexes, unit tests
+- [x] RLS for every M1 table + integration tests (anon, outsider, every member role, cross-tenant, publishing blocked, soft delete)
+- [x] Paste-import parser (English/Amharic labels, Ethiopic numerals, repeat markers, inline labels, numbered stanzas, repeated blocks → chorus, `---` markers)
+- [x] Song editor: dnd-kit reorder, duplicate/move/delete, singing-order editor, rights fields, debounced autosave (saved/saving/unsaved/offline/error), duplicate warning, soft delete
+- [x] Combobox component (artists multi-select, category, album; create-new inline; Ethiopic-aware filtering)
+- [x] Library view (My songs / Church songs / Public library tabs, debounced search, category/artist/album/language/favourites filters, sort, pagination, four states) + reading view (text size, light/dark reading mode, favourite, singing order), mobile-first
+- [x] Demo seed: original placeholder songs only, labelled DEMO DATA
+- [x] E2E: paste an Amharic song → save → find by partial lyric with homophone variants → read on a phone viewport
+
+**Acceptance (Spec §12 M1):** "a user can paste an Amharic song, save it, find it by a partial lyric with a homophone variant, and read it on mobile" → verified by `tests/e2e/songs.spec.ts` (first test), against both `next dev` and a production build.
+
+**Deferred (with reason):**
+
+- "Most used" library sort needs usage data from services → M3.
+- "Submit to public library" needs the submissions/moderation flow → M6 (no button until then).
+- dnd-kit screen-reader announcements are dnd-kit's English defaults; translate them in the M7 accessibility pass. Move up/down menu items give a fully translated keyboard alternative now.
+
+## M2 task checklist (next)
+
+- [ ] `lib/slides`: lyrics → slides engine (pure; split only at line breaks, balance lines, `---` markers, arrangement expansion, never split graphemes) + thorough unit tests
+- [ ] `lib/presentation`: typed, versioned, Zod-validated sync protocol; BroadcastChannel adapter + localStorage fallback behind `PresentationChannel`; presenter state reducer; heartbeat; sessionStorage/IndexedDB persistence + unit tests
+- [ ] Studio route `app/studio/[serviceId]` (own root layout, locale from cookie/profile): items + quick search, slide grid, Preview/Live, bottom bar, keyboard controls (disabled in inputs), next-slide text, desktop-only message under 1280px
+- [ ] Display route `app/display/[sessionId]`: no chrome, minimal JS, REQUEST_SNAPSHOT on load (refresh restores), auto-fit text that never clips, aspect ratios + letterboxing, black/clear/logo
+- [ ] Open display: Window Management API placement where available, step-by-step instructions otherwise
+- [ ] Built-in themes and 15–20 original CSS/canvas backgrounds; transitions ≤ 400ms; video fallback
+- [ ] Until services exist (M3), the studio presents an ad-hoc set of songs chosen from the library (decide and record in DECISIONS)
+- [ ] E2E: two-window sync, display refresh recovery, black/clear, keyboard navigation, no clipping at every aspect ratio
 
 ## Session log
 
@@ -105,12 +124,32 @@
 - Tests: `pnpm lint` clean, `pnpm typecheck` clean, `pnpm test` 90/90, `pnpm test:e2e` 9/9.
 - Still to confirm: the first GitHub Actions run (no GitHub API access from the container).
 
+### Session 3 — 2026-12-01 (M1: songs and search)
+
+**Finished:** all M1 tasks above.
+
+- DB: `supabase/migrations/20261201000100_songs.sql` (tables, triggers, search keys), `20261201000200_songs_rls_and_rpc.sql` (grants, RLS, `save_song`, `search_songs`, `find_similar_songs`, `touch_recent_song`, `delete_song`); `supabase/seed.sql` (demo categories/artist/songs).
+- Lib: `lib/search/ethiopic.ts`, `lib/songs/{sections,arrangement,paste-import,queries,actions}.ts`, `lib/validation/song.ts`.
+- UI: `components/ui/{popover,command,combobox}.tsx`, `components/songs/**` (library controls, song list, reader, editor with paste dialog, sections, singing order, autosave hook), pages `library`, `songs/new`, `songs/[id]`, `songs/[id]/edit`; dashboard shows recent songs and favourites; nav has Library.
+- Found and fixed while testing: soft delete via UPDATE is rejected by RLS when the row stops being readable → `delete_song()` RPC; per-IP sign-in limit too low for shared IPs (carrier-grade NAT, church Wi-Fi) → raised; search results now show the matching lyric line.
+
+**Tests (final run, all fresh):**
+
+- `pnpm format:check` clean · `pnpm lint` 0 errors / 0 warnings · `pnpm typecheck` clean · `pnpm build` compiled successfully
+- `pnpm test` → **10 files, 182/182 passed** (new: Ethiopic search keys, paste-import parser, arrangements, song schema)
+- `pnpm test:integration` → **3 files, 94/94 passed** (new: SQL↔TS search-key parity over every Ethiopic code point; songs/catalogue RLS for every role, cross-tenant, publishing blocked, soft delete, search ranking/filters/homophones, duplicates, favourites, recent)
+- `CI=1 pnpm test:e2e` (production build) → **13/13 passed**; also 13/13 twice against `next dev`.
+
+**Known issues / follow-ups:** first GitHub Actions run still unconfirmed (no API access from the container). Owner must run `pnpm install` (new deps) and `pnpm db:reset` (new migrations + seed) after pulling.
+
+**Next task:** M2, first item: the slide engine in `lib/slides` with unit tests, then the presentation sync protocol.
+
 ## Deliverables checklist (Spec §13)
 
 - [ ] Source code, typed and linted (ongoing; clean as of M0)
-- [ ] SQL migrations + RLS policies + RLS tests (M0 tables done)
+- [ ] SQL migrations + RLS policies + RLS tests (M0 + M1 tables done)
 - [ ] Auth, organizations, roles, invites (auth done; roles/invites enforced in DB; UI in M3)
-- [ ] Song editor, paste-import, arrangements, Ethiopic search
+- [x] Song editor, paste-import, arrangements, Ethiopic search
 - [ ] Worship Studio + audience display + sync recovery
 - [ ] Themes, typography, backgrounds, transitions
 - [ ] Service planner
