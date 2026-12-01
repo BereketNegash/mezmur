@@ -277,6 +277,7 @@
 - Owner request: **moving backgrounds** — six seamless loops drawn in code (flowing aurora, moving light rays, gentle waves, drifting clouds, rising light, flowing silk), shown first in the studio with a ▶ mark. `lib/presentation/motion.ts`, `components/presentation/motion-canvas.tsx`. Screenshot-checked; a test proves each loop ends exactly where it starts.
 - M4 as listed above. New: `sw/sw.ts`, `app/serwist/[path]/route.ts`, `app/manifest.ts`, `lib/offline/{constants,package,actions,store,download}.ts`, `components/offline/{offline-download,offline-studio,offline-display}.tsx`, `app/studio/offline`, `app/display/offline`, `components/pwa/register-service-worker.tsx`.
 - Found and fixed while testing: the display rejected offline background/logo paths (its schema only accepted full URLs) → now accepts exactly `/offline-media/<file>`.
+- Owner report after M4: "This page couldn't load" when presenting. Reproduced: the local database was missing the M3 migration (`relation "public.themes" does not exist`). Fixed by making the studio open without church themes/backgrounds when they can't be loaded, with a clear server log line telling developers to run `pnpm db:reset`. Re-ran: unit 309/309, e2e 27/27.
 
 **Tests (final run, all fresh, this session):**
 

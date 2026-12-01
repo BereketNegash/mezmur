@@ -34,8 +34,34 @@ export interface StudioMedia {
   limits: { imageBytes: number; videoBytes: number; videoBackgrounds: boolean };
 }
 
+/**
+ * Themes and backgrounds are extras: if they can't be loaded, the studio still opens with the
+ * built-in looks, and the server log says why (most often a database that is missing a recent
+ * migration on a developer's computer).
+ */
+function reportMediaError(error: unknown) {
+  const code = (error as { code?: string } | null)?.code;
+  const message = (error as { message?: string } | null)?.message ?? String(error);
+  const missingSchema = code === "42P01" || code === "42703";
+  console.error(
+    `[mezmur] Could not load the church's themes and backgrounds: ${message}.` +
+      (missingSchema
+        ? ' The database is missing recent changes: on a development computer run "pnpm db:reset" (this erases local data), then restart the app.'
+        : ""),
+  );
+}
+
 /** Saved themes of an organization, skipping any whose settings no longer validate. */
 export async function listThemes(organizationId: string): Promise<SavedTheme[]> {
+  try {
+    return await loadThemes(organizationId);
+  } catch (error) {
+    reportMediaError(error);
+    return [];
+  }
+}
+
+async function loadThemes(organizationId: string): Promise<SavedTheme[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("themes")
@@ -51,6 +77,28 @@ export async function listThemes(organizationId: string): Promise<SavedTheme[]> 
 
 /** Everything the studio's appearance panel needs for one organization. */
 export async function getStudioMedia(organizationId: string): Promise<StudioMedia> {
+  try {
+    return await loadStudioMedia(organizationId);
+  } catch (error) {
+    reportMediaError(error);
+    const entitlements = await getEntitlements(organizationId);
+    return {
+      uploads: [],
+      favorites: [],
+      themes: [],
+      defaultThemeId: null,
+      logoUrl: null,
+      usage: { used: 0, limit: entitlements.limits.storageBytes },
+      limits: {
+        imageBytes: entitlements.limits.imageBytes,
+        videoBytes: entitlements.limits.videoBytes,
+        videoBackgrounds: entitlements.features.videoBackgrounds,
+      },
+    };
+  }
+}
+
+async function loadStudioMedia(organizationId: string): Promise<StudioMedia> {
   const supabase = await createClient();
   const [backgrounds, favorites, themes, org, entitlements, used] = await Promise.all([
     supabase
@@ -62,7 +110,7 @@ export async function getStudioMedia(organizationId: string): Promise<StudioMedi
       .from("background_favorites")
       .select("background_ref")
       .eq("organization_id", organizationId),
-    listThemes(organizationId),
+    loadThemes(organizationId),
     supabase
       .from("organizations")
       .select("default_theme_id, logo_path")
