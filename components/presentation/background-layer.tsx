@@ -6,6 +6,7 @@ import { backgroundById } from "@/lib/presentation/backgrounds";
 import { DEFAULT_FALLBACK } from "@/lib/presentation/resolve";
 import type { BackgroundSettings } from "@/lib/presentation/schema";
 
+import { MotionCanvas } from "./motion-canvas";
 import { ParticlesCanvas } from "./particles-canvas";
 
 /**
@@ -131,6 +132,17 @@ function BuiltInBackground({
           filter: `brightness(${settings.brightness})${settings.blur ? ` blur(${settings.blur}px)` : ""}`,
         }}
       />
+      {background.motion ? (
+        <div className="absolute inset-0" style={{ filter: `brightness(${settings.brightness})` }}>
+          <MotionCanvas
+            config={background.motion}
+            width={width}
+            height={height}
+            speed={settings.speed}
+            animate={animate}
+          />
+        </div>
+      ) : null}
       {background.particles ? (
         <div className="absolute inset-0" style={{ filter: `brightness(${settings.brightness})` }}>
           <ParticlesCanvas

@@ -1,5 +1,6 @@
 "use client";
 
+import { PlayIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 
@@ -262,11 +263,18 @@ export function AppearancePanel({
                   onClick={() => chooseBackground({ id: b.id })}
                   data-testid={`bg-${b.id}`}
                   className={cn(
-                    "aspect-video rounded-sm border border-border focus-visible:outline-2 focus-visible:outline-ring",
+                    "flex aspect-video items-center justify-center rounded-sm border border-border focus-visible:outline-2 focus-visible:outline-ring",
                     bg.id === b.id && "ring-2 ring-accent ring-offset-1 ring-offset-surface-sunken",
                   )}
                   style={{ background: b.css, backgroundSize: b.pan ? "400% 400%" : undefined }}
-                />
+                >
+                  {b.motion ? (
+                    <PlayIcon
+                      aria-hidden
+                      className="m-auto size-3.5 fill-white/80 text-white/80 drop-shadow"
+                    />
+                  ) : null}
+                </button>
               ))}
             </div>
           </div>

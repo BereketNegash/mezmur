@@ -167,9 +167,11 @@ describe("keyboard", () => {
 });
 
 describe("backgrounds", () => {
-  it("ships 15–20 original backgrounds covering every category", () => {
-    expect(BACKGROUNDS.length).toBeGreaterThanOrEqual(15);
-    expect(BACKGROUNDS.length).toBeLessThanOrEqual(20);
+  it("ships 15–20 original still backgrounds plus moving loops, covering every category", () => {
+    const still = BACKGROUNDS.filter((b) => !b.motion);
+    expect(still.length).toBeGreaterThanOrEqual(15);
+    expect(still.length).toBeLessThanOrEqual(20);
+    expect(BACKGROUNDS.filter((b) => b.motion).length).toBeGreaterThanOrEqual(5);
     expect(new Set(BACKGROUNDS.map((b) => b.id)).size).toBe(BACKGROUNDS.length);
     for (const category of BACKGROUND_CATEGORIES) {
       expect(

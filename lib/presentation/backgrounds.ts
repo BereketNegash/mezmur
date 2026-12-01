@@ -2,7 +2,10 @@
  * Built-in backgrounds (Spec §9.7): original, generated with CSS gradients or a light canvas
  * particle layer — no image or video files, nothing to license, and they work offline.
  */
+import type { MotionConfig } from "./motion";
+
 export const BACKGROUND_CATEGORIES = [
+  "motion",
   "heavenly",
   "blue",
   "gold",
@@ -26,6 +29,8 @@ export interface ParticleConfig {
   glow: number;
 }
 
+export type { MotionConfig };
+
 export interface BuiltInBackground {
   id: string;
   category: BackgroundCategory;
@@ -36,6 +41,8 @@ export interface BuiltInBackground {
   /** Slowly pans an oversized gradient (seconds per cycle at speed 1). */
   pan?: number;
   particles?: ParticleConfig;
+  /** A moving background drawn as a seamless loop (like a short repeating video). */
+  motion?: MotionConfig;
   /** True when the background is light (themes should use dark text). */
   light?: boolean;
 }
@@ -200,6 +207,84 @@ export const BACKGROUNDS: BuiltInBackground[] = [
     nameAm: "ጥቁር ሰማያዊ",
     nameEn: "Navy",
     css: "#0b1020",
+  },
+  // Moving backgrounds (owner request, session 8): seamless loops drawn in code.
+  {
+    id: "aurora-flow",
+    category: "motion",
+    nameAm: "የሚፈስ የሰማይ ብርሃን",
+    nameEn: "Flowing aurora",
+    css: "radial-gradient(ellipse at 50% 20%, #1b2a5c 0%, #0a0f26 70%, #05070f 100%)",
+    motion: {
+      kind: "aurora",
+      colors: ["rgba(90,220,200,0.55)", "rgba(150,110,255,0.5)", "rgba(80,160,255,0.45)"],
+      period: 18,
+    },
+  },
+  {
+    id: "moving-rays",
+    category: "motion",
+    nameAm: "የሚንቀሳቀስ የብርሃን ጨረር",
+    nameEn: "Moving light rays",
+    css: "linear-gradient(180deg, #2a3570 0%, #121a3f 55%, #070a1a 100%)",
+    motion: {
+      kind: "rays",
+      colors: ["rgba(255,236,190,0.55)", "rgba(255,214,150,0.45)", "rgba(220,230,255,0.4)"],
+      period: 16,
+    },
+  },
+  {
+    id: "gentle-waves",
+    category: "motion",
+    nameAm: "የሚያማምሩ ሞገዶች",
+    nameEn: "Gentle waves",
+    css: "linear-gradient(180deg, #123c6b 0%, #0b2547 50%, #06152b 100%)",
+    motion: {
+      kind: "waves",
+      colors: [
+        "rgba(70,150,220,0.35)",
+        "rgba(40,110,190,0.45)",
+        "rgba(20,70,140,0.6)",
+        "rgba(10,40,90,0.75)",
+      ],
+      period: 14,
+    },
+  },
+  {
+    id: "drifting-clouds",
+    category: "motion",
+    nameAm: "የሚጓዙ ደመናዎች",
+    nameEn: "Drifting clouds",
+    css: "linear-gradient(180deg, #3d6aa8 0%, #6f97c9 55%, #a9c3e0 100%)",
+    motion: {
+      kind: "clouds",
+      colors: ["rgba(255,255,255,0.35)", "rgba(240,245,255,0.28)", "rgba(255,250,240,0.3)"],
+      period: 40,
+    },
+  },
+  {
+    id: "rising-light",
+    category: "motion",
+    nameAm: "ወደ ላይ የሚወጣ ብርሃን",
+    nameEn: "Rising light",
+    css: "radial-gradient(ellipse at 50% 110%, #5a3410 0%, #24160c 45%, #0c0805 100%)",
+    motion: {
+      kind: "embers",
+      colors: ["rgba(255,210,120,0.9)", "rgba(255,180,90,0.85)", "rgba(255,240,200,0.9)"],
+      period: 20,
+    },
+  },
+  {
+    id: "silk-flow",
+    category: "motion",
+    nameAm: "የሐር ፍሰት",
+    nameEn: "Flowing silk",
+    css: "linear-gradient(135deg, #1a1030 0%, #120c22 50%, #0a0814 100%)",
+    motion: {
+      kind: "silk",
+      colors: ["rgba(190,120,255,0.35)", "rgba(255,170,120,0.28)", "rgba(120,180,255,0.3)"],
+      period: 22,
+    },
   },
 ];
 

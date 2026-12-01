@@ -463,7 +463,8 @@
         "clouds": "Clouds",
         "nature": "Nature",
         "particles": "Particles",
-        "minimal": "Minimal dark"
+        "minimal": "Minimal dark",
+        "motion": "Moving (loops like a short video)"
       },
       "footer": "Footer",
       "footerToggle": "Show the church name at the bottom of every slide",
