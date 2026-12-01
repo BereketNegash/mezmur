@@ -459,7 +459,11 @@
         "nature": "Nature",
         "particles": "Particles",
         "minimal": "Minimal dark"
-      }
+      },
+      "footer": "Footer",
+      "footerToggle": "Show the church name at the bottom of every slide",
+      "footerAlign": "Footer position",
+      "footerNeedsChurch": "Shows your church's name. Switch to a church workspace to use it."
     }
   }
 }

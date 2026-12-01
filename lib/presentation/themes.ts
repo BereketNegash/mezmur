@@ -23,7 +23,15 @@ const baseTheme: Theme = {
   transition: "crossfade",
   aspect: { w: 16, h: 9 },
   safeArea: 6,
+  footer: { enabled: false, align: "center" },
 };
+
+/** Footer text size (reference px) and the space it reserves at the bottom. */
+export function footerMetrics(t: Theme): { fontSize: number; reserve: number } {
+  const { width, height } = stageSize(t.aspect);
+  const fontSize = Math.max(18, Math.round(Math.min(width, height) * 0.03));
+  return { fontSize, reserve: Math.round(fontSize * 2) };
+}
 
 function theme(
   patch: { typography?: Partial<Typography>; background?: Partial<Theme["background"]> } & Partial<

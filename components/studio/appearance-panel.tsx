@@ -137,11 +137,14 @@ function Toggle({
 export function AppearancePanel({
   theme,
   linesPerSlide,
+  churchName,
   onTheme,
   onLinesPerSlide,
 }: {
   theme: Theme;
   linesPerSlide: number;
+  /** Empty in a personal workspace (no church name to show). */
+  churchName: string;
   onTheme: (theme: Theme) => void;
   onLinesPerSlide: (lines: number) => void;
 }) {
@@ -160,7 +163,14 @@ export function AppearancePanel({
   const name = (item: { nameAm: string; nameEn: string }) =>
     locale === "am" ? item.nameAm : item.nameEn;
   const matchingTheme = BUILT_IN_THEMES.find(
-    (b) => JSON.stringify(b.theme) === JSON.stringify({ ...theme, aspect: b.theme.aspect }),
+    (b) =>
+      JSON.stringify(b.theme) ===
+      JSON.stringify({
+        ...theme,
+        aspect: b.theme.aspect,
+        safeArea: b.theme.safeArea,
+        footer: b.theme.footer,
+      }),
   );
 
   return (
@@ -386,6 +396,50 @@ export function AppearancePanel({
           checked={ty.secondary === "title"}
           onChange={(on) => typography({ secondary: on ? "title" : "none" })}
         />
+      </Section>
+
+      <Section title={t("footer")}>
+        <div className={cn("grid gap-3", !churchName && "opacity-60")}>
+          <label
+            htmlFor="footer-enabled"
+            className="flex cursor-pointer items-center justify-between gap-3 text-xs text-text-secondary"
+          >
+            {t("footerToggle")}
+            <input
+              id="footer-enabled"
+              type="checkbox"
+              role="switch"
+              disabled={!churchName}
+              checked={theme.footer.enabled && Boolean(churchName)}
+              onChange={(e) =>
+                onTheme({ ...theme, footer: { ...theme.footer, enabled: e.target.checked } })
+              }
+              className="size-4 accent-[var(--accent)]"
+              data-testid="footer-toggle"
+            />
+          </label>
+          {churchName ? (
+            <>
+              <p className="truncate text-xs text-text-muted" lang="am">
+                {churchName}
+              </p>
+              {theme.footer.enabled ? (
+                <Segmented
+                  label={t("footerAlign")}
+                  value={theme.footer.align}
+                  onChange={(align) => onTheme({ ...theme, footer: { ...theme.footer, align } })}
+                  options={[
+                    { value: "left", label: t("left") },
+                    { value: "center", label: t("center") },
+                    { value: "right", label: t("right") },
+                  ]}
+                />
+              ) : null}
+            </>
+          ) : (
+            <p className="text-xs text-text-muted">{t("footerNeedsChurch")}</p>
+          )}
+        </div>
       </Section>
 
       <Section title={t("screen")}>

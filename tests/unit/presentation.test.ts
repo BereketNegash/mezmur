@@ -418,3 +418,30 @@ describe("presenter restore and message planning", () => {
     expect(model.state).toEqual(toDisplayState(run(cleared, { type: "next" })));
   });
 });
+
+describe("church-name footer", () => {
+  it("themes saved before the footer existed still load, with the footer off", () => {
+    const { footer: _footer, ...old } = DEFAULT_THEME;
+    expect(themeSchema.parse(old).footer).toEqual({ enabled: false, align: "center" });
+  });
+
+  it("turning the footer on reaches the display as a theme change", async () => {
+    const { diffDisplayStates } = await import("@/lib/presentation/sync");
+    const s0 = run(withItems(item("a", 1)), { type: "next" });
+    const on = { ...DEFAULT_THEME, footer: { enabled: true, align: "left" as const } };
+    const messages = diffDisplayStates(
+      toDisplayState(s0),
+      toDisplayState(run(s0, { type: "setTheme", theme: on })),
+    );
+    expect(messages).toEqual([{ type: "THEME_CHANGE", theme: on }]);
+  });
+
+  it("reserves room for the footer on every screen shape", async () => {
+    const { footerMetrics } = await import("@/lib/presentation/themes");
+    for (const preset of ASPECT_PRESETS) {
+      const m = footerMetrics({ ...DEFAULT_THEME, aspect: preset.aspect });
+      expect(m.fontSize).toBeGreaterThanOrEqual(18);
+      expect(m.reserve).toBeGreaterThan(m.fontSize);
+    }
+  });
+});

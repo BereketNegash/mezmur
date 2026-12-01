@@ -4,7 +4,10 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { letterbox, stageSize } from "@/lib/presentation/aspect";
 import type { DisplayState, SlideContent } from "@/lib/presentation/schema";
+import { footerMetrics } from "@/lib/presentation/themes";
 import { cn } from "@/lib/utils";
+
+import { CrossMark } from "@/components/layout/cross-mark";
 
 import { BackgroundLayer } from "./background-layer";
 import { FittedText } from "./fitted-text";
@@ -59,6 +62,8 @@ export function Stage({
   const theme = state?.theme;
   const stage = theme ? stageSize(theme.aspect) : { width: 1920, height: 1080 };
   const box = letterbox(stage, viewport);
+  // The church-name footer: hidden on the logo screen (which shows the name already).
+  const showFooter = Boolean(theme?.footer.enabled && state?.logoText && !state.logo);
 
   return (
     <div
@@ -89,7 +94,16 @@ export function Stage({
             state={state}
             testIdPrefix={testIdPrefix}
             padding={(Math.min(stage.width, stage.height) * theme.safeArea) / 100}
+            bottomReserve={showFooter ? footerMetrics(theme).reserve : 0}
           />
+          {showFooter ? (
+            <FooterLayer
+              text={state.logoText}
+              theme={theme}
+              padding={(Math.min(stage.width, stage.height) * theme.safeArea) / 100}
+              testId={testIdPrefix ? `${testIdPrefix}-footer` : undefined}
+            />
+          ) : null}
           {state.logo ? (
             <LogoLayer
               text={state.logoText}
@@ -116,10 +130,12 @@ export function Stage({
 function TextLayers({
   state,
   padding,
+  bottomReserve,
   testIdPrefix,
 }: {
   state: DisplayState;
   padding: number;
+  bottomReserve: number;
   testIdPrefix?: string;
 }) {
   const transition = TRANSITIONS[state.theme.transition];
@@ -148,7 +164,10 @@ function TextLayers({
   }, [currentKey, visible?.lines.join("\n"), visible?.secondary, transition]);
 
   return (
-    <div className="absolute" style={{ inset: padding }}>
+    <div
+      className="absolute"
+      style={{ top: padding, left: padding, right: padding, bottom: padding + bottomReserve }}
+    >
       {layers.map((layer) => (
         <div
           key={`${layer.slide.key}-${layer.leaving ? "out" : "in"}`}
@@ -177,29 +196,75 @@ function TextLayers({
 function LogoLayer({ text, testId }: { text: string; testId?: string }) {
   return (
     <div
-      className="absolute inset-0 flex flex-col items-center justify-center gap-10 text-white"
+      className="absolute inset-0 flex flex-col items-center justify-center gap-12 text-white"
       style={{ animation: "mezmur-fade-in 300ms ease-out both" }}
       data-testid={testId}
     >
       <div
-        className="flex items-center justify-center rounded-[48px] bg-[#5b5bd6] font-semibold"
         style={{
-          width: 220,
-          height: 220,
-          fontSize: 130,
-          fontFamily: "var(--font-noto-sans-ethiopic)",
+          filter:
+            "drop-shadow(0 0 28px rgba(233,196,106,0.55)) drop-shadow(0 6px 18px rgba(0,0,0,0.5))",
         }}
       >
-        መ
+        <CrossMark variant="gold" className="h-[240px] w-[240px]" />
       </div>
       {text ? (
         <div
           className="max-w-[80%] text-center font-semibold"
-          style={{ fontSize: 88, lineHeight: 1.4, textShadow: "0 4px 18px rgba(0,0,0,0.6)" }}
+          style={{ fontSize: 84, lineHeight: 1.4, textShadow: "0 4px 18px rgba(0,0,0,0.6)" }}
         >
           {text}
         </div>
       ) : null}
+    </div>
+  );
+}
+
+function FooterLayer({
+  text,
+  theme,
+  padding,
+  testId,
+}: {
+  text: string;
+  theme: DisplayState["theme"];
+  padding: number;
+  testId?: string;
+}) {
+  const { fontSize } = footerMetrics(theme);
+  const t = theme.typography;
+  const justify =
+    theme.footer.align === "left"
+      ? "flex-start"
+      : theme.footer.align === "right"
+        ? "flex-end"
+        : "center";
+  return (
+    <div
+      className="absolute flex items-center"
+      style={{ left: padding, right: padding, bottom: padding * 0.6, justifyContent: justify }}
+      data-testid={testId}
+    >
+      <div
+        className="flex items-center"
+        style={{
+          gap: fontSize * 0.45,
+          fontSize,
+          lineHeight: 1.4,
+          color: t.color,
+          opacity: 0.85,
+          fontFamily: "var(--font-noto-sans-ethiopic), var(--font-inter), sans-serif",
+          fontWeight: 500,
+          textShadow: t.shadow ? "0 0.04em 0.14em rgba(0,0,0,0.85)" : undefined,
+          whiteSpace: "nowrap",
+          maxWidth: "100%",
+          overflow: "hidden",
+          textOverflow: "ellipsis",
+        }}
+      >
+        <CrossMark className="size-[0.9em] shrink-0" />
+        <span className="truncate">{text}</span>
+      </div>
     </div>
   );
 }

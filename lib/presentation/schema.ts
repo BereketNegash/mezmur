@@ -53,6 +53,10 @@ export const themeSchema = z.object({
   aspect: aspectSchema,
   /** Padding around the text as % of the stage's shorter side. */
   safeArea: z.number().min(0).max(15),
+  /** Church name in small text along the bottom of every slide. */
+  footer: z
+    .object({ enabled: z.boolean(), align: z.enum(["left", "center", "right"]) })
+    .default({ enabled: false, align: "center" }),
 });
 export type Theme = z.infer<typeof themeSchema>;
 

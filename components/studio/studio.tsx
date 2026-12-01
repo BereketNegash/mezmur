@@ -373,6 +373,7 @@ export function Studio({
               <AppearancePanel
                 theme={state.theme}
                 linesPerSlide={linesPerSlide}
+                churchName={workspace.logoText}
                 onTheme={(theme: Theme) => dispatch({ type: "setTheme", theme })}
                 onLinesPerSlide={setLinesPerSlide}
               />
