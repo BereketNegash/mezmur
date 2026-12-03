@@ -315,6 +315,11 @@
 
 **Next task:** M5 — Billing and entitlements (waiting for the owner's payment-provider decision).
 
+### Session 10 — 2026-12-03 (going live paused; run on the owner's computer)
+
+- Going live on free plans was started: the owner bought mezmur23.com (with IONOS Web Hosting Plus, which can't run the app but provides the domain and mailboxes); a personal cloud environment "mezmur" was created with a Supabase access token. Creating the Supabase project was refused by Supabase's free limit (2 active projects); the owner then chose to run Mezmur on their own computer first. Nothing was created or changed on their Supabase or Vercel accounts.
+- New `pnpm local` (`scripts/local.mjs`): checks Docker, starts the local database (retries while it wakes up), writes `.env.local`, applies new database changes **without erasing data** (`supabase migration up`), builds and starts. Verified end to end in a fresh container, including a simulated pending migration on a database with 124 existing accounts (all kept).
+
 ## Deliverables checklist (Spec §13)
 
 - [ ] Source code, typed and linted (ongoing; clean as of M0)

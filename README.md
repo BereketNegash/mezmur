@@ -31,6 +31,19 @@ Prerequisites: Node 22, pnpm 10 (`npm install -g pnpm@10.28.0`), and Docker Desk
 (for the local Supabase stack). On Windows, any terminal works (PowerShell, Command Prompt or
 Git Bash).
 
+**Easiest — one command** (Docker Desktop must be open):
+
+```bash
+pnpm install
+pnpm local                    # database + .env.local + new database changes (data kept) + build + start
+```
+
+Then open <http://localhost:3000>. `pnpm local --dev` starts the development server instead of a
+build. Run `pnpm local` again after every `git pull`: it applies new database changes without
+erasing anything (unlike `pnpm db:reset`).
+
+Step by step, if you prefer:
+
 ```bash
 pnpm install
 pnpm db:start                 # starts Postgres, Auth, Storage, Mailpit (first run pulls images)
@@ -62,6 +75,7 @@ pnpm dev                      # http://localhost:3000
 | `pnpm test:e2e`                                       | Playwright E2E (starts `pnpm dev`, or `pnpm start` when `CI=1`)    |
 | `pnpm db:start` / `db:stop` / `db:reset` / `db:types` | Local Supabase helpers                                             |
 | `pnpm env:local`                                      | Writes `.env.local` from the running local Supabase stack (any OS) |
+| `pnpm local`                                          | Everything to run on this computer (keeps data), then starts it    |
 
 CI (`.github/workflows/ci.yml`) runs format, lint, typecheck and unit tests, then starts the
 Supabase CLI stack and runs the integration and E2E suites against a production build.
