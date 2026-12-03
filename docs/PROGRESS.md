@@ -320,6 +320,12 @@
 - Going live on free plans was started: the owner bought mezmur23.com (with IONOS Web Hosting Plus, which can't run the app but provides the domain and mailboxes); a personal cloud environment "mezmur" was created with a Supabase access token. Creating the Supabase project was refused by Supabase's free limit (2 active projects); the owner then chose to run Mezmur on their own computer first. Nothing was created or changed on their Supabase or Vercel accounts.
 - New `pnpm local` (`scripts/local.mjs`): checks Docker, starts the local database (retries while it wakes up), writes `.env.local`, applies new database changes **without erasing data** (`supabase migration up`), builds and starts. Verified end to end in a fresh container, including a simulated pending migration on a database with 124 existing accounts (all kept).
 
+### Session 10 (continued) — singer and album list
+
+- Owner asked to copy all songs from wikimezmur.org: declined without written permission (see DECISIONS); the owner reports WikiMezmur gave permission — waiting for the written permission text and its scope, and ideally an export file.
+- Added a sourced catalogue of **16 Ethiopian gospel singers and 31 albums** (`data/catalog/ethiopian-gospel.json`, names and titles only, `unverified`, doubtful titles flagged for review) and `pnpm catalog:import` (idempotent; part of `pnpm local`). Visible to everyone in the library's singer/album filters and the song editor.
+- Tests: `pnpm test` → 19 files, 318/318 (new: catalogue data 5) · `pnpm test:integration` → 121/121 · `CI=1 pnpm test:e2e` → 31/31 · lint/typecheck/format clean · import run twice: 16 + 31 added, then 0 added (no duplicates); guests can read them.
+
 ## Deliverables checklist (Spec §13)
 
 - [ ] Source code, typed and linted (ongoing; clean as of M0)

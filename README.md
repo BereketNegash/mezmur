@@ -76,6 +76,7 @@ pnpm dev                      # http://localhost:3000
 | `pnpm db:start` / `db:stop` / `db:reset` / `db:types` | Local Supabase helpers                                             |
 | `pnpm env:local`                                      | Writes `.env.local` from the running local Supabase stack (any OS) |
 | `pnpm local`                                          | Everything to run on this computer (keeps data), then starts it    |
+| `pnpm catalog:import`                                 | Loads the singer/album list from `data/catalog/` (safe to re-run)  |
 
 CI (`.github/workflows/ci.yml`) runs format, lint, typecheck and unit tests, then starts the
 Supabase CLI stack and runs the integration and E2E suites against a production build.

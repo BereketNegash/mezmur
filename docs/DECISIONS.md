@@ -168,3 +168,11 @@ One line per decision: **what** — _why_. Newest at the bottom of each section.
 - **Guests use the same `/studio/quick` with a guest workspace id; their set and look stay in this browser only** — no account, nothing stored on the server; the same studio code path.
 - **Guest server actions return only public, approved songs (database rules plus an explicit filter) in plain section order, rate-limited per IP** — they are open endpoints now; per-IP limits are generous because whole congregations share one address.
 - **The signed-in `(app)` layout shows a simple guest top bar when nobody is signed in instead of redirecting** — the library and song pages serve both; account-only pages redirect via the proxy and `requireUser`.
+
+## Singer and album catalogue (session 10)
+
+- **Real Ethiopian gospel singers and their albums are added as facts only — names in Ge'ez script and English, album titles and years — with sources, no lyrics, no biographies, no photos, all marked `unverified`** — owner request. Names and titles are public facts; inventing profiles of real people is what the spec forbids, so nothing is added that a source doesn't state, and uncertain entries are left out (e.g. no albums where none could be confirmed).
+- **The catalogue lives in `data/catalog/ethiopian-gospel.json` and is loaded by `pnpm catalog:import` (also part of `pnpm local`), not in `seed.sql`** — `seed.sql` is for demo data only; the same file can load a production database later; it is reviewable and versioned. Entries are matched by singer slug and album title, updated in place, never deleted.
+- **Album titles come from sources' Latin transliterations and were written in Ge'ez script by us; doubtful ones carry `"review": true`** — someone who knows the albums should confirm them; artists become `verified` only when confirmed.
+- **Sources stored on each singer (`links.sources`)** — anyone can check where a detail came from and correct it.
+- **WikiMezmur lyrics are not copied** — the owner reports permission from WikiMezmur; before any import we need that permission in writing, its scope, and confirmation that the singers' rights are covered (the lyrics belong to their writers and singers). An export from WikiMezmur is preferred to scraping their site.

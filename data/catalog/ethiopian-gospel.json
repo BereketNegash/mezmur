@@ -1,0 +1,254 @@
+{
+  "about": "Ethiopian gospel singers and their albums (names and album titles only — facts, no lyrics, no biographies, no photos). Compiled 2026-12-03 from the sources listed on each entry. Album titles are written in Ge'ez script from the sources' transliterations; entries with \"review\": true need a check by someone who knows the album. All artists are imported as 'unverified' until confirmed.",
+  "artists": [
+    {
+      "slug": "tesfaye-gabiso",
+      "nameAm": "ተስፋዬ ጋቢሶ",
+      "nameEn": "Tesfaye Gabiso",
+      "kind": "solo",
+      "sources": [
+        "https://ethiopiangospelmusic.net/solo/tesfaye-gabbiso-discography",
+        "https://musicinafrica.net/magazine/gospel-and-religious-music-ethiopia/"
+      ],
+      "albums": [
+        { "titleAm": "እግዚአብሔር ኃያል", "titleEn": "Egziabher Hayal (God is mighty)", "year": 1977 },
+        {
+          "titleAm": "እግዚአብሔር መንፈስ ነው",
+          "titleEn": "Egziabher Menfes New (God is Spirit)",
+          "year": null
+        },
+        { "titleAm": "ክርስቲያን ተሻገረ", "titleEn": "Kristiyan Teshagere", "year": null },
+        {
+          "titleAm": "ምሕረቱ አያልቅምና",
+          "titleEn": "Mihretu Ayalqimna (His mercy never ends)",
+          "year": null
+        },
+        {
+          "titleAm": "የናዝሬቱ ኢየሱስ",
+          "titleEn": "Yenazretu Eyesus (Jesus of Nazareth)",
+          "year": null
+        },
+        {
+          "titleAm": "መባረክን ባርከን",
+          "titleEn": "Mebarekin Barken (Oh, bless us a blessing)",
+          "year": null,
+          "review": true
+        },
+        { "titleAm": "ያይሃል", "titleEn": "Yayhal (He sees you)", "year": 2001 },
+        {
+          "titleAm": "አዎን ይሆናል",
+          "titleEn": "Awon Yihonal (Yes, it will come to pass)",
+          "year": 2011
+        }
+      ]
+    },
+    {
+      "slug": "tamrat-haile",
+      "nameAm": "ታምራት ኃይሌ",
+      "nameEn": "Tamrat Haile",
+      "kind": "solo",
+      "sources": [
+        "https://ethiopiangospelmusic.net/solo/tamirat-haile-discography",
+        "https://musicinafrica.net/magazine/gospel-and-religious-music-ethiopia/"
+      ],
+      "albums": [
+        { "titleAm": "ወንድም ጋሼ", "titleEn": "Wondim Gashe", "year": 1976 },
+        { "titleAm": "ድንቅ ነው ለኔ ጌታ", "titleEn": "Dink New Lene Geta", "year": null },
+        { "titleAm": "ይህን ኢየሱስን ምን ላድርገው", "titleEn": "Yihen Eyesusn Min Ladergew", "year": null },
+        { "titleAm": "አኬልዳማ", "titleEn": "Akeldama", "year": null, "review": true },
+        { "titleAm": "ኢየሱስ ገናና ነው", "titleEn": "Eyesus Genana New", "year": null },
+        {
+          "titleAm": "እግዚአብሔር ተራራዬን አናገረው",
+          "titleEn": "Egziabher Terarayen Anagerew",
+          "year": null,
+          "review": true
+        }
+      ]
+    },
+    {
+      "slug": "meskerem-getu",
+      "nameAm": "መስከረም ጌቱ",
+      "nameEn": "Meskerem Getu",
+      "kind": "solo",
+      "sources": [
+        "https://www.musicinafrica.net/node/385685",
+        "https://ethiopiangospelmusic.net/solo/meskerem-getu"
+      ],
+      "albums": [
+        {
+          "titleAm": "እከተልሃለሁ",
+          "titleEn": "Eketelehalehu, Vol. 1 (I will follow You)",
+          "year": 2012
+        },
+        { "titleAm": "መንግሥትህ ትምጣ", "titleEn": "Mengisteh Timta (Thy Kingdom Come)", "year": 2016 },
+        { "titleAm": "ያ መሲህ", "titleEn": "Ya Messih, Vol. 3", "year": 2024, "review": true }
+      ]
+    },
+    {
+      "slug": "hana-tekle",
+      "nameAm": "ሐና ተክሌ",
+      "nameEn": "Hana Tekle",
+      "kind": "solo",
+      "sources": [
+        "https://ethiopiangospelmusic.net/solo/hanna-tekle/",
+        "https://www.musicinafrica.net/fr/node/10907"
+      ],
+      "albums": [
+        { "titleAm": "በማመን ብቻ", "titleEn": "Bemamen Bicha (By faith alone)", "year": 2007 },
+        { "titleAm": "አግዘኝ", "titleEn": "Agizegn (Help me)", "year": 2010 },
+        {
+          "titleAm": "የዘላለም ፈጣሪ",
+          "titleEn": "Yezelalem Fetari (The Creator of eternity)",
+          "year": 2013
+        },
+        { "titleAm": "ሀብተ ሰማይ", "titleEn": "Habte Semay (The treasures of heaven)", "year": 2019 },
+        { "titleAm": "መስዋዕት", "titleEn": "Meswaet (Sacrifice)", "year": 2024, "review": true }
+      ]
+    },
+    {
+      "slug": "dawit-getachew",
+      "nameAm": "ዳዊት ጌታቸው",
+      "nameEn": "Dawit Getachew",
+      "kind": "solo",
+      "sources": [
+        "https://ethiopiangospelmusic.net/solo/dawit-getachew",
+        "https://musicinafrica.net/node/10803"
+      ],
+      "albums": [{ "titleAm": "አምንሃለሁ", "titleEn": "Amnihalehu (I believe in you)", "year": 2021 }]
+    },
+    {
+      "slug": "sofia-shibabaw",
+      "nameAm": "ሶፊያ ሽባባው",
+      "nameEn": "Sofia Shibabaw",
+      "kind": "solo",
+      "sources": ["https://musicinafrica.net/magazine/gospel-and-religious-music-ethiopia/"],
+      "albums": [{ "titleAm": "ፍቅር ከመቃብር በላይ", "titleEn": "Fikir Kemeqabir Belay", "year": null }]
+    },
+    {
+      "slug": "dagmawi-tilahun",
+      "nameAm": "ዳግማዊ ጥላሁን",
+      "nameEn": "Dagmawi (Dagi) Tilahun",
+      "kind": "solo",
+      "sources": [
+        "https://www.musicinafrica.net/node/10910",
+        "https://ethiopiangospelmusic.net/solo/lealem-tilahun/"
+      ],
+      "albums": [
+        { "titleAm": "ቃልና ግብሬ", "titleEn": "Kalina Gebre", "year": 2009, "review": true },
+        { "titleAm": "ትቼልሃለሁ", "titleEn": "Tichelhalehu (I've left all for you)", "year": 2012 }
+      ]
+    },
+    {
+      "slug": "kalkidan-tilahun",
+      "nameAm": "ቃልኪዳን ጥላሁን",
+      "nameEn": "Kalkidan (Lily) Tilahun",
+      "kind": "solo",
+      "sources": [
+        "https://ethiopiangospelmusic.net/solo/kalkidan-tilahun-discography",
+        "https://musicinafrica.net/node/8770"
+      ],
+      "albums": [
+        {
+          "titleAm": "አቤቱ ጉልበቴ ሆይ እወድሃለሁ",
+          "titleEn": "Abietu Gulbetie Hoy Ewedihalehu (Lord, my strength, I love you)",
+          "year": null
+        }
+      ]
+    },
+    {
+      "slug": "mehret-eteffa",
+      "nameAm": "ምሕረት ኢተፋ",
+      "nameEn": "Mehret Eteffa",
+      "kind": "solo",
+      "review": true,
+      "sources": ["https://ethiopiangospelmusic.net/solo/mehret-eteffa-discography/"],
+      "albums": [
+        {
+          "titleAm": "አቤቱ ሥራህ ድንቅ ነው",
+          "titleEn": "Abetu Sirah Dink New (Lord, your work is wonderful)",
+          "year": null
+        },
+        {
+          "titleAm": "ለጠላቴ የሐዘን ለኔ የደስታ ቀን",
+          "titleEn": "Letelatie Yehazen Lenie Yedesta Qen (A day of sadness for my enemy, a day of joy for me)",
+          "year": null
+        }
+      ]
+    },
+    {
+      "slug": "ephrem-alemu",
+      "nameAm": "ኤፍሬም ዓለሙ",
+      "nameEn": "Ephrem Alemu",
+      "kind": "solo",
+      "sources": [
+        "https://musicinafrica.net/magazine/gospel-and-religious-music-ethiopia/",
+        "https://www.last.fm/zh/music/Ephrem+Alemu/Zenaye,+Vol.+2"
+      ],
+      "albums": [{ "titleAm": "ዜናዬ 2", "titleEn": "Zenaye, Vol. 2", "year": null, "review": true }]
+    },
+    {
+      "slug": "tekeste-getnet",
+      "nameAm": "ተከስተ ጌትነት",
+      "nameEn": "Tekeste Getnet",
+      "kind": "solo",
+      "sources": [
+        "https://www.viberate.com/artist/tekeste-getnet/",
+        "https://www.last.fm/zh/music/Tekeste+Getnet+&+Sofia+Shibabaw/Eyesus+Eyalefe+Newe"
+      ],
+      "albums": [
+        {
+          "titleAm": "ኢየሱስ እያለፈ ነው",
+          "titleEn": "Eyesus Eyalefe New (with Sofia Shibabaw)",
+          "year": null,
+          "review": true
+        }
+      ]
+    },
+    {
+      "slug": "yohannes-girma",
+      "nameAm": "ዮሐንስ ግርማ",
+      "nameEn": "Yohannes Girma",
+      "kind": "solo",
+      "sources": ["https://ethiopiangospelmusic.net/solo/yohannes-girma"],
+      "albums": []
+    },
+    {
+      "slug": "addisu-worku",
+      "nameAm": "አዲሱ ወርቁ",
+      "nameEn": "Addisu Worku",
+      "kind": "solo",
+      "sources": [
+        "https://ethiopiangospelmusic.net/solo/addisu-worku/",
+        "https://musicinafrica.net/magazine/gospel-and-religious-music-ethiopia/"
+      ],
+      "albums": []
+    },
+    {
+      "slug": "dereje-kebede",
+      "nameAm": "ደረጀ ከበደ",
+      "nameEn": "Dereje Kebede",
+      "kind": "solo",
+      "sources": [
+        "https://ethiopiangospelmusic.net/solo/dereje-kebede/",
+        "https://musicinafrica.net/magazine/gospel-and-religious-music-ethiopia/"
+      ],
+      "albums": []
+    },
+    {
+      "slug": "elias-abebe",
+      "nameAm": "ኤልያስ አበበ",
+      "nameEn": "Elias Abebe",
+      "kind": "solo",
+      "sources": ["https://musicinafrica.net/magazine/gospel-and-religious-music-ethiopia/"],
+      "albums": []
+    },
+    {
+      "slug": "yosef-kassa",
+      "nameAm": "ዮሴፍ ካሳ",
+      "nameEn": "Yosef (Jossi) Kassa",
+      "kind": "solo",
+      "sources": ["https://musicinafrica.net/magazine/gospel-and-religious-music-ethiopia/"],
+      "albums": []
+    }
+  ]
+}

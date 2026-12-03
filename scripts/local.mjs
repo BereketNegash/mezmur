@@ -67,6 +67,9 @@ if (
     "The database changes couldn't be applied. If this database came from a much older version, `pnpm db:reset` rebuilds it (this erases local data).",
   );
 
+if (!run("Adding the singer and album list", "pnpm", ["catalog:import"]))
+  fail("The singer and album list couldn't be added — see the messages above.");
+
 if (!dev && !run("Building the app (about a minute)", "pnpm", ["build"]))
   fail("The build failed — see the messages above.");
 

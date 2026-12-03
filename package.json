@@ -19,6 +19,7 @@
     "db:reset": "supabase db reset",
     "env:local": "node scripts/write-local-env.mjs",
     "local": "node scripts/local.mjs",
+    "catalog:import": "node scripts/import-catalog.mjs",
     "db:types": "supabase gen types typescript --local > lib/supabase/database.types.ts && prettier --write lib/supabase/database.types.ts"
   },
   "dependencies": {
