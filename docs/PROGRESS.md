@@ -4,7 +4,7 @@
 
 ## Current milestone: M4 — Offline + PWA ✅ complete → next: M5 — Billing and entitlements
 
-**Status:** M0 done (session 1), M1 done (session 3), M2 done (session 4), M3 done (sessions 5 and 7), M4 done (session 8; acceptance test passes: a full service is presented with the network disabled after download). Owner requests along the way: church-name footer + cross logo (session 5), bulk song import (session 6), moving backgrounds (session 8). Next session starts M5 (needs the owner's billing decisions — see Concerns #5).
+**Status:** M0 done (session 1), M1 done (session 3), M2 done (session 4), M3 done (sessions 5 and 7), M4 done (session 8; acceptance test passes: a full service is presented with the network disabled after download). Owner requests along the way: church-name footer + cross logo (session 5), bulk song import (session 6), moving backgrounds (session 8). Next session starts M5 (needs the owner's billing decisions — see Concerns #5). **Live (session 11):** deployed to Vercel + Supabase (Frankfurt) at https://mezmur23.com — waiting for the owner to point the IONOS DNS at Vercel and connect an IONOS mailbox for sign-up emails.
 
 ### M0 implementation plan (one page)
 
@@ -326,6 +326,17 @@
 - Added a sourced catalogue of **16 Ethiopian gospel singers and 31 albums** (`data/catalog/ethiopian-gospel.json`, names and titles only, `unverified`, doubtful titles flagged for review) and `pnpm catalog:import` (idempotent; part of `pnpm local`). Visible to everyone in the library's singer/album filters and the song editor.
 - Tests: `pnpm test` → 19 files, 318/318 (new: catalogue data 5) · `pnpm test:integration` → 121/121 · `CI=1 pnpm test:e2e` → 31/31 · lint/typecheck/format clean · import run twice: 16 + 31 added, then 0 added (no duplicates); guests can read them.
 
+### Session 11 — 2026-12-05 (going live)
+
+- Owner approved going live on mezmur23.com and chose: delete the empty "BereketNegash's Project" (Singapore; checked first: 0 tables, 0 users, 0 files) to free Supabase's second free slot; the owner changes DNS at IONOS themselves. grace-saves was not touched.
+- **Supabase** project `mezmur` created (`eu-central-1`, ref `nohmnkhsqsdeivocgtte`). New `pnpm db:deploy` applied all 8 migrations through the Management API (one transaction each, recorded in `supabase_migrations.schema_migrations`) plus the demo songs (`--seed`); a second run applied nothing. Singer list loaded with `pnpm catalog:import` (16 + 31 added; second run 0 added). Security advisor: all 19 public tables have RLS; remaining warnings are the intended permission-checking RPCs (`invite_preview`, `accept_invite`, `create_church`, `delete_service`, `delete_song`) and `private.rate_limits` (server-only, no policies by design).
+- Auth: site URL `https://mezmur23.com`, redirect allow-list for mezmur23.com and www, password ≥ 8 with letters and digits, email confirmation on, 6-digit codes, sign-in limits raised (Concern #4). Bilingual templates refused by Supabase until custom SMTP is set (free plan) — to push once the owner connects the IONOS mailbox.
+- **Vercel** project `mezmur` (Hobby, Node 22, functions in `fra1`); settings set through the API (secret key copied Supabase → Vercel as a sensitive variable, never printed). Released with new `pnpm deploy:prod --confirm` (Vercel CLI upload; pushes don't deploy). Domains mezmur23.com + www (308 → apex) added. `vercel.json`: region + daily cron → new `GET /api/health`, which keeps the free database from pausing.
+- New `pnpm test:live` (`playwright.live.config.ts`: the two read-only guest tests against the live site).
+- Tests: `pnpm test` → 19 files, 318/318 · lint/typecheck/format clean · `pnpm test:live` against https://mezmur-mauve.vercel.app → 2/2 (find a song and present it; account pages ask for sign-in), on both releases · `GET /api/health` → `{"ok":true,"database":"ok"}` served from `fra1`. Integration and E2E suites not re-run: no migration or existing app code changed this session.
+- **Owner to do:** (1) IONOS DNS: `A @ → 76.76.21.21`, delete any `AAAA @`, `CNAME www → cname.vercel-dns.com`; (2) create a mailbox (e.g. no-reply@mezmur23.com) and enter it under Supabase → Authentication → Emails → SMTP; then the templates get pushed and sign-up emails reach everyone. Optional: Resend for invitation emails (until then the app shows the invite link to copy).
+- Free-plan limits recorded in README: Vercel Hobby is non-commercial; Supabase Free has 1 GB of file storage for everyone, so the media entitlement placeholder (1 GB per church) can't hold for many churches on this plan.
+
 ## Deliverables checklist (Spec §13)
 
 - [ ] Source code, typed and linted (ongoing; clean as of M0)
@@ -341,5 +352,5 @@
 - [ ] Platform admin dashboard
 - [ ] Marketing site + pricing + legal placeholders (am/en)
 - [ ] Unit, integration, and E2E tests running in CI (workflow pushed; first run not yet confirmed)
-- [ ] README, ARCHITECTURE, DEPLOYMENT, `.env.example` (README + .env.example done)
+- [ ] README, ARCHITECTURE, DEPLOYMENT, `.env.example` (README incl. going-live steps + .env.example done)
 - [ ] Remaining tasks and required external credentials list

@@ -77,9 +77,40 @@ pnpm dev                      # http://localhost:3000
 | `pnpm env:local`                                      | Writes `.env.local` from the running local Supabase stack (any OS) |
 | `pnpm local`                                          | Everything to run on this computer (keeps data), then starts it    |
 | `pnpm catalog:import`                                 | Loads the singer/album list from `data/catalog/` (safe to re-run)  |
+| `pnpm db:deploy`                                      | Applies new database changes to the **live** database (see below)  |
+| `pnpm deploy:prod --confirm`                          | Releases the code to the **live** site (owner approval only)       |
+| `pnpm test:live`                                      | Read-only checks of the live site (creates nothing)                |
 
 CI (`.github/workflows/ci.yml`) runs format, lint, typecheck and unit tests, then starts the
 Supabase CLI stack and runs the integration and E2E suites against a production build.
+
+## Going live (mezmur23.com)
+
+The live site runs on **Vercel** (free Hobby plan, region `fra1` Frankfurt) with a **Supabase**
+project `mezmur` (free plan, `eu-central-1` Frankfurt, ref `nohmnkhsqsdeivocgtte`). The domain
+and the mailboxes stay at **IONOS**: IONOS Web Hosting can't run this app, so its DNS points at
+Vercel (`A @ → 76.76.21.21`, `CNAME www → cname.vercel-dns.com`, no `AAAA` on `@`).
+
+**Pushing to GitHub does not change the live site.** A release is deliberate and needs the
+owner's go-ahead (docs/SPEC.md):
+
+1. New database changes first, through Supabase's API (no database password needed; each
+   change runs all-or-nothing and is recorded where `supabase db push` looks too):
+   `SUPABASE_ACCESS_TOKEN=… SUPABASE_PROJECT_REF=nohmnkhsqsdeivocgtte pnpm db:deploy --dry-run`,
+   then without `--dry-run`.
+2. Then the code: `pnpm deploy:prod --confirm` (with `VERCEL_TOKEN`, or after
+   `pnpm dlx vercel@66.5.0 login`).
+3. Check it: `pnpm test:live` (a visitor finds a song and presents it; nothing is created).
+
+The singer list is loaded with `pnpm catalog:import` pointed at the live project
+(`NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SECRET_KEY` from Supabase → Project settings → API
+keys, set only for that command). The live site's settings (Supabase URL and keys, site URL)
+live in the Vercel project, never in this repository. `GET /api/health` reports whether the site
+can reach its database; Vercel calls it daily so the free database never pauses for inactivity.
+
+Free-plan limits to know: Vercel Hobby is for **non-commercial** use (charging churches — M5 —
+needs Vercel Pro); Supabase Free has 500 MB of database and 1 GB of file storage, and sends sign-up
+emails only once a custom SMTP server (the IONOS mailbox) is connected.
 
 ## Project layout
 
