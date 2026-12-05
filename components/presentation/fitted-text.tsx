@@ -6,7 +6,7 @@ import { largestFittingSize } from "@/lib/presentation/autofit";
 import type { SlideContent, Theme } from "@/lib/presentation/schema";
 import { fontSizeRange } from "@/lib/presentation/themes";
 
-const FONT_STACKS = {
+export const FONT_STACKS = {
   sans: "var(--font-noto-sans-ethiopic), var(--font-inter), 'Noto Sans Ethiopic', 'Nyala', sans-serif",
   serif: "var(--font-noto-serif-ethiopic), Georgia, 'Noto Serif Ethiopic', serif",
 } as const;

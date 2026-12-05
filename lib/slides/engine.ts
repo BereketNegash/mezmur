@@ -157,13 +157,21 @@ export function balanceLines(
   if (lines.length === 0) return [];
   const max = Math.max(1, settings.maxLinesPerSlide);
   const weights = lines.map((l) => lineWeight(l, settings.maxCharsPerLine));
-  const total = weights.reduce((a, b) => a + b, 0);
-  if (total <= max) return [lines];
+  return balanceWeights(weights, max).map((g) => g.map((i) => lines[i]!));
+}
 
-  // Greedy packing gives the minimum number of slides; then balance within that count.
-  const fewest = pack(weights, max);
-  const best = plan(weights, fewest.length, max);
-  return (best?.groups ?? fewest).map((g) => g.map((i) => lines[i]!));
+/**
+ * Groups consecutive items (given by weight) into the fewest groups whose weights stay
+ * within `limit`, as evenly filled as possible. An item heavier than `limit` gets a group
+ * of its own. Returns item indexes. Used for lyric lines and for sermon verses.
+ */
+export function balanceWeights(weights: number[], limit: number): number[][] {
+  if (weights.length === 0) return [];
+  const total = weights.reduce((a, b) => a + b, 0);
+  if (total <= limit) return [range(0, weights.length)];
+  // Greedy packing gives the minimum number of groups; then balance within that count.
+  const fewest = pack(weights, limit);
+  return plan(weights, fewest.length, limit)?.groups ?? fewest;
 }
 
 /** All slides of a song, in singing order. */

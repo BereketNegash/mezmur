@@ -125,3 +125,93 @@ test("verse lists need an account", async ({ page }) => {
   await page.goto("/en/verses");
   await expect(page).toHaveURL(/\/en\/login\?next=%2Fen%2Fverses$/);
 });
+
+test("slides: automatic layout, moving verses, fixed count and long verses", async ({ page }) => {
+  const user = await createConfirmedUser("ሙከራ ሰባኪ");
+  await signIn(page, user.email, user.password);
+  await page.goto("/en/verses/new");
+  await page.getByTestId("verse-list-title").fill("Slides test");
+  const short = "ይህ የማሳያ ጥቅስ ነው።";
+  await addPassage(
+    page,
+    "ሮሜ 5፥1-12",
+    Array.from({ length: 12 }, (_, i) => `${i + 1} ${short}`).join(" "),
+  );
+  await addPassage(page, "ዮሐ. 3:16", `16 ${short}`);
+  await saved(page);
+
+  await page.getByTestId("tab-slides").click();
+  const slideRefs = page.getByTestId("verse-slide-reference");
+  // Twelve one-line verses: 5 would fit on a slide, so 3 even slides of 4. A new book starts
+  // a new slide.
+  await expect(slideRefs).toHaveText(["ሮሜ 5፥1-4", "ሮሜ 5፥5-8", "ሮሜ 5፥9-12", "ዮሐ. 3:16"]);
+  await expect(page.getByTestId("tab-slides")).toContainText("4");
+  await expect(page.getByTestId("verse-slide-count")).toHaveText("4 slides");
+
+  // The text really fits inside every slide (the estimate holds in the real font).
+  const fits = await page.$$eval("[data-testid=verse-slide-content]", (boxes) =>
+    boxes.map((box) => {
+      const cs = getComputedStyle(box);
+      const inner = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      const kids = [...box.children];
+      const used =
+        kids[kids.length - 1]!.getBoundingClientRect().bottom -
+        kids[0]!.getBoundingClientRect().top;
+      return used <= inner && kids.every((k) => k.scrollWidth <= k.clientWidth);
+    }),
+  );
+  expect(fits).toEqual([true, true, true, true]);
+
+  // Move verses between slides.
+  await page.getByRole("button", { name: "Move ሮሜ 5፥5 to the previous slide" }).click();
+  await expect(slideRefs).toHaveText(["ሮሜ 5፥1-5", "ሮሜ 5፥6-8", "ሮሜ 5፥9-12", "ዮሐ. 3:16"]);
+  await page.getByRole("button", { name: "Move ዮሐ. 3:16 to the previous slide" }).click();
+  await expect(slideRefs).toHaveText(["ሮሜ 5፥1-5", "ሮሜ 5፥6-8", "ሮሜ 5፥9-12; ዮሐ. 3:16"]);
+  await expect(page.getByRole("button", { name: /Move ሮሜ 5፥6 to/ })).toHaveCount(1);
+  await saved(page);
+
+  // Saved with the list.
+  await page.reload();
+  await page.getByTestId("tab-slides").click();
+  await expect(slideRefs).toHaveText(["ሮሜ 5፥1-5", "ሮሜ 5፥6-8", "ሮሜ 5፥9-12; ዮሐ. 3:16"]);
+  await page.getByTestId("verse-slides-reset").click();
+  await expect(slideRefs).toHaveText(["ሮሜ 5፥1-4", "ሮሜ 5፥5-8", "ሮሜ 5፥9-12", "ዮሐ. 3:16"]);
+  await expect(page.getByTestId("verse-slides-reset")).toHaveCount(0);
+
+  // A fixed number of verses per slide.
+  await page.getByTestId("verse-slide-mode").getByText("Fixed number").click();
+  await page.getByTestId("verse-per-slide").getByText("3", { exact: true }).click();
+  await expect(slideRefs).toHaveText([
+    "ሮሜ 5፥1-3",
+    "ሮሜ 5፥4-6",
+    "ሮሜ 5፥7-9",
+    "ሮሜ 5፥10-12",
+    "ዮሐ. 3:16",
+  ]);
+  await saved(page);
+  await page.reload();
+  await page.getByTestId("tab-slides").click();
+  await expect(page.getByRole("radio", { name: "Fixed number" })).toBeChecked();
+  await expect(page.getByRole("radio", { name: "3", exact: true })).toBeChecked();
+  await expect(page.getByTestId("verse-slide")).toHaveCount(5);
+  await page.getByTestId("verse-slide-mode").getByText("Automatic").click();
+
+  // A verse too long for one slide is split into parts, each with the reference.
+  await page.getByTestId("tab-verses").click();
+  const long = Array.from({ length: 12 }, () => "ይህ ረጅም የማሳያ ዓረፍተ ነገር ነው፤ በብዙ ቃላት ይቀጥላል።").join(
+    " ",
+  );
+  await addPassage(page, "ኤፌሶን 1፥3", long);
+  await page.getByTestId("tab-slides").click();
+  await expect(page.getByText("Part 1 of 2")).toBeVisible();
+  await expect(page.getByText("Part 2 of 2")).toBeVisible();
+  await expect(slideRefs).toHaveText([
+    "ሮሜ 5፥1-4",
+    "ሮሜ 5፥5-8",
+    "ሮሜ 5፥9-12",
+    "ዮሐ. 3:16",
+    "ኤፌሶን 1፥3",
+    "ኤፌሶን 1፥3",
+  ]);
+  await expect(page.locator('[data-testid=verse-slide][data-overfull="true"]')).toHaveCount(0);
+});

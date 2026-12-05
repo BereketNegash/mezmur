@@ -38,9 +38,9 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { FormField } from "@/components/ui/form-field";
 import { Input, Textarea } from "@/components/ui/input";
 import { Alert } from "@/components/ui/states";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/components/ui/toaster";
 import { Link, useRouter } from "@/i18n/navigation";
-import { moveItem } from "@/lib/songs/arrangement";
 import { cn } from "@/lib/utils";
 import {
   copyVerseListAction,
@@ -49,8 +49,18 @@ import {
   saveVerseListAction,
   type SaveVerseListResult,
 } from "@/lib/verses/actions";
+import { verseCapacity } from "@/lib/verses/layout";
 import { MAX_VERSES, type VerseItem, type VerseList } from "@/lib/verses/schema";
+import {
+  buildVerseSlides,
+  moveVerse,
+  removeVerseAt,
+  reorderVerse,
+  resetLayout,
+} from "@/lib/verses/slides";
 import { splitPassage } from "@/lib/verses/split";
+
+import { PREVIEW_ASPECTS, VerseSlidesPanel, type PreviewAspectId } from "./verse-slides-panel";
 
 /** Verses being edited with an empty text are left out of saves until they have words again. */
 const savable = (list: VerseList): VerseList => ({
@@ -75,12 +85,23 @@ export function VerseListEditor({
   const [saved, setSaved] = useState(initialUpdatedAt !== null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [tab, setTab] = useState<"verses" | "slides">("verses");
+  const [aspectId, setAspectId] = useState<PreviewAspectId>("16:9");
   const [deleting, startDelete] = useTransition();
   const [copying, startCopy] = useTransition();
   const updatedAt = useRef(initialUpdatedAt);
   const force = useRef(false);
 
   const value = useMemo(() => savable(list), [list]);
+  const slides = useMemo(
+    () =>
+      buildVerseSlides(value.items, {
+        mode: list.slideMode,
+        versesPerSlide: list.versesPerSlide,
+        capacity: verseCapacity(PREVIEW_ASPECTS.find((a) => a.id === aspectId)!.aspect),
+      }),
+    [value.items, list.slideMode, list.versesPerSlide, aspectId],
+  );
   const save = useCallback(
     (v: VerseList): Promise<SaveVerseListResult> =>
       saveVerseListAction(v, updatedAt.current, force.current),
@@ -108,9 +129,15 @@ export function VerseListEditor({
   const updateItem = (id: string, patch: Partial<VerseItem>) =>
     setList((l) => ({ ...l, items: l.items.map((v) => (v.id === id ? { ...v, ...patch } : v)) }));
   const move = (from: number, to: number) =>
-    setList((l) => ({ ...l, items: moveItem(l.items, from, to) }));
+    setList((l) => ({ ...l, items: reorderVerse(l.items, from, to) }));
   const removeItem = (id: string) => {
-    setList((l) => ({ ...l, items: l.items.filter((v) => v.id !== id) }));
+    setList((l) => ({
+      ...l,
+      items: removeVerseAt(
+        l.items,
+        l.items.findIndex((v) => v.id === id),
+      ),
+    }));
     if (editingId === id) setEditingId(null);
     toast.success(t("verses.list.removed"));
   };
@@ -208,50 +235,87 @@ export function VerseListEditor({
         </FormField>
       </section>
 
-      {canEdit ? (
-        <AddPassage
-          remaining={MAX_VERSES - list.items.length}
-          onAdd={(verses) => setList((l) => ({ ...l, items: [...l.items, ...verses] }))}
-        />
-      ) : null}
+      <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)}>
+        <TabsList>
+          <TabsTrigger value="verses" data-testid="tab-verses">
+            {t("verses.list.heading")}
+            <span className="ms-1.5 text-text-muted tabular-nums">{list.items.length}</span>
+          </TabsTrigger>
+          <TabsTrigger value="slides" data-testid="tab-slides">
+            {t("verses.slides.tab")}
+            <span className="ms-1.5 text-text-muted tabular-nums">{slides.length}</span>
+          </TabsTrigger>
+        </TabsList>
 
-      <section className="grid gap-3" aria-labelledby="verses-heading">
-        <h2 id="verses-heading" className="flex items-baseline gap-2 text-lg font-semibold">
-          {t("verses.list.heading")}
-          <span className="text-sm font-normal text-text-muted" data-testid="verse-count">
-            {t("verses.verseCount", { count: list.items.length })}
-          </span>
-        </h2>
-        {list.items.length === 0 ? (
-          <p className="rounded-lg border border-dashed border-border-strong p-6 text-center text-sm text-text-secondary">
-            {t("verses.list.empty")}
-          </p>
-        ) : (
-          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
-            <SortableContext
-              items={list.items.map((v) => v.id)}
-              strategy={verticalListSortingStrategy}
-            >
-              <ol className="grid gap-2" data-testid="verse-items">
-                {list.items.map((verse, index) => (
-                  <VerseRow
-                    key={verse.id}
-                    verse={verse}
-                    index={index}
-                    count={list.items.length}
-                    canEdit={canEdit}
-                    editing={editingId === verse.id}
-                    onEdit={() => setEditingId(editingId === verse.id ? null : verse.id)}
-                    onChange={(patch) => updateItem(verse.id, patch)}
-                    onMove={(to) => move(index, to)}
-                    onRemove={() => removeItem(verse.id)}
-                  />
-                ))}
-              </ol>
-            </SortableContext>
-          </DndContext>
-        )}
-      </section>
+        <TabsContent value="verses" className="mt-6 grid gap-6">
+          {canEdit ? (
+            <AddPassage
+              remaining={MAX_VERSES - list.items.length}
+              onAdd={(verses) => setList((l) => ({ ...l, items: [...l.items, ...verses] }))}
+            />
+          ) : null}
+
+          <section className="grid gap-3" aria-labelledby="verses-heading">
+            <h2 id="verses-heading" className="flex items-baseline gap-2 text-lg font-semibold">
+              {t("verses.list.heading")}
+              <span className="text-sm font-normal text-text-muted" data-testid="verse-count">
+                {t("verses.verseCount", { count: list.items.length })}
+              </span>
+            </h2>
+            {list.items.length === 0 ? (
+              <p className="rounded-lg border border-dashed border-border-strong p-6 text-center text-sm text-text-secondary">
+                {t("verses.list.empty")}
+              </p>
+            ) : (
+              <DndContext
+                sensors={sensors}
+                collisionDetection={closestCenter}
+                onDragEnd={onDragEnd}
+              >
+                <SortableContext
+                  items={list.items.map((v) => v.id)}
+                  strategy={verticalListSortingStrategy}
+                >
+                  <ol className="grid gap-2" data-testid="verse-items">
+                    {list.items.map((verse, index) => (
+                      <VerseRow
+                        key={verse.id}
+                        verse={verse}
+                        index={index}
+                        count={list.items.length}
+                        canEdit={canEdit}
+                        editing={editingId === verse.id}
+                        onEdit={() => setEditingId(editingId === verse.id ? null : verse.id)}
+                        onChange={(patch) => updateItem(verse.id, patch)}
+                        onMove={(to) => move(index, to)}
+                        onRemove={() => removeItem(verse.id)}
+                      />
+                    ))}
+                  </ol>
+                </SortableContext>
+              </DndContext>
+            )}
+          </section>
+        </TabsContent>
+
+        <TabsContent value="slides" className="mt-6">
+          <VerseSlidesPanel
+            verses={value.items}
+            slides={slides}
+            mode={list.slideMode}
+            versesPerSlide={list.versesPerSlide}
+            aspectId={aspectId}
+            canEdit={canEdit}
+            onModeChange={(slideMode) => setList((l) => ({ ...l, slideMode }))}
+            onVersesPerSlideChange={(versesPerSlide) => setList((l) => ({ ...l, versesPerSlide }))}
+            onAspectChange={setAspectId}
+            onMove={(verseId, direction) =>
+              setList((l) => ({ ...l, items: moveVerse(l.items, slides, verseId, direction) }))
+            }
+            onReset={() => setList((l) => ({ ...l, items: resetLayout(l.items) }))}
+          />
+        </TabsContent>
+      </Tabs>
 
       {saved ? (
         <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-4">
