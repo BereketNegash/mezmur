@@ -4,7 +4,7 @@
 
 ## Current milestone: M4 — Offline + PWA ✅ complete → next: M5 — Billing and entitlements
 
-**Status:** M0 done (session 1), M1 done (session 3), M2 done (session 4), M3 done (sessions 5 and 7), M4 done (session 8; acceptance test passes: a full service is presented with the network disabled after download). Owner requests along the way: church-name footer + cross logo (session 5), bulk song import (session 6), moving backgrounds (session 8). Next session starts M5 (needs the owner's billing decisions — see Concerns #5). **In progress (session 13): owner request "Sermon verses"** — steps 1–2 of 4 done, waiting for the owner before step 3. **Live since session 11:** https://mezmur23.com (Vercel + Supabase, Frankfurt; sign-up emails through the IONOS mailbox no-reply@mezmur23.com).
+**Status:** M0 done (session 1), M1 done (session 3), M2 done (session 4), M3 done (sessions 5 and 7), M4 done (session 8; acceptance test passes: a full service is presented with the network disabled after download). Owner requests along the way: church-name footer + cross logo (session 5), bulk song import (session 6), moving backgrounds (session 8). Next session starts M5 (needs the owner's billing decisions — see Concerns #5). **In progress (session 13): owner request "Sermon verses"** — steps 1–3 of 4 done, waiting for the owner before step 4. **Live since session 11:** https://mezmur23.com (Vercel + Supabase, Frankfurt; sign-up emails through the IONOS mailbox no-reply@mezmur23.com).
 
 ### M0 implementation plan (one page)
 
@@ -436,6 +436,29 @@
   - `pnpm test:integration` → 6 files, 130/130.
   - `CI=1 pnpm test:e2e` → 41/41. New in `verses.spec.ts`: automatic slides and references; the text really fits each preview in Chromium; moving verses (incl. across books); saved after reload; back to automatic; fixed 3 per slide saved; a long verse split into "Part 1 of 2" / "Part 2 of 2" without overfull slides.
   - Screenshots checked on desktop and phone (390 px, no sideways scrolling).
+- No new dependencies.
+
+### Session 13 (continued) — Sermon verses, step 3 of 4
+
+- Owner asked for step 3 (slide design). **Not released.** No database change.
+- **Verse slides are drawn by the projector's own stage** (`components/presentation/fitted-verses.tsx`, used by `Stage`), so the preview, the studio and the projector window look the same:
+  - the reference on top (theme colour, with a thin rule after it), then each verse on its own line with a small raised number;
+  - always left-aligned, with equal space left and right (6% of the width, or the theme's margins when they are larger) and room for the church-name footer;
+  - the theme's background, font (sans/serif), weight, colour, shadow, text box and top/middle/bottom position;
+  - one comfortable size on every slide (≈ 67 px at 1080p); only a crowded slide gets smaller text, just enough to fit.
+- Protocol: a slide can carry `verses` (reference + numbered verses). It also keeps plain `lines`, so a projector window that is still open from before this release shows the verses as plain text instead of breaking. `lib/verses/present.ts` turns a verse slide into stage content.
+- Slides tab:
+  - each slide card is the real stage, drawn when it comes near the screen (a long list has many backgrounds);
+  - a **theme picker**: the look the studio on this computer is showing now, the church's saved themes (default marked) and the built-in themes. It starts with the studio's look and screen shape and remembers the choice on this computer. Preview only; on the projector the studio's look applies, like songs;
+  - the "more text than fits" notice is now a warning (amber), not an error.
+- **Bug fix (also affects songs on the live site):** with "reduce motion" switched on in the computer's settings, auto-fit measured the old text size, so long lyric lines could run off the screen (measured: 151 px instead of 37 px). Slide text no longer has CSS transitions (`app/globals.css`). The E2E tests now cover lyrics and verses with reduce motion on.
+- Test fix: the duplicate-song integration test depended on luck (more than five songs with the same title in one church, only five returned in no fixed order); it now uses a song of its own.
+- Measured in Chromium, every preview slide for 7 themes × 3 screen shapes: equal margins (6.0% / 6.0%), full comfortable size, nothing past the edges, fullest slide 88%; crowded slides (6 per slide) shrank to 63 px and 55 px and fit. Phone (390 px): no sideways scrolling.
+- Tests:
+  - `pnpm lint` clean · `pnpm typecheck` clean · `pnpm format:check` → "All matched files use Prettier code style!"
+  - `pnpm test` → 23 files, 399/399. New: `verse-design.test.ts` 16 (payload and plain lines, key changes with the text, English detection, protocol limits, malformed verses rejected, display update when only verses change, text area with theme margins and footer, theme list order, starting theme, studio margins, extra screen shape).
+  - `pnpm test:integration` → 6 files, 130/130 (three runs in a row).
+  - `CI=1 pnpm test:e2e` → 43/43. New: verse slides use the studio's look and shape (Daylight, 4:3), switching to Golden changes colour, background and font and is remembered, a crowded slide gets smaller text and still fits — all with reduce motion on; long lyric lines fit with reduce motion on. The step 2 slides test now checks the real stage (fits, full size, equal margins, left-aligned, verse numbers).
 - No new dependencies.
 
 ## Deliverables checklist (Spec §13)
