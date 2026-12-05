@@ -20,7 +20,7 @@ export const VERSE_LAYOUT = {
   marginY: 0.07,
   lineHeight: 1.45,
   /** The reference line ("ሮሜ 5፥1-3") in em of the verse text. */
-  referenceSize: 0.6,
+  referenceSize: 0.7,
   /** Height of the reference line plus the space under it, in em. */
   header: 1.5,
   /** Space between two verses, in em. */
@@ -33,6 +33,45 @@ export const VERSE_LAYOUT = {
   comfort: 0.85,
 } as const;
 
+/** The stage's own margins that a verse slide shares with lyric slides. */
+export interface VerseFrameOptions {
+  /** The theme's safe area: % of the shorter side kept clear on every edge. */
+  safeArea?: number;
+  /** Extra space kept clear at the bottom for the church-name footer (reference px). */
+  footerReserve?: number;
+}
+
+/** Where verse text goes on the reference stage, and its comfortable size (all in px). */
+export interface VerseFrame {
+  width: number;
+  height: number;
+  /** Equal space on the left and the right. */
+  padX: number;
+  padTop: number;
+  padBottom: number;
+  /** Comfortable verse text size. */
+  font: number;
+}
+
+/**
+ * The verse text area: the verse margins, or the theme's safe area when that is larger, so
+ * the left and right space are always equal and nothing goes where lyrics wouldn't.
+ */
+export function verseFrame(aspect: Aspect, options: VerseFrameOptions = {}): VerseFrame {
+  const { width, height } = stageSize(aspect);
+  const short = Math.min(width, height);
+  const safe = (short * (options.safeArea ?? 0)) / 100;
+  const padY = Math.max(height * VERSE_LAYOUT.marginY, safe);
+  return {
+    width,
+    height,
+    padX: Math.max(width * VERSE_LAYOUT.marginX, safe),
+    padTop: padY,
+    padBottom: Math.max(padY, safe + (options.footerReserve ?? 0)),
+    font: short * VERSE_LAYOUT.fontSize,
+  };
+}
+
 export interface VerseCapacity {
   /** Width of one text line, in em. */
   widthEm: number;
@@ -40,12 +79,11 @@ export interface VerseCapacity {
   lines: number;
 }
 
-/** How much verse text fits comfortably on a slide of this shape. */
-export function verseCapacity(aspect: Aspect): VerseCapacity {
-  const { width, height } = stageSize(aspect);
-  const font = Math.min(width, height) * VERSE_LAYOUT.fontSize;
-  const widthEm = (width * (1 - 2 * VERSE_LAYOUT.marginX)) / font;
-  const heightEm = (height * (1 - 2 * VERSE_LAYOUT.marginY)) / font - VERSE_LAYOUT.header;
+/** How much verse text fits comfortably on a slide of this shape (and theme margins). */
+export function verseCapacity(aspect: Aspect, options: VerseFrameOptions = {}): VerseCapacity {
+  const f = verseFrame(aspect, options);
+  const widthEm = (f.width - 2 * f.padX) / f.font;
+  const heightEm = (f.height - f.padTop - f.padBottom) / f.font - VERSE_LAYOUT.header;
   const lines = Math.floor((heightEm / VERSE_LAYOUT.lineHeight) * VERSE_LAYOUT.comfort);
   return { widthEm, lines: Math.max(2, lines) };
 }

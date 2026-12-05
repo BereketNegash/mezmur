@@ -151,3 +151,58 @@ async function loadStudioMedia(organizationId: string): Promise<StudioMedia> {
     },
   };
 }
+
+/** The looks a slide preview can use: the church's saved themes and their backgrounds. */
+export interface SlideLooks {
+  themes: SavedTheme[];
+  defaultThemeId: string | null;
+  uploads: { ref: string; kind: "image" | "video"; url: string | null }[];
+  /** The church name for the footer (empty for a personal workspace). */
+  logoText: string;
+}
+
+/**
+ * A lighter `getStudioMedia` for previews outside the studio. Falls back to the built-in
+ * looks only if the church's themes can't be loaded.
+ */
+export async function getSlideLooks(organizationId: string): Promise<SlideLooks> {
+  try {
+    const supabase = await createClient();
+    const [backgrounds, themes, org] = await Promise.all([
+      supabase
+        .from("backgrounds")
+        .select("id, kind, storage_path")
+        .eq("organization_id", organizationId),
+      loadThemes(organizationId),
+      supabase
+        .from("organizations")
+        .select("default_theme_id, name, type")
+        .eq("id", organizationId)
+        .maybeSingle(),
+    ]);
+    if (backgrounds.error) throw backgrounds.error;
+    if (org.error) throw org.error;
+    const rows = backgrounds.data ?? [];
+    const signed = rows.length
+      ? ((
+          await supabase.storage.from(MEDIA_BUCKET).createSignedUrls(
+            rows.map((r) => r.storage_path),
+            SIGNED_URL_SECONDS,
+          )
+        ).data ?? [])
+      : [];
+    return {
+      themes,
+      defaultThemeId: org.data?.default_theme_id ?? null,
+      uploads: rows.map((r) => ({
+        ref: `upload:${r.id}`,
+        kind: r.kind,
+        url: signed.find((s) => s.path === r.storage_path)?.signedUrl ?? null,
+      })),
+      logoText: org.data?.type === "church" ? org.data.name : "",
+    };
+  } catch (error) {
+    reportMediaError(error);
+    return { themes: [], defaultThemeId: null, uploads: [], logoText: "" };
+  }
+}

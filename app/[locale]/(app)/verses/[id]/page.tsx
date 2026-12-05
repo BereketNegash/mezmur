@@ -6,6 +6,7 @@ import { z } from "zod";
 import { VerseListEditor } from "@/components/verses/verse-list-editor";
 import { type AppLocale } from "@/i18n/routing";
 import { requireUser } from "@/lib/auth/session";
+import { getSlideLooks } from "@/lib/media/queries";
 import { canEditVerses, getVerseList } from "@/lib/verses/queries";
 
 export async function generateMetadata({
@@ -33,6 +34,7 @@ export default async function VerseListPage({ params }: PageProps<"/[locale]/ver
         initial={initial}
         initialUpdatedAt={updatedAt}
         canEdit={canEditVerses(myRole)}
+        looks={await getSlideLooks(initial.organizationId)}
       />
     </>
   );

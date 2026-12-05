@@ -11,6 +11,7 @@ import { CrossMark } from "@/components/layout/cross-mark";
 
 import { BackgroundLayer } from "./background-layer";
 import { FittedText } from "./fitted-text";
+import { FittedVerses } from "./fitted-verses";
 
 /** Transition timings (all ≤ 400 ms, CSS opacity/transform only — Spec §9.7). */
 const TRANSITIONS = {
@@ -183,11 +184,22 @@ function TextLayers({
                   : undefined,
           }}
         >
-          <FittedText
-            slide={layer.slide}
-            theme={state.theme}
-            testId={testIdPrefix && !layer.leaving ? `${testIdPrefix}-text` : undefined}
-          />
+          {layer.slide.verses ? (
+            <FittedVerses
+              slide={layer.slide}
+              verses={layer.slide.verses}
+              theme={state.theme}
+              padding={padding}
+              bottomReserve={bottomReserve}
+              testId={testIdPrefix && !layer.leaving ? `${testIdPrefix}-text` : undefined}
+            />
+          ) : (
+            <FittedText
+              slide={layer.slide}
+              theme={state.theme}
+              testId={testIdPrefix && !layer.leaving ? `${testIdPrefix}-text` : undefined}
+            />
+          )}
         </div>
       ))}
     </div>

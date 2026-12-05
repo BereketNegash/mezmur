@@ -69,13 +69,14 @@ export function Alert({
   variant = "danger",
   className,
   ...props
-}: React.ComponentProps<"div"> & { variant?: "danger" | "success" | "info" }) {
+}: React.ComponentProps<"div"> & { variant?: "danger" | "warning" | "success" | "info" }) {
   return (
     <div
       role={variant === "danger" ? "alert" : "status"}
       className={cn(
         "rounded-md border px-3 py-2.5 text-sm",
         variant === "danger" && "border-danger/30 bg-danger-soft text-danger",
+        variant === "warning" && "border-warning/30 bg-warning-soft text-warning",
         variant === "success" && "border-success/30 bg-success-soft text-success",
         variant === "info" && "border-accent/30 bg-accent-soft text-accent-text",
         className,

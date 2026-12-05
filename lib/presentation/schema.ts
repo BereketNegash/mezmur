@@ -75,12 +75,32 @@ export const themeSchema = z.object({
 });
 export type Theme = z.infer<typeof themeSchema>;
 
+/**
+ * A sermon-verse slide: the reference and the verses with their numbers, drawn left-aligned
+ * with small verse numbers (Sermon verses). `lines` still carries the same text, so a display
+ * window from before this field existed shows the verses as plain lines.
+ */
+export const slideVersesSchema = z.object({
+  reference: z.string().max(400),
+  items: z
+    .array(
+      z.object({
+        number: z.number().int().min(1).max(999).nullable(),
+        text: z.string().max(4000),
+      }),
+    )
+    .min(1)
+    .max(40),
+});
+export type SlideVerses = z.infer<typeof slideVersesSchema>;
+
 export const slideContentSchema = z.object({
   /** Changes whenever the visible text changes (drives transitions). */
   key: z.string().max(300),
   lines: z.array(z.string().max(2000)).max(40),
   secondary: z.string().max(300).nullable(),
   lang: z.enum(["am", "en"]),
+  verses: slideVersesSchema.optional(),
 });
 export type SlideContent = z.infer<typeof slideContentSchema>;
 

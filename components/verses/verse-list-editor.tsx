@@ -29,7 +29,7 @@ import {
   Trash2Icon,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useCallback, useMemo, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 
 import { SaveIndicator } from "@/components/forms/save-indicator";
 import { useAutosave } from "@/components/songs/editor/use-autosave";
@@ -41,6 +41,19 @@ import { Alert } from "@/components/ui/states";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/components/ui/toaster";
 import { Link, useRouter } from "@/i18n/navigation";
+import type { SlideLooks } from "@/lib/media/queries";
+import { aspectId } from "@/lib/presentation/aspect";
+import { readJson, writeJson } from "@/lib/presentation/channel";
+import {
+  initialLookId,
+  lookOptions,
+  previewAspects,
+  previewTheme,
+  studioThemeKey,
+} from "@/lib/presentation/looks";
+import { resolveTheme } from "@/lib/presentation/resolve";
+import { themeSchema, type Aspect } from "@/lib/presentation/schema";
+import { footerMetrics } from "@/lib/presentation/themes";
 import { cn } from "@/lib/utils";
 import {
   copyVerseListAction,
@@ -60,7 +73,10 @@ import {
 } from "@/lib/verses/slides";
 import { splitPassage } from "@/lib/verses/split";
 
-import { PREVIEW_ASPECTS, VerseSlidesPanel, type PreviewAspectId } from "./verse-slides-panel";
+import { PREVIEW_ASPECTS, VerseSlidesPanel } from "./verse-slides-panel";
+
+/** The look last picked for the verse preview on this computer (per workspace). */
+const lookKey = (organizationId: string) => `mezmur.verses.look.${organizationId}`;
 
 /** Verses being edited with an empty text are left out of saves until they have words again. */
 const savable = (list: VerseList): VerseList => ({
@@ -72,11 +88,14 @@ export function VerseListEditor({
   initial,
   initialUpdatedAt,
   canEdit,
+  looks,
 }: {
   initial: VerseList;
   /** null for a list that hasn't been saved yet. */
   initialUpdatedAt: string | null;
   canEdit: boolean;
+  /** The church's themes for the slide preview. */
+  looks: SlideLooks;
 }) {
   const t = useTranslations();
   const locale = useLocale();
@@ -86,11 +105,59 @@ export function VerseListEditor({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [tab, setTab] = useState<"verses" | "slides">("verses");
-  const [aspectId, setAspectId] = useState<PreviewAspectId>("16:9");
+  const [studioLook, setStudioLook] = useState<unknown>(null);
+  const [lookId, setLookId] = useState<string | null>(null);
+  const [aspect, setAspect] = useState<Aspect>(PREVIEW_ASPECTS[0]!);
   const [deleting, startDelete] = useTransition();
   const [copying, startCopy] = useTransition();
   const updatedAt = useRef(initialUpdatedAt);
   const force = useRef(false);
+
+  // The preview's look: what the studio on this computer shows, a church theme or a
+  // built-in one, on the chosen screen shape.
+  const orgId = list.organizationId;
+  useEffect(() => {
+    const studio = themeSchema.safeParse(readJson(window.localStorage, studioThemeKey(orgId)));
+    /* eslint-disable react-hooks/set-state-in-effect -- browser storage is read after hydration */
+    if (studio.success) {
+      setStudioLook(studio.data);
+      setAspect(
+        previewAspects(PREVIEW_ASPECTS, studio.data).find(
+          (a) => aspectId(a) === aspectId(studio.data.aspect),
+        )!,
+      );
+    }
+    setLookId(readJson<string>(window.localStorage, lookKey(orgId)));
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, [orgId]);
+  const options = useMemo(
+    () =>
+      lookOptions({
+        studio: studioLook,
+        themes: looks.themes,
+        defaultThemeId: looks.defaultThemeId,
+      }),
+    [studioLook, looks.themes, looks.defaultThemeId],
+  );
+  const studioTheme = options.find((o) => o.kind === "studio")?.theme ?? null;
+  const look = initialLookId(options, lookId);
+  const theme = useMemo(
+    () =>
+      resolveTheme(
+        previewTheme(
+          options.find((o) => o.id === look)!,
+          aspect,
+          studioTheme,
+        ),
+        looks.uploads,
+      ),
+    [options, look, aspect, studioTheme, looks.uploads],
+  );
+  const footerReserve = theme.footer.enabled && looks.logoText ? footerMetrics(theme).reserve : 0;
+  const chooseLook = (id: string) => {
+    setLookId(id);
+    writeJson(window.localStorage, lookKey(orgId), id);
+  };
 
   const value = useMemo(() => savable(list), [list]);
   const slides = useMemo(
@@ -98,9 +165,9 @@ export function VerseListEditor({
       buildVerseSlides(value.items, {
         mode: list.slideMode,
         versesPerSlide: list.versesPerSlide,
-        capacity: verseCapacity(PREVIEW_ASPECTS.find((a) => a.id === aspectId)!.aspect),
+        capacity: verseCapacity(aspect, { safeArea: theme.safeArea, footerReserve }),
       }),
-    [value.items, list.slideMode, list.versesPerSlide, aspectId],
+    [value.items, list.slideMode, list.versesPerSlide, aspect, theme.safeArea, footerReserve],
   );
   const save = useCallback(
     (v: VerseList): Promise<SaveVerseListResult> =>
@@ -300,15 +367,22 @@ export function VerseListEditor({
 
         <TabsContent value="slides" className="mt-6">
           <VerseSlidesPanel
+            listId={list.id}
             verses={value.items}
             slides={slides}
             mode={list.slideMode}
             versesPerSlide={list.versesPerSlide}
-            aspectId={aspectId}
+            aspect={aspect}
+            aspects={previewAspects(PREVIEW_ASPECTS, studioTheme)}
+            looks={options}
+            lookId={look}
+            theme={theme}
+            logoText={looks.logoText}
             canEdit={canEdit}
             onModeChange={(slideMode) => setList((l) => ({ ...l, slideMode }))}
             onVersesPerSlideChange={(versesPerSlide) => setList((l) => ({ ...l, versesPerSlide }))}
-            onAspectChange={setAspectId}
+            onAspectChange={setAspect}
+            onLookChange={chooseLook}
             onMove={(verseId, direction) =>
               setList((l) => ({ ...l, items: moveVerse(l.items, slides, verseId, direction) }))
             }

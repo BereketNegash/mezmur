@@ -4,6 +4,8 @@
  */
 import type { DisplayState, MessageBody, SlideContent } from "./schema";
 
+const json = (value: unknown) => JSON.stringify(value);
+
 function sameSlide(a: SlideContent | null, b: SlideContent | null): boolean {
   if (a === b) return true;
   if (!a || !b) return false;
@@ -11,11 +13,10 @@ function sameSlide(a: SlideContent | null, b: SlideContent | null): boolean {
     a.key === b.key &&
     a.secondary === b.secondary &&
     a.lang === b.lang &&
-    a.lines.join("\n") === b.lines.join("\n")
+    a.lines.join("\n") === b.lines.join("\n") &&
+    json(a.verses ?? null) === json(b.verses ?? null)
   );
 }
-
-const json = (value: unknown) => JSON.stringify(value);
 
 export function diffDisplayStates(prev: DisplayState | null, next: DisplayState): MessageBody[] {
   if (!prev || prev.logoText !== next.logoText || prev.logoUrl !== next.logoUrl)

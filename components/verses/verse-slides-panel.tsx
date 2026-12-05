@@ -1,14 +1,27 @@
 "use client";
 
 import { AlertTriangleIcon, ArrowLeftIcon, ArrowRightIcon, RotateCcwIcon } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { useEffect, useRef, useState } from "react";
 
-import { FONT_STACKS } from "@/components/presentation/fitted-text";
+import { Stage } from "@/components/presentation/stage";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Alert } from "@/components/ui/states";
-import type { Aspect } from "@/lib/presentation/schema";
+import { aspectId } from "@/lib/presentation/aspect";
+import type { LookOption } from "@/lib/presentation/looks";
+import type { Aspect, DisplayState, Theme } from "@/lib/presentation/schema";
 import { cn } from "@/lib/utils";
+import { verseSlideContent } from "@/lib/verses/present";
 import type { VerseItem } from "@/lib/verses/schema";
 import {
   canMoveVerse,
@@ -18,47 +31,70 @@ import {
   type VerseSlide,
 } from "@/lib/verses/slides";
 
-import { VerseSlideView } from "./verse-slide-view";
-
 /** Screen shapes offered for the preview (the service uses the projector's own shape). */
-export const PREVIEW_ASPECTS = [
-  { id: "16:9", aspect: { w: 16, h: 9 } },
-  { id: "16:10", aspect: { w: 16, h: 10 } },
-  { id: "4:3", aspect: { w: 4, h: 3 } },
-] as const satisfies readonly { id: string; aspect: Aspect }[];
-export type PreviewAspectId = (typeof PREVIEW_ASPECTS)[number]["id"];
+export const PREVIEW_ASPECTS: Aspect[] = [
+  { w: 16, h: 9 },
+  { w: 16, h: 10 },
+  { w: 4, h: 3 },
+];
 
 /**
  * The "Slides" tab: how the verses fall onto slides, the layout settings, and moving a
  * verse to the previous or next slide.
  */
 export function VerseSlidesPanel({
+  listId,
   verses,
   slides,
   mode,
   versesPerSlide,
-  aspectId,
+  aspect,
+  aspects,
+  looks,
+  lookId,
+  theme,
+  logoText,
   canEdit,
   onModeChange,
   onVersesPerSlideChange,
   onAspectChange,
+  onLookChange,
   onMove,
   onReset,
 }: {
+  listId: string;
   verses: VerseItem[];
   slides: VerseSlide[];
   mode: SlideMode;
   versesPerSlide: number;
-  aspectId: PreviewAspectId;
+  aspect: Aspect;
+  aspects: Aspect[];
+  looks: LookOption[];
+  lookId: string;
+  /** The previewed look, fitted to the preview's screen shape. */
+  theme: Theme;
+  /** The church name for the footer, when the look shows one. */
+  logoText: string;
   canEdit: boolean;
   onModeChange: (mode: SlideMode) => void;
   onVersesPerSlideChange: (count: number) => void;
-  onAspectChange: (id: PreviewAspectId) => void;
+  onAspectChange: (aspect: Aspect) => void;
+  onLookChange: (id: string) => void;
   onMove: (verseId: string, direction: MoveDirection) => void;
   onReset: () => void;
 }) {
   const t = useTranslations("verses.slides");
-  const aspect = PREVIEW_ASPECTS.find((a) => a.id === aspectId)!.aspect;
+  const locale = useLocale();
+  const lookName = (o: LookOption) =>
+    o.kind === "studio"
+      ? t("lookStudio")
+      : o.churchDefault
+        ? t("churchDefault", { name: o.name })
+        : locale === "am"
+          ? o.name
+          : o.nameEn;
+  const church = looks.filter((o) => o.kind === "church");
+  const builtIn = looks.filter((o) => o.kind === "builtin");
   const byId = new Map(verses.map((v) => [v.id, v]));
   const name = (verseId: string) => {
     const v = byId.get(verseId);
@@ -101,19 +137,58 @@ export function VerseSlidesPanel({
           </p>
         </fieldset>
 
-        <div className="grid gap-2">
-          <span id="preview-shape-label" className="text-sm font-medium">
-            {t("screen")}
-          </span>
-          <Segmented
-            name="preview-shape"
-            labelledBy="preview-shape-label"
-            value={aspectId}
-            options={PREVIEW_ASPECTS.map((a) => ({ value: a.id, label: a.id }))}
-            onChange={(v) => onAspectChange(v as PreviewAspectId)}
-            testId="verse-preview-shape"
-          />
-          <p className="text-sm text-text-secondary">{t("screenHelp")}</p>
+        <div className="grid gap-4 sm:grid-cols-[minmax(0,18rem)_auto] sm:items-start">
+          <div className="grid gap-2">
+            <span id="preview-look-label" className="text-sm font-medium">
+              {t("look")}
+            </span>
+            <Select value={lookId} onValueChange={onLookChange}>
+              <SelectTrigger aria-labelledby="preview-look-label" data-testid="verse-preview-look">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {looks
+                  .filter((o) => o.kind === "studio")
+                  .map((o) => (
+                    <SelectItem key={o.id} value={o.id}>
+                      {lookName(o)}
+                    </SelectItem>
+                  ))}
+                {church.length > 0 ? (
+                  <SelectGroup>
+                    <SelectLabel>{t("churchThemes")}</SelectLabel>
+                    {church.map((o) => (
+                      <SelectItem key={o.id} value={o.id}>
+                        {lookName(o)}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                ) : null}
+                <SelectGroup>
+                  <SelectLabel>{t("builtInThemes")}</SelectLabel>
+                  {builtIn.map((o) => (
+                    <SelectItem key={o.id} value={o.id}>
+                      {lookName(o)}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="grid gap-2">
+            <span id="preview-shape-label" className="text-sm font-medium">
+              {t("screen")}
+            </span>
+            <Segmented
+              name="preview-shape"
+              labelledBy="preview-shape-label"
+              value={aspectId(aspect)}
+              options={aspects.map((a) => ({ value: aspectId(a), label: aspectId(a) }))}
+              onChange={(v) => onAspectChange(aspects.find((a) => aspectId(a) === v)!)}
+              testId="verse-preview-shape"
+            />
+          </div>
+          <p className="text-sm text-text-secondary sm:col-span-2">{t("lookHelp")}</p>
         </div>
       </section>
 
@@ -148,7 +223,7 @@ export function VerseSlidesPanel({
             </Alert>
           ) : null}
           {overfull > 0 ? (
-            <Alert variant="danger">{t("overfullHelp", { count: overfull })}</Alert>
+            <Alert variant="warning">{t("overfullHelp", { count: overfull })}</Alert>
           ) : null}
 
           <ol className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-3" data-testid="verse-slide-grid">
@@ -180,16 +255,23 @@ export function VerseSlidesPanel({
                   </div>
                   <div
                     className={cn(
-                      "mz-verse-frame relative overflow-hidden rounded-md bg-[#0b0f24] text-white shadow-sm ring-1 ring-border",
+                      "relative overflow-hidden rounded-md bg-black shadow-sm ring-1 ring-border",
                       slide.overfull && "ring-2 ring-warning",
                     )}
-                    style={{
-                      aspectRatio: `${aspect.w} / ${aspect.h}`,
-                      containerType: "inline-size",
-                      fontFamily: FONT_STACKS.sans,
-                    }}
+                    style={{ aspectRatio: `${aspect.w} / ${aspect.h}` }}
+                    data-testid="verse-slide-frame"
                   >
-                    <VerseSlideView slide={slide} aspect={aspect} />
+                    <PreviewStage
+                      state={{
+                        slide: verseSlideContent(slide, `${listId}:${slide.id}`),
+                        black: false,
+                        clear: false,
+                        logo: false,
+                        logoText,
+                        logoUrl: null,
+                        theme,
+                      }}
+                    />
                   </div>
                   {toPrevious || toNext ? (
                     <div className="flex items-center gap-2">
@@ -226,6 +308,35 @@ export function VerseSlidesPanel({
           </ol>
         </>
       )}
+    </div>
+  );
+}
+
+/**
+ * The real projector stage for one slide, drawn once the card is near the screen (a long
+ * list has many slides, and each stage has its own background).
+ */
+function PreviewStage({ state }: { state: DisplayState }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || near) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setNear(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "400px 0px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [near]);
+  return (
+    <div ref={ref} className="absolute inset-0">
+      {near ? <Stage state={state} animate={false} testIdPrefix="verse-preview" /> : null}
     </div>
   );
 }

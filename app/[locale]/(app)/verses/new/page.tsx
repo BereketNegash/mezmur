@@ -5,6 +5,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { VerseListEditor } from "@/components/verses/verse-list-editor";
 import { type AppLocale } from "@/i18n/routing";
 import { requireUser } from "@/lib/auth/session";
+import { getSlideLooks } from "@/lib/media/queries";
 import { canEditVerses } from "@/lib/verses/queries";
 import { getMyWorkspaces, resolveActiveWorkspace } from "@/lib/workspaces/queries";
 
@@ -39,6 +40,7 @@ export default async function NewVerseListPage({ params }: PageProps<"/[locale]/
         }}
         initialUpdatedAt={null}
         canEdit
+        looks={await getSlideLooks(active.id)}
       />
     </>
   );

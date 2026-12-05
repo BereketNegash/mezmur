@@ -37,6 +37,7 @@ import {
 } from "@/lib/presentation/presenter";
 import { themeSchema, type DisplayState, type Theme } from "@/lib/presentation/schema";
 import { DEFAULT_THEME } from "@/lib/presentation/themes";
+import { studioThemeKey } from "@/lib/presentation/looks";
 import { resolveTheme, themeForStorage } from "@/lib/presentation/resolve";
 import type { StudioMedia } from "@/lib/media/queries";
 import { STUDIO_SHELL } from "@/lib/offline/constants";
@@ -67,7 +68,7 @@ const keys = {
   set: (org: string) => `mezmur.studio.set.${org}`,
   /** A planned service's set as last shown here (keeps studio-only additions on refresh). */
   service: (id: string) => `mezmur.studio.service.${id}`,
-  theme: (org: string) => `mezmur.studio.theme.${org}`,
+  theme: studioThemeKey,
   lines: (org: string) => `mezmur.studio.lines.${org}`,
   songs: (org: string) => `mezmur.studio.songs.${org}`,
   session: "mezmur.studio.session",

@@ -1,6 +1,7 @@
 /**
- * Sermon verses, step 1: a presenter builds a verse list by pasting passages, then edits,
- * reorders (drag and drop), deletes, copies and reuses it. Placeholder text (no Bible text).
+ * Sermon verses: a presenter builds a verse list by pasting passages, then edits, reorders
+ * (drag and drop), deletes, copies and reuses it; the Slides tab shows each slide as the
+ * projector will. Placeholder text (no Bible text).
  */
 import { expect, test, type Page } from "@playwright/test";
 
@@ -8,6 +9,41 @@ import { createConfirmedUser, signIn } from "./helpers";
 
 const saved = (page: Page) =>
   expect(page.getByTestId("save-status")).toHaveAttribute("data-status", "saved");
+
+/** Slide cards draw their stage only near the screen: bring each one into view. */
+async function revealSlides(page: Page) {
+  const cards = page.getByTestId("verse-slide");
+  const count = await cards.count();
+  for (let i = 0; i < count; i++) await cards.nth(i).scrollIntoViewIfNeeded();
+}
+
+/** The reference shown on each slide, in order. */
+async function slideReferences(page: Page) {
+  await revealSlides(page);
+  return page.getByTestId("verse-preview-text").locator("[data-verse-reference]").allTextContents();
+}
+
+/** Each slide as drawn: does it fit, at what size, and are the side margins equal? */
+async function slideLayout(page: Page) {
+  await revealSlides(page);
+  await page.evaluate(() => document.fonts.ready);
+  return page.$$eval("[data-testid=verse-slide]", (cards) =>
+    cards.map((card) => {
+      const text = card.querySelector<HTMLElement>("[data-testid=verse-preview-text]")!;
+      const box = text.parentElement!;
+      const stage = card.querySelector("[data-testid=verse-preview-stage]")!;
+      const s = stage.getBoundingClientRect();
+      const b = box.getBoundingClientRect();
+      return {
+        fits: text.scrollHeight <= box.clientHeight + 1 && text.scrollWidth <= box.clientWidth + 1,
+        fullSize: text.dataset.fontSize === text.dataset.comfortableSize,
+        equalMargins: Math.abs(b.left - s.left - (s.right - b.right)) <= 1,
+        leftAligned: getComputedStyle(text).textAlign === "left",
+        numbers: text.querySelectorAll("[data-verse-number]").length,
+      };
+    }),
+  );
+}
 
 async function addPassage(page: Page, reference: string, text: string) {
   await page.getByTestId("verse-reference").fill(reference);
@@ -141,53 +177,40 @@ test("slides: automatic layout, moving verses, fixed count and long verses", asy
   await saved(page);
 
   await page.getByTestId("tab-slides").click();
-  const slideRefs = page.getByTestId("verse-slide-reference");
+  const refs = () => expect.poll(() => slideReferences(page));
   // Twelve one-line verses: 5 would fit on a slide, so 3 even slides of 4. A new book starts
   // a new slide.
-  await expect(slideRefs).toHaveText(["ሮሜ 5፥1-4", "ሮሜ 5፥5-8", "ሮሜ 5፥9-12", "ዮሐ. 3:16"]);
+  await refs().toEqual(["ሮሜ 5፥1-4", "ሮሜ 5፥5-8", "ሮሜ 5፥9-12", "ዮሐ. 3:16"]);
   await expect(page.getByTestId("tab-slides")).toContainText("4");
   await expect(page.getByTestId("verse-slide-count")).toHaveText("4 slides");
 
-  // The text really fits inside every slide (the estimate holds in the real font).
-  const fits = await page.$$eval("[data-testid=verse-slide-content]", (boxes) =>
-    boxes.map((box) => {
-      const cs = getComputedStyle(box);
-      const inner = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-      const kids = [...box.children];
-      const used =
-        kids[kids.length - 1]!.getBoundingClientRect().bottom -
-        kids[0]!.getBoundingClientRect().top;
-      return used <= inner && kids.every((k) => k.scrollWidth <= k.clientWidth);
-    }),
-  );
-  expect(fits).toEqual([true, true, true, true]);
+  // Drawn by the projector stage: every slide fits at the comfortable size, left-aligned with
+  // equal margins and small verse numbers.
+  const layout = await slideLayout(page);
+  expect(layout.map((l) => l.numbers)).toEqual([4, 4, 4, 1]);
+  for (const l of layout)
+    expect(l).toMatchObject({ fits: true, fullSize: true, equalMargins: true, leftAligned: true });
 
   // Move verses between slides.
   await page.getByRole("button", { name: "Move ሮሜ 5፥5 to the previous slide" }).click();
-  await expect(slideRefs).toHaveText(["ሮሜ 5፥1-5", "ሮሜ 5፥6-8", "ሮሜ 5፥9-12", "ዮሐ. 3:16"]);
+  await refs().toEqual(["ሮሜ 5፥1-5", "ሮሜ 5፥6-8", "ሮሜ 5፥9-12", "ዮሐ. 3:16"]);
   await page.getByRole("button", { name: "Move ዮሐ. 3:16 to the previous slide" }).click();
-  await expect(slideRefs).toHaveText(["ሮሜ 5፥1-5", "ሮሜ 5፥6-8", "ሮሜ 5፥9-12; ዮሐ. 3:16"]);
+  await refs().toEqual(["ሮሜ 5፥1-5", "ሮሜ 5፥6-8", "ሮሜ 5፥9-12; ዮሐ. 3:16"]);
   await expect(page.getByRole("button", { name: /Move ሮሜ 5፥6 to/ })).toHaveCount(1);
   await saved(page);
 
   // Saved with the list.
   await page.reload();
   await page.getByTestId("tab-slides").click();
-  await expect(slideRefs).toHaveText(["ሮሜ 5፥1-5", "ሮሜ 5፥6-8", "ሮሜ 5፥9-12; ዮሐ. 3:16"]);
+  await refs().toEqual(["ሮሜ 5፥1-5", "ሮሜ 5፥6-8", "ሮሜ 5፥9-12; ዮሐ. 3:16"]);
   await page.getByTestId("verse-slides-reset").click();
-  await expect(slideRefs).toHaveText(["ሮሜ 5፥1-4", "ሮሜ 5፥5-8", "ሮሜ 5፥9-12", "ዮሐ. 3:16"]);
+  await refs().toEqual(["ሮሜ 5፥1-4", "ሮሜ 5፥5-8", "ሮሜ 5፥9-12", "ዮሐ. 3:16"]);
   await expect(page.getByTestId("verse-slides-reset")).toHaveCount(0);
 
   // A fixed number of verses per slide.
   await page.getByTestId("verse-slide-mode").getByText("Fixed number").click();
   await page.getByTestId("verse-per-slide").getByText("3", { exact: true }).click();
-  await expect(slideRefs).toHaveText([
-    "ሮሜ 5፥1-3",
-    "ሮሜ 5፥4-6",
-    "ሮሜ 5፥7-9",
-    "ሮሜ 5፥10-12",
-    "ዮሐ. 3:16",
-  ]);
+  await refs().toEqual(["ሮሜ 5፥1-3", "ሮሜ 5፥4-6", "ሮሜ 5፥7-9", "ሮሜ 5፥10-12", "ዮሐ. 3:16"]);
   await saved(page);
   await page.reload();
   await page.getByTestId("tab-slides").click();
@@ -205,13 +228,89 @@ test("slides: automatic layout, moving verses, fixed count and long verses", asy
   await page.getByTestId("tab-slides").click();
   await expect(page.getByText("Part 1 of 2")).toBeVisible();
   await expect(page.getByText("Part 2 of 2")).toBeVisible();
-  await expect(slideRefs).toHaveText([
-    "ሮሜ 5፥1-4",
-    "ሮሜ 5፥5-8",
-    "ሮሜ 5፥9-12",
-    "ዮሐ. 3:16",
-    "ኤፌሶን 1፥3",
-    "ኤፌሶን 1፥3",
-  ]);
+  await refs().toEqual(["ሮሜ 5፥1-4", "ሮሜ 5፥5-8", "ሮሜ 5፥9-12", "ዮሐ. 3:16", "ኤፌሶን 1፥3", "ኤፌሶን 1፥3"]);
   await expect(page.locator('[data-testid=verse-slide][data-overfull="true"]')).toHaveCount(0);
+});
+
+test.describe("with reduce motion switched on", () => {
+  // Auto-fit must measure the new size at once even when every element has a tiny transition.
+  test.use({ reducedMotion: "reduce" });
+
+  test("slides use the studio's look and the themes; crowded slides get smaller text", async ({
+    page,
+  }) => {
+    const user = await createConfirmedUser("ሙከራ ሰባኪ");
+    await signIn(page, user.email, user.password);
+
+    // The studio on this computer shows the Daylight theme on a 4:3 screen.
+    await page.goto("/studio/quick");
+    await page
+      .getByTestId("appearance-panel")
+      .getByRole("button", { name: /^(Daylight|የቀን ብርሃን)$/ })
+      .click();
+    await page.getByTestId("aspect-select").click();
+    await page.getByRole("option", { name: /^4\:3/ }).click();
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const key = Object.keys(localStorage).find((k) => k.startsWith("mezmur.studio.theme."));
+          const theme = key ? JSON.parse(localStorage.getItem(key)!) : null;
+          return theme && `${theme.typography.color} ${theme.aspect.w}:${theme.aspect.h}`;
+        }),
+      )
+      .toBe("#10131c 4:3");
+
+    await page.goto("/en/verses/new");
+    await page.getByTestId("verse-list-title").fill("Looks test");
+    const short = "ይህ የማሳያ ጥቅስ ነው።";
+    await addPassage(
+      page,
+      "ሮሜ 5፥1-6",
+      Array.from({ length: 6 }, (_, i) => `${i + 1} ${short} ${short} ${short} ${short}`).join(" "),
+    );
+    await saved(page);
+    await page.getByTestId("tab-slides").click();
+
+    // The preview starts with the studio's look and screen shape.
+    await expect(page.getByTestId("verse-preview-look")).toHaveText(
+      "Current studio look on this computer",
+    );
+    await expect(page.getByRole("radio", { name: "4:3" })).toBeChecked();
+    const text = page.getByTestId("verse-preview-text").first();
+    const stage = page.getByTestId("verse-preview-stage").first();
+    await expect(text).toHaveCSS("color", "rgb(16, 19, 28)");
+    await expect(stage.locator("[data-background]").first()).toHaveAttribute(
+      "data-background",
+      "soft-clouds",
+    );
+    expect(await slideLayout(page)).not.toContainEqual(expect.objectContaining({ fits: false }));
+
+    // Another theme: its colours and font; the choice is remembered on this computer.
+    await page.getByTestId("verse-preview-look").click();
+    await page.getByRole("option", { name: "Golden" }).click();
+    await expect(text).toHaveCSS("color", "rgb(255, 246, 224)");
+    await expect(stage.locator("[data-background]").first()).toHaveAttribute(
+      "data-background",
+      "golden-hour",
+    );
+    expect(await text.evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/Serif/);
+    await page.reload();
+    await page.getByTestId("tab-slides").click();
+    await expect(page.getByTestId("verse-preview-look")).toHaveText("Golden");
+
+    // Six long verses on one 16:9 slide: more than fits comfortably, so the text there is
+    // smaller, still inside the slide.
+    await page.getByTestId("verse-preview-shape").getByText("16:9").click();
+    await page.getByTestId("verse-slide-mode").getByText("Fixed number").click();
+    await page.getByTestId("verse-per-slide").getByText("6", { exact: true }).click();
+    await expect(page.getByTestId("verse-slide")).toHaveCount(1);
+    await expect(page.getByTestId("verse-slide")).toHaveAttribute("data-overfull", "true");
+    await expect(page.getByText("A lot of text")).toBeVisible();
+    await expect
+      .poll(async () => (await slideLayout(page))[0])
+      .toMatchObject({ fits: true, fullSize: false, equalMargins: true, numbers: 6 });
+    const size = Number(await text.getAttribute("data-font-size"));
+    expect(size).toBeGreaterThan(40);
+    expect(size).toBeLessThan(Number(await text.getAttribute("data-comfortable-size")));
+  });
 });
