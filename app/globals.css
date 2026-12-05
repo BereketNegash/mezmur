@@ -268,12 +268,25 @@
   }
 }
 
-.mezmur-lyrics {
+.mezmur-lyrics,
+.mezmur-verses {
   /* Never break inside a word unless a single word is wider than the screen. */
   word-break: normal;
   overflow-wrap: break-word;
   hyphens: none;
   white-space: normal;
+}
+
+/*
+ * Slide text is measured right after its size changes (auto-fit). Under "reduce motion" every
+ * element gets a 0.01 ms transition (above), which would leave the old size in place while
+ * measuring; slide text never transitions.
+ */
+.mezmur-lyrics,
+.mezmur-lyrics *,
+.mezmur-verses,
+.mezmur-verses * {
+  transition: none !important;
 }
 
 /* Marketing site (homepage) --------------------------------------------------------------- */

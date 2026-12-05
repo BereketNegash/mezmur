@@ -211,6 +211,34 @@ test("quick-add a new song in the studio and present it; Amharic never clips at 
   }
 });
 
+test.describe("with reduce motion switched on", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  // Every element gets a tiny transition under reduce motion; auto-fit must still measure the
+  // new size (it used to measure the old one and leave long lines running off the screen).
+  test("long lyric lines still fit the screen", async ({ page }) => {
+    const user = await createConfirmedUser();
+    await signIn(page, user.email, user.password);
+    await page.goto("/studio/quick");
+    const long = "ይህ እጅግ በጣም ረጅም የሆነ የሙከራ መስመር ነው፤ ስክሪኑ ምንም ያህል ጠባብ ቢሆን ፊደላቱ መቆረጥ የለባቸውም።";
+    await page.getByTestId("studio-new-song").click();
+    await page.getByTestId("quick-title").fill("የእንቅስቃሴ ሙከራ");
+    await page.getByTestId("quick-lyrics").fill(`ቁጥር ፩\n${long}\n${long}\n${long}`);
+    await page.getByTestId("quick-save").click();
+    await page.getByTestId("slide-thumb").first().click();
+    const text = page.getByTestId("preview-text");
+    await expect(text).toContainText(long);
+    await expect
+      .poll(() =>
+        text.evaluate((el) => {
+          const box = el.parentElement!;
+          return el.scrollHeight <= box.clientHeight + 1 && el.scrollWidth <= box.clientWidth + 1;
+        }),
+      )
+      .toBe(true);
+  });
+});
+
 test("“Present” on a song page opens the studio with that song in the set", async ({ page }) => {
   const user = await createConfirmedUser();
   await signIn(page, user.email, user.password);
