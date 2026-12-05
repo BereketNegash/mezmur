@@ -80,6 +80,7 @@ pnpm dev                      # http://localhost:3000
 | `pnpm db:deploy`                                      | Applies new database changes to the **live** database (see below)  |
 | `pnpm deploy:prod --confirm`                          | Releases the code to the **live** site (owner approval only)       |
 | `pnpm test:live`                                      | Read-only checks of the live site (creates nothing)                |
+| `pnpm og:images`                                      | Redraws the link-preview pictures in `public/og/` (Facebook, X, …) |
 
 CI (`.github/workflows/ci.yml`) runs format, lint, typecheck and unit tests, then starts the
 Supabase CLI stack and runs the integration and E2E suites against a production build.
@@ -107,6 +108,27 @@ The singer list is loaded with `pnpm catalog:import` pointed at the live project
 keys, set only for that command). The live site's settings (Supabase URL and keys, site URL)
 live in the Vercel project, never in this repository. `GET /api/health` reports whether the site
 can reach its database; Vercel calls it daily so the free database never pauses for inactivity.
+
+### Being found on Google and Bing
+
+The site already tells search engines what it is: titles, descriptions and keywords in both
+languages, canonical and language links (`hreflang`), link-preview pictures, structured data
+(organisation, site search box, app, FAQ), `/robots.txt` and `/sitemap.xml` (the two homepages, the
+library and every public, approved song — refreshed hourly; demo songs are left out). Account
+pages, the studio and the projector window are kept out of search results.
+
+To get listed faster (owner, once):
+
+1. **Google Search Console** (search.google.com/search-console) → Add property → **Domain** →
+   `mezmur23.com` → copy the `google-site-verification=…` TXT record → IONOS → Domains → DNS →
+   add a **TXT** record on `@` with that value → Verify. Then Sitemaps → submit
+   `https://mezmur23.com/sitemap.xml`, and URL inspection → `https://mezmur23.com/am` → Request
+   indexing.
+2. **Bing Webmaster Tools** (bing.com/webmasters) → Import from Google Search Console (one click
+   once step 1 is done). Bing also feeds DuckDuckGo and Yahoo.
+
+If you prefer the HTML-tag method instead of DNS, set `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` /
+`NEXT_PUBLIC_BING_SITE_VERIFICATION` in Vercel and release.
 
 Free-plan limits to know: Vercel Hobby is for **non-commercial** use (charging churches — M5 —
 needs Vercel Pro); Supabase Free has 500 MB of database and 1 GB of file storage, and sends sign-up

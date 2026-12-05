@@ -343,6 +343,32 @@
 - Bilingual confirmation and password-reset email templates pushed (accepted now that custom SMTP is set).
 - Checks on the real domain: `pnpm test:live` → 2/2 · `/api/health` → 200 · a real sign-up on https://mezmur23.com/am/register (with no-reply@mezmur23.com) created the account, sent the confirmation email through IONOS (`confirmation_sent_at` set) and showed “ኢሜይልዎን ይመልከቱ”. The test account and its empty workspace were then deleted (database back to 0 accounts, 3 demo songs, 17 artists).
 
+### Session 12 — 2026-12-05 (homepage redesign + search engines)
+
+- Owner asked for the most beautiful homepage possible and for keywords so people find the site faster. **Not released yet**: waiting for the owner's go-ahead.
+- **New homepage** (`app/[locale]/(marketing)/page.tsx`, `components/marketing/*`), am + en, static and rebuilt hourly:
+  - sticky translucent header and a dark hero with the gold cross and a gradient headline;
+  - a song search box that opens the library (`/library?q=`), "Start presenting now" (quick studio, no account) and "Browse songs";
+  - an animated product picture: a projector cycling three original lyric slides, with the church name, under an overlapping Worship Studio card whose matching thumbnail lights up. Pure CSS; stands still for visitors who prefer less motion; on phones the card sits under the projector;
+  - 8 feature cards, an "Amharic search" showcase (ሐ/ሃ/ሀ spellings and Latin "yesus" → ኢየሱስ), three steps with gold numerals (Ethiopic numerals in Amharic), an offline section, singer chips from the catalogue (each opens the library filtered to that singer), a 7-question FAQ, a closing call to action and a full footer.
+  - Every link goes to a real page or section (checked by E2E). Checked on desktop and phone (390 px and 360 px, no sideways scrolling).
+- **Search engines**:
+  - Titles, descriptions and keywords in both languages; canonical + `hreflang` (with `x-default`) on the homepage, library and song pages.
+  - Song pages get their own title ("… — lyrics" / "… — የመዝሙር ግጥም") and a description from the first lines. Private and demo songs and filtered library views are `noindex`.
+  - Open Graph/Twitter share pictures (`public/og/mezmur-{am,en}.png`, `pnpm og:images`).
+  - JSON-LD (Organization, WebSite with site search, WebApplication, FAQPage).
+  - `/robots.txt` keeps account areas, studio, projector and API out; `/sitemap.xml` lists the homepages, the library and public approved non-demo songs, refreshed hourly.
+  - Optional verification meta tags via `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` / `NEXT_PUBLIC_BING_SITE_VERIFICATION` (documented in `.env.example`); README explains Search Console + Bing steps.
+- `lib/supabase/public.ts`: cookie-less read client for public pages (homepage singers, sitemap, `/api/health`), so these stay static/cacheable.
+- Tests:
+  - `pnpm lint` clean · `pnpm typecheck` clean · `pnpm format:check` → "All matched files use Prettier code style!"
+  - `pnpm test` → 20 files, 330/330. New: `seo.test.ts` 12, covering the site address, canonical/hreflang, share image, keywords, lyric descriptions, JSON-LD escaping and graph, and robots rules. The i18n guard now allows the three English subtitle lines of the bilingual demo slide.
+  - `pnpm test:integration` → 121/121.
+  - `CI=1 pnpm test:e2e` → 38/38. New: `home.spec.ts` 7, covering homepage search → library, buttons and anchors, FAQ, no sideways scroll on phones, metadata/canonical/hreflang/share image/JSON-LD, robots.txt + sitemap.xml, and noindex on filtered library and demo songs.
+  - No console errors on /am, /en or the phone view.
+- No new dependencies. Lighthouse not run (not installed; would be a new tool download).
+- **Owner to do after release:** verify mezmur23.com in Google Search Console (DNS TXT at IONOS) and submit the sitemap; import into Bing Webmaster Tools.
+
 ## Deliverables checklist (Spec §13)
 
 - [ ] Source code, typed and linted (ongoing; clean as of M0)
