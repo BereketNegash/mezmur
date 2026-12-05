@@ -374,6 +374,7 @@
   - canonical and share image use `https://mezmur23.com`; the sitemap lists 4 pages (the live database only has demo songs, which are left out);
   - the new homepage renders with the singer list and no console errors.
 - **Owner to do after release:** verify mezmur23.com in Google Search Console (DNS TXT at IONOS) and submit the sitemap; import into Bing Webmaster Tools.
+- Owner reports the Search Console steps finished (2026-12-05). The TXT record couldn't be checked from the cloud session, whose network only resolves addresses. Fetched as Googlebot: `/sitemap.xml`, `/robots.txt`, `/am`, `/en` and `/am/library` → 200; `/am` carries no `noindex`.
 
 ## Deliverables checklist (Spec §13)
 
