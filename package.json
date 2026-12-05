@@ -20,6 +20,9 @@
     "env:local": "node scripts/write-local-env.mjs",
     "local": "node scripts/local.mjs",
     "catalog:import": "node scripts/import-catalog.mjs",
+    "db:deploy": "node scripts/db-deploy.mjs",
+    "deploy:prod": "node scripts/deploy-prod.mjs",
+    "test:live": "playwright test --config playwright.live.config.ts",
     "db:types": "supabase gen types typescript --local > lib/supabase/database.types.ts && prettier --write lib/supabase/database.types.ts"
   },
   "dependencies": {

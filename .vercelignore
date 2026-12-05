@@ -1,0 +1,17 @@
+# Files never uploaded when deploying to Vercel (`pnpm deploy:prod`).
+# Local settings and keys stay on this computer; Vercel has its own settings.
+.env*
+!.env.example
+.git
+.vercel
+node_modules
+.next
+out
+build
+coverage
+playwright-report
+test-results
+blob-report
+*.tsbuildinfo
+supabase/.temp
+supabase/.branches
