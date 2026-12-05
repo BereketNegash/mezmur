@@ -6,6 +6,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Toaster } from "@/components/ui/toaster";
 import { routing } from "@/i18n/routing";
 import { siteConfig } from "@/lib/config";
+import { keywordList, ogImage, siteUrl } from "@/lib/seo";
 import { fontVariables } from "@/lib/fonts";
 import { localeDirection } from "@/lib/i18n/direction";
 import { RegisterServiceWorker } from "@/components/pwa/register-service-worker";
@@ -18,16 +19,24 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
   const t = await getTranslations({ locale, namespace: "metadata" });
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  const image = ogImage(locale, t("ogAlt"));
+  const google = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION;
+  const bing = process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION;
+  // Defaults for every page; pages that should be found set their own canonical/hreflang
+  // (lib/seo.ts → localeAlternates) and private pages opt out with robots: noindex.
   return {
-    metadataBase: new URL(siteUrl),
+    metadataBase: new URL(siteUrl()),
     title: { default: t("title"), template: `%s · ${siteConfig.name}` },
     description: t("description"),
     applicationName: siteConfig.name,
-    alternates: {
-      languages: Object.fromEntries(routing.locales.map((l) => [l, `/${l}`])),
+    keywords: keywordList(t("keywords")),
+    openGraph: { siteName: siteConfig.name, locale, type: "website", images: [image] },
+    twitter: { card: "summary_large_image", images: [image] },
+    formatDetection: { telephone: false, email: false, address: false },
+    verification: {
+      ...(google ? { google } : {}),
+      ...(bing ? { other: { "msvalidate.01": bing } } : {}),
     },
-    openGraph: { siteName: siteConfig.name, locale, type: "website" },
   };
 }
 

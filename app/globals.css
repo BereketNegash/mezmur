@@ -275,3 +275,125 @@
   hyphens: none;
   white-space: normal;
 }
+
+/* Marketing site (homepage) --------------------------------------------------------------- */
+.mz-hero-glow {
+  background:
+    radial-gradient(55% 45% at 12% 8%, rgb(91 91 214 / 0.38), transparent 70%),
+    radial-gradient(40% 40% at 88% 22%, rgb(139 92 246 / 0.26), transparent 70%),
+    radial-gradient(32% 32% at 72% 82%, rgb(216 180 90 / 0.13), transparent 70%),
+    linear-gradient(180deg, #0b1020 0%, #090d1b 70%, #0b1020 100%);
+}
+.mz-grid-fade {
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 35%, transparent 80%);
+}
+.mz-text-gradient {
+  background: linear-gradient(92deg, #bfc1ff 0%, #c9adff 45%, #ecc979 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+.mz-gold-ring {
+  background:
+    linear-gradient(var(--surface-elevated), var(--surface-elevated)) padding-box,
+    linear-gradient(135deg, #f2dca0, #c99a3a 55%, #8d6a1f) border-box;
+  border: 2px solid transparent;
+}
+/* The projector in the hero: a slow, calm moving background like the built-in ones. */
+.mz-stage-bg {
+  background: linear-gradient(125deg, #1c1f55 0%, #4a2f8a 30%, #145077 60%, #251f60 100%);
+  background-size: 260% 260%;
+  animation: mezmur-bg-pan 16s ease-in-out infinite alternate;
+}
+.mz-stage-rays {
+  background:
+    radial-gradient(60% 80% at 50% -10%, rgb(255 236 190 / 0.22), transparent 60%),
+    radial-gradient(40% 50% at 15% 110%, rgb(120 110 255 / 0.25), transparent 70%);
+}
+.mz-stage-text {
+  text-shadow: 0 2px 18px rgb(0 0 0 / 0.45);
+}
+/* Three slides take turns (12 s cycle); the studio thumbnail of the live slide lights up. */
+@keyframes mz-demo-slide {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  5%,
+  29% {
+    opacity: 1;
+    transform: none;
+  }
+  34%,
+  100% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@keyframes mz-demo-live {
+  0%,
+  33% {
+    border-color: var(--accent);
+    box-shadow:
+      0 0 0 1px var(--accent),
+      0 0 22px -6px rgb(130 120 255 / 0.9);
+  }
+  34%,
+  100% {
+    border-color: rgb(255 255 255 / 0.08);
+    box-shadow: none;
+  }
+}
+.mz-demo-slide {
+  opacity: 0;
+  animation: mz-demo-slide 12s infinite both;
+}
+.mz-demo-live {
+  animation: mz-demo-live 12s infinite both;
+}
+/* Negative delays: every item is mid-cycle from the first frame (no "everything on" start). */
+.mz-demo-slide:nth-child(2),
+.mz-demo-live:nth-child(2) {
+  animation-delay: -8s;
+}
+.mz-demo-slide:nth-child(3),
+.mz-demo-live:nth-child(3) {
+  animation-delay: -4s;
+}
+@keyframes mz-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* Sections ease in as they scroll into view (browsers without scroll timelines just show them). */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .mz-reveal {
+      animation: mz-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 22%;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mz-demo-slide,
+  .mz-demo-live,
+  .mz-stage-bg {
+    animation: none !important;
+  }
+  .mz-demo-slide:first-child {
+    opacity: 1;
+  }
+  .mz-demo-live:first-child {
+    border-color: var(--accent);
+  }
+}

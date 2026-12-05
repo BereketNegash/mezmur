@@ -23,6 +23,7 @@
     "db:deploy": "node scripts/db-deploy.mjs",
     "deploy:prod": "node scripts/deploy-prod.mjs",
     "test:live": "playwright test --config playwright.live.config.ts",
+    "og:images": "node scripts/og-images.mjs",
     "db:types": "supabase gen types typescript --local > lib/supabase/database.types.ts && prettier --write lib/supabase/database.types.ts"
   },
   "dependencies": {

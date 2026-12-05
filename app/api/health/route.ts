@@ -1,6 +1,5 @@
-import { createClient } from "@supabase/supabase-js";
-
-import { isSupabaseConfigured, publicEnv } from "@/lib/env/public";
+import { isSupabaseConfigured } from "@/lib/env/public";
+import { createPublicClient } from "@/lib/supabase/public";
 
 const headers = { "Cache-Control": "no-store" };
 
@@ -16,11 +15,7 @@ export async function GET() {
   if (!isSupabaseConfigured()) {
     return Response.json({ ok: false, database: "not configured" }, { status: 503, headers });
   }
-  const { NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY } = publicEnv();
-  const db = createClient(NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-  const { error } = await db.from("songs").select("id").limit(1);
+  const { error } = await createPublicClient().from("songs").select("id").limit(1);
   return error
     ? Response.json({ ok: false, database: "unreachable" }, { status: 503, headers })
     : Response.json({ ok: true, database: "ok" }, { headers });

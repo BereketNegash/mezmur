@@ -33,16 +33,150 @@
   },
   "metadata": {
     "title": "Mezmur — Ethiopian Gospel lyrics, beautifully presented",
-    "description": "A worship lyrics platform for Ethiopian and Eritrean churches. Amharic first, English fully supported."
+    "description": "A worship lyrics platform for Ethiopian and Eritrean churches. Amharic first, English fully supported.",
+    "homeTitle": "Mezmur — Amharic gospel lyrics & worship presentation for Ethiopian churches",
+    "homeDescription": "Search Ethiopian gospel (mezmur) lyrics in Amharic, plan your worship service and project it beautifully — even offline. No account needed to present.",
+    "keywords": "Mezmur, mezmur lyrics, Ethiopian gospel songs, Ethiopian gospel lyrics, Amharic gospel lyrics, Amharic worship songs, Amharic mezmur, Ethiopian worship songs, Ethiopian church, Eritrean church, Ethiopian protestant songs, worship lyrics projector, church presentation software, church projection software, lyrics on projector, PowerPoint alternative for church, መዝሙር, የመዝሙር ግጥም",
+    "ogAlt": "Mezmur — Ethiopian Gospel lyrics, beautifully presented"
   },
   "home": {
-    "eyebrow": "Discover. Prepare. Worship.",
-    "heroTitle": "Ethiopian Gospel lyrics, beautifully presented",
-    "heroBody": "A worship lyrics platform for Ethiopian and Eritrean churches, at home and in the diaspora. Amharic first, English fully supported.",
-    "ctaRegister": "Create a free account",
-    "ctaLogin": "Sign in",
-    "ctaBrowse": "Find songs and present — no account needed",
-    "ctaStudio": "Open the Worship Studio"
+    "nav": {
+      "label": "Main navigation",
+      "songs": "Songs",
+      "studio": "Present",
+      "features": "Features",
+      "faq": "FAQ",
+      "signIn": "Sign in",
+      "register": "Free account"
+    },
+    "hero": {
+      "eyebrow": "Discover. Prepare. Worship.",
+      "titleLead": "Ethiopian Gospel lyrics,",
+      "titleHighlight": "beautifully presented",
+      "body": "Find mezmur lyrics in Amharic, plan your worship service, and project it beautifully on a projector or TV — even when the internet drops. Made for Ethiopian and Eritrean churches at home and across the diaspora.",
+      "searchLabel": "Search songs",
+      "searchPlaceholder": "Song title or a line of lyrics…",
+      "searchButton": "Search",
+      "ctaPresent": "Start presenting now",
+      "ctaBrowse": "Browse songs",
+      "trustAccount": "No account needed to present",
+      "trustOffline": "Works offline",
+      "trustLanguages": "Amharic & English"
+    },
+    "demo": {
+      "description": "Illustration of the Worship Studio: the service order on the left, the slides in the middle, and on the right what the congregation sees on the projector.",
+      "studio": "Worship Studio",
+      "projector": "Projector",
+      "live": "Live",
+      "next": "Next",
+      "service": "Sunday service",
+      "itemSong": "Song of praise",
+      "itemScripture": "Scripture reading",
+      "itemNotice": "Announcement",
+      "black": "Black",
+      "clear": "Clear",
+      "logo": "Logo",
+      "slide1a": "ስምህ ለዘላለም ይባረክ",
+      "slide1b": "ክብርህ በምድር ሁሉ ይሁን",
+      "slide1en": "May your name be blessed forever",
+      "slide2a": "በሙሉ ልቤ አመሰግንሃለሁ",
+      "slide2b": "ድንቅ ሥራህን እናገራለሁ",
+      "slide2en": "I thank you with all my heart",
+      "slide3a": "ሃሌ ሉያ፣ ሃሌ ሉያ",
+      "slide3b": "ለአምላካችን ክብር ይሁን",
+      "slide3en": "Hallelujah — glory to our God",
+      "church": "Your church name"
+    },
+    "features": {
+      "eyebrow": "Built for your worship team",
+      "title": "Everything your Sunday service needs, in one place",
+      "body": "From finding the song to the projector screen — designed around the way Ethiopian churches worship.",
+      "searchTitle": "Search that understands Amharic",
+      "searchBody": "ሀ, ሐ or ኀ — however you spell it, the song is found. You can search in Latin letters too.",
+      "studioTitle": "A real worship studio",
+      "studioBody": "See the next slide while the congregation sees the current one on a second screen. Run it all from the keyboard — black, clear or logo in one key.",
+      "themesTitle": "Beautiful themes and moving backgrounds",
+      "themesBody": "Calm looping backgrounds, your own photos and videos, and your church's name and logo on every slide.",
+      "plannerTitle": "Service planning",
+      "plannerBody": "Line up songs, scripture, announcements and blank slides. Choose the order each song is sung in.",
+      "offlineTitle": "Works without internet",
+      "offlineBody": "Download the service beforehand and keep presenting even if the internet goes down.",
+      "importTitle": "Import from PowerPoint & Word",
+      "importBody": "Import the songs you already have (.pptx, .docx, .txt) in one go — they're split into verses and chorus automatically.",
+      "teamTitle": "For the whole team",
+      "teamBody": "Invite worship leaders, operators and musicians, each with the right permissions.",
+      "languagesTitle": "Amharic first, English too",
+      "languagesBody": "The whole app in Amharic and English, with Ethiopic text that stays crisp and is never clipped on screen."
+    },
+    "search": {
+      "eyebrow": "Amharic search",
+      "title": "Type it however you spell it — the song is found",
+      "body": "Many of us spell the same word with different letters. Mezmur treats letters that sound alike as one, so “ሐሌሉያ”, “ሃሌሉያ” and “ሀሌሉያ” all find the same song.",
+      "families": "Letters treated as one",
+      "latin": "Latin letters work too",
+      "found": "Found"
+    },
+    "steps": {
+      "eyebrow": "How it works",
+      "title": "From search to screen in three steps",
+      "n1": "1",
+      "t1": "Find or add the song",
+      "b1": "Search the song library, or paste the lyrics and add a song in seconds.",
+      "n2": "2",
+      "t2": "Plan the service",
+      "b2": "Put songs and announcements in order and pick a theme you love.",
+      "n3": "3",
+      "t3": "Present",
+      "b3": "Connect the projector, press Present — and the congregation sings."
+    },
+    "offline": {
+      "eyebrow": "Reliable",
+      "title": "The internet may drop. Worship won't.",
+      "body": "In many churches the internet isn't reliable. Mezmur downloads the service ahead of time, checks that everything was saved, and then presents without any connection.",
+      "point1": "Download a service with one click",
+      "point2": "Songs, backgrounds and your logo are saved on the computer",
+      "point3": "Changes made offline are saved when you're back online",
+      "card": "Sunday service",
+      "songs": "Songs",
+      "backgrounds": "Backgrounds",
+      "logo": "Church logo"
+    },
+    "singers": {
+      "eyebrow": "Singers",
+      "title": "Ethiopian gospel singers and their albums",
+      "body": "Mezmur's catalogue lists singers and their albums. Lyrics are being added over time — and you can add your church's own songs any time.",
+      "all": "See all songs"
+    },
+    "faq": {
+      "eyebrow": "Questions",
+      "title": "Frequently asked questions",
+      "q1": "Is Mezmur free?",
+      "a1": "Yes. Finding and presenting songs is free and needs no account. Creating an account to add your own songs is free too.",
+      "q2": "Do I need an account?",
+      "a2": "Not to find and present songs. To add your own songs, save services and invite your team, create a free account.",
+      "q3": "Does it work without internet?",
+      "a3": "Yes. While you're online, choose “Download for offline” on a service; after that you can present it with no connection at all.",
+      "q4": "What do I need on Sunday morning?",
+      "a4": "A computer with Chrome or Edge, and a projector or TV as a second screen. There's nothing to install.",
+      "q5": "Can we add our church's own songs?",
+      "a5": "Yes. The songs you add belong to you and your church only; nobody else sees them.",
+      "q6": "Can we bring in songs from PowerPoint?",
+      "a6": "Yes. With a free account, import .pptx, .docx or .txt files, or paste the lyrics. Each song is split into verses and chorus, and you check it before saving.",
+      "q7": "Can we present in English too?",
+      "a7": "Yes. You can add and present English songs, and the whole app is available in English."
+    },
+    "cta": {
+      "title": "Get ready for this Sunday",
+      "body": "Find your songs, plan your service and present with confidence.",
+      "register": "Create a free account"
+    },
+    "footer": {
+      "tagline": "Ethiopian Gospel lyrics, beautifully presented.",
+      "product": "Product",
+      "account": "Account",
+      "language": "Language",
+      "copyright": "© {year} Mezmur"
+    }
   },
   "auth": {
     "email": "Email",
@@ -207,7 +341,8 @@
     "errorTitle": "Couldn't load songs",
     "closeMatch": "Close match",
     "favorite": "Favourite",
-    "importSongs": "Import songs"
+    "importSongs": "Import songs",
+    "metaDescription": "Search, read and present Ethiopian gospel song lyrics in Amharic and English — no account needed."
   },
   "songLanguages": {
     "am": "Amharic",
@@ -253,7 +388,9 @@
     "copyright": "© {owner}",
     "demo": "Demo content",
     "noLyrics": "This song has no lyrics yet.",
-    "present": "Present"
+    "present": "Present",
+    "metaTitle": "{title} — lyrics",
+    "metaTitleArtist": "{title} by {artist} — lyrics"
   },
   "editor": {
     "newTitle": "New song",

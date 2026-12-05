@@ -51,7 +51,16 @@ describe("message catalogues", () => {
 
   it("Amharic strings are actually Amharic (Ethiopic script), apart from proper names", () => {
     const am = catalogues.am!;
-    const allowedLatin = new Set(["common.languages.en", "song.bpm", "song.copyright"]);
+    const allowedLatin = new Set([
+      "common.languages.en",
+      "song.bpm",
+      "song.copyright",
+      // The homepage's projector demo shows a bilingual slide: its subtitle line is English
+      // in both languages, as it would be on a real two-language slide.
+      "home.demo.slide1en",
+      "home.demo.slide2en",
+      "home.demo.slide3en",
+    ]);
     const latinOnly = Object.entries(am).filter(
       ([key, value]) => !allowedLatin.has(key) && !/[ሀ-᎟ⶀ-⷟]/.test(value),
     );

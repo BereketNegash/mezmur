@@ -7,15 +7,36 @@ import { SongReader } from "@/components/songs/song-reader";
 import { Link } from "@/i18n/navigation";
 import { type AppLocale } from "@/i18n/routing";
 import { getCurrentUser } from "@/lib/auth/session";
+import { describeLines, localeAlternates } from "@/lib/seo";
 import { canEditIn, getSongDetail } from "@/lib/songs/queries";
 import { getMyWorkspaces, resolveActiveWorkspace } from "@/lib/workspaces/queries";
 
 export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/songs/[id]">): Promise<Metadata> {
-  const { id } = await params;
+  const { locale, id } = await params;
   const song = await getSongDetail(id, null).catch(() => null);
-  return { title: song?.titleAm, robots: { index: false } };
+  if (!song) return { robots: { index: false } };
+  // Only public songs can be found by search engines (visitors without an account only ever
+  // see approved public songs). Private church songs and demo placeholders stay out.
+  const isDemo = song.organizationId === null && song.sourceNote.startsWith("DEMO DATA");
+  if (song.visibility !== "public" || isDemo)
+    return { title: song.titleAm, robots: { index: false } };
+
+  const t = await getTranslations({ locale: locale as AppLocale, namespace: "song" });
+  const artist = song.artists[0]?.name;
+  const title = artist
+    ? t("metaTitleArtist", { title: song.titleAm, artist })
+    : t("metaTitle", { title: song.titleAm });
+  const description = describeLines(
+    [song.titleEn, ...(song.sections[0]?.lyrics.split("\n").slice(0, 3) ?? [])].filter(Boolean),
+  );
+  return {
+    title,
+    description,
+    alternates: localeAlternates(locale as AppLocale, `/songs/${song.id}`),
+    openGraph: { type: "article", title, description },
+  };
 }
 
 export default async function SongPage({ params }: PageProps<"/[locale]/songs/[id]">) {

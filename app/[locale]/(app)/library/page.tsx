@@ -22,15 +22,26 @@ import {
   type LibraryParams,
   type LibraryScope,
 } from "@/lib/songs/queries";
+import { localeAlternates } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import { getMyWorkspaces, resolveActiveWorkspace, type Workspace } from "@/lib/workspaces/queries";
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: PageProps<"/[locale]/library">): Promise<Metadata> {
-  const { locale } = await params;
-  const t = await getTranslations({ locale: locale as AppLocale, namespace: "library" });
-  return { title: t("title") };
+  const locale = (await params).locale as AppLocale;
+  const query = await searchParams;
+  const t = await getTranslations({ locale, namespace: "library" });
+  // Search and filter results are endless variations of this page: keep them out of the
+  // index (still followed, so the songs they link to are found).
+  const filtered = Object.values(query).some((v) => v !== undefined && v !== "");
+  return {
+    title: t("title"),
+    description: t("metaDescription"),
+    alternates: localeAlternates(locale, "/library"),
+    ...(filtered ? { robots: { index: false, follow: true } } : {}),
+  };
 }
 
 function hrefWith(
