@@ -4,7 +4,7 @@
 
 ## Current milestone: M4 — Offline + PWA ✅ complete → next: M5 — Billing and entitlements
 
-**Status:** M0 done (session 1), M1 done (session 3), M2 done (session 4), M3 done (sessions 5 and 7), M4 done (session 8; acceptance test passes: a full service is presented with the network disabled after download). Owner requests along the way: church-name footer + cross logo (session 5), bulk song import (session 6), moving backgrounds (session 8). Next session starts M5 (needs the owner's billing decisions — see Concerns #5). **Live (session 11):** deployed to Vercel + Supabase (Frankfurt) at https://mezmur23.com — waiting for the owner to point the IONOS DNS at Vercel and connect an IONOS mailbox for sign-up emails.
+**Status:** M0 done (session 1), M1 done (session 3), M2 done (session 4), M3 done (sessions 5 and 7), M4 done (session 8; acceptance test passes: a full service is presented with the network disabled after download). Owner requests along the way: church-name footer + cross logo (session 5), bulk song import (session 6), moving backgrounds (session 8). Next session starts M5 (needs the owner's billing decisions — see Concerns #5). **Live since session 11:** https://mezmur23.com (Vercel + Supabase, Frankfurt; sign-up emails through the IONOS mailbox no-reply@mezmur23.com).
 
 ### M0 implementation plan (one page)
 
@@ -336,6 +336,12 @@
 - Tests: `pnpm test` → 19 files, 318/318 · lint/typecheck/format clean · `pnpm test:live` against https://mezmur-mauve.vercel.app → 2/2 (find a song and present it; account pages ask for sign-in), on both releases · `GET /api/health` → `{"ok":true,"database":"ok"}` served from `fra1`. Integration and E2E suites not re-run: no migration or existing app code changed this session.
 - **Owner to do:** (1) IONOS DNS: `A @ → 76.76.21.21`, delete any `AAAA @`, `CNAME www → cname.vercel-dns.com`; (2) create a mailbox (e.g. no-reply@mezmur23.com) and enter it under Supabase → Authentication → Emails → SMTP; then the templates get pushed and sign-up emails reach everyone. Optional: Resend for invitation emails (until then the app shows the invite link to copy).
 - Free-plan limits recorded in README: Vercel Hobby is non-commercial; Supabase Free has 1 GB of file storage for everyone, so the media entitlement placeholder (1 GB per church) can't hold for many churches on this plan.
+
+### Session 11 (continued) — mezmur23.com connected
+
+- Owner changed the IONOS DNS (`A @ → 76.76.21.21`, `CNAME www`; no `AAAA`) and connected the mailbox no-reply@mezmur23.com as Supabase's SMTP (smtp.ionos.com:587). Vercel reports both domains configured; Let's Encrypt certificate issued; `www` and `http` redirect (308) to `https://mezmur23.com`.
+- Bilingual confirmation and password-reset email templates pushed (accepted now that custom SMTP is set).
+- Checks on the real domain: `pnpm test:live` → 2/2 · `/api/health` → 200 · a real sign-up on https://mezmur23.com/am/register (with no-reply@mezmur23.com) created the account, sent the confirmation email through IONOS (`confirmation_sent_at` set) and showed “ኢሜይልዎን ይመልከቱ”. The test account and its empty workspace were then deleted (database back to 0 accounts, 3 demo songs, 17 artists).
 
 ## Deliverables checklist (Spec §13)
 
