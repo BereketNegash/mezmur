@@ -367,6 +367,12 @@
   - `CI=1 pnpm test:e2e` → 38/38. New: `home.spec.ts` 7, covering homepage search → library, buttons and anchors, FAQ, no sideways scroll on phones, metadata/canonical/hreflang/share image/JSON-LD, robots.txt + sitemap.xml, and noindex on filtered library and demo songs.
   - No console errors on /am, /en or the phone view.
 - No new dependencies. Lighthouse not run (not installed; would be a new tool download).
+- **Released 2026-12-05 with the owner's approval** (`pnpm deploy:prod --confirm`; no database changes). Checked on https://mezmur23.com:
+  - `pnpm test:live` → 2/2;
+  - `/am`, `/en`, `/robots.txt`, `/sitemap.xml`, `/og/mezmur-{am,en}.png` → 200;
+  - `/api/health` → `{"ok":true,"database":"ok"}`;
+  - canonical and share image use `https://mezmur23.com`; the sitemap lists 4 pages (the live database only has demo songs, which are left out);
+  - the new homepage renders with the singer list and no console errors.
 - **Owner to do after release:** verify mezmur23.com in Google Search Console (DNS TXT at IONOS) and submit the sitemap; import into Bing Webmaster Tools.
 
 ## Deliverables checklist (Spec §13)
