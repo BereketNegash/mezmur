@@ -14,6 +14,7 @@ export default function robots(): MetadataRoute.Robots {
     "dashboard",
     "settings",
     "services",
+    "verses",
     "church",
     "songs/new",
     "songs/import",

@@ -156,6 +156,7 @@ describe("robots.txt", () => {
       "/am/dashboard",
       "/en/settings",
       "/am/songs/*/edit",
+      "/en/verses",
     ])
       expect(disallow, path).toContain(path);
     for (const open of ["/am/library", "/en/songs/", "/am", "/en"])

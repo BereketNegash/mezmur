@@ -255,7 +255,8 @@
     "library": "Library",
     "studio": "Worship Studio",
     "church": "Church",
-    "services": "Services"
+    "services": "Services",
+    "verses": "Sermon verses"
   },
   "workspace": {
     "label": "Workspace",
@@ -949,5 +950,59 @@
     "studioName": "Guest",
     "addOwn": "Register to add your own songs",
     "songs": "Songs"
+  },
+  "verses": {
+    "title": "Sermon verses",
+    "intro": "Type or paste the Bible verses for a sermon and show them on screen like song lyrics. Mezmur has no built-in Bible — the verses are yours.",
+    "new": "New verse list",
+    "newTitle": "New verse list",
+    "editTitle": "Verse list",
+    "empty": "No verse lists yet",
+    "emptyBody": "Prepare the verses for Sunday's sermon: add each passage with its reference, then show it on the projector.",
+    "emptyReadOnly": "Your worship leaders haven't prepared any verse lists yet.",
+    "verseCount": "{count, plural, =0 {No verses} one {# verse} other {# verses}}",
+    "updated": "Changed {date}",
+    "open": "Open",
+    "copy": "Copy",
+    "copyOf": "{title} (copy)",
+    "copied": "Copy created.",
+    "back": "All verse lists",
+    "listTitle": "Title",
+    "listTitlePlaceholder": "e.g. Sunday Dec 7 – Hope",
+    "readOnly": "Only owners, admins and worship leaders can change verse lists.",
+    "needsTitle": "Add a title to start saving",
+    "conflict": "Someone else changed this list while you were editing.",
+    "conflictReload": "Load their version",
+    "conflictOverwrite": "Keep my version",
+    "add": {
+      "heading": "Add verses",
+      "reference": "Reference",
+      "referencePlaceholder": "e.g. ሮሜ 5፥1-5",
+      "text": "Verse text",
+      "textPlaceholder": "Type or paste the verses here…",
+      "textHelp": "Verse numbers like “1 …”, “1. …” or “[1] …” are split into separate verses automatically.",
+      "found": "{count, plural, one {# verse} other {# verses}} found",
+      "mismatch": "The numbers in the text ({first}–{last}) don't match the reference. Check the reference before adding.",
+      "submit": "Add to list",
+      "added": "{count, plural, one {# verse added} other {# verses added}}.",
+      "full": "A list can hold up to {max} verses."
+    },
+    "list": {
+      "heading": "Verses",
+      "empty": "No verses yet. Add the first passage above.",
+      "drag": "Drag to reorder: {reference}",
+      "moveUp": "Move up: {reference}",
+      "moveDown": "Move down: {reference}",
+      "edit": "Edit: {reference}",
+      "remove": "Delete: {reference}",
+      "done": "Done",
+      "noReference": "No reference",
+      "number": "Verse number",
+      "removed": "Verse deleted."
+    },
+    "deleteList": "Delete list",
+    "deleteConfirm": "Delete this verse list?",
+    "deleteBody": "The list and its verses will be removed for everyone in your church.",
+    "deleted": "Verse list deleted."
   }
 }

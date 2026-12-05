@@ -3,7 +3,7 @@
  * songs and present them in the studio; adding songs and everything personal or church-wide
  * needs an account. Pages check again on the server — this only decides redirects.
  */
-const SIGNED_IN_PREFIXES = ["/dashboard", "/settings", "/church", "/services"];
+const SIGNED_IN_PREFIXES = ["/dashboard", "/settings", "/church", "/services", "/verses"];
 const SONG_WRITE = /^\/songs\/(new|import)(\/|$)|^\/songs\/[^/]+\/edit(\/|$)/;
 
 const under = (path: string, prefix: string) => path === prefix || path.startsWith(`${prefix}/`);

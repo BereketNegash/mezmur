@@ -1,4 +1,5 @@
 import {
+  BookOpenTextIcon,
   BuildingIcon,
   CalendarDaysIcon,
   LayoutDashboardIcon,
@@ -10,7 +11,7 @@ import {
 
 export interface NavItem {
   href: string;
-  labelKey: "dashboard" | "library" | "settings" | "studio" | "services" | "church";
+  labelKey: "dashboard" | "library" | "settings" | "studio" | "services" | "verses" | "church";
   /** Routes outside /[locale] (plain link, no locale prefix). */
   unlocalized?: boolean;
   icon: LucideIcon;
@@ -27,6 +28,7 @@ export function navItems(activeChurchSlug: string | null): NavItem[] {
     { href: "/dashboard", labelKey: "dashboard", icon: LayoutDashboardIcon },
     { href: "/library", labelKey: "library", icon: LibraryIcon, also: ["/songs"] },
     { href: "/services", labelKey: "services", icon: CalendarDaysIcon },
+    { href: "/verses", labelKey: "verses", icon: BookOpenTextIcon },
     { href: "/studio/quick", labelKey: "studio", icon: MonitorPlayIcon, unlocalized: true },
     ...(activeChurchSlug
       ? [

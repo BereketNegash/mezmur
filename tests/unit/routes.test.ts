@@ -23,6 +23,9 @@ describe("who needs an account", () => {
       "/church/c-1/members",
       "/services",
       "/services/new",
+      "/verses",
+      "/verses/new",
+      "/verses/00000000-0000-4000-8000-000000000001",
     ])
       expect(requiresSignIn(path), path).toBe(true);
   });

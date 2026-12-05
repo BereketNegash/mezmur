@@ -989,6 +989,96 @@ export type Database = {
           },
         ];
       };
+      verse_list_items: {
+        Row: {
+          break_before: string;
+          created_at: string;
+          id: string;
+          list_id: string;
+          reference: string;
+          sort_order: number;
+          text: string;
+          updated_at: string;
+          verse_number: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          break_before?: string;
+          created_at?: string;
+          id?: string;
+          list_id: string;
+          reference?: string;
+          sort_order?: number;
+          text: string;
+          updated_at?: string;
+          verse_number?: number | null;
+        };
+        Update: {
+          break_before?: string;
+          created_at?: string;
+          id?: string;
+          list_id?: string;
+          reference?: string;
+          sort_order?: number;
+          text?: string;
+          updated_at?: string;
+          verse_number?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "verse_list_items_list_id_fkey";
+            columns: ["list_id"];
+            isOneToOne: false;
+            referencedRelation: "verse_lists";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      verse_lists: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          deleted_at: string | null;
+          id: string;
+          organization_id: string;
+          slide_mode: string;
+          title: string;
+          updated_at: string;
+          verses_per_slide: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+          id?: string;
+          organization_id: string;
+          slide_mode?: string;
+          title: string;
+          updated_at?: string;
+          verses_per_slide?: number;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+          id?: string;
+          organization_id?: string;
+          slide_mode?: string;
+          title?: string;
+          updated_at?: string;
+          verses_per_slide?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "verse_lists_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -999,12 +1089,14 @@ export type Database = {
         Args: { p_date?: string; p_service_id: string; p_title?: string };
         Returns: string;
       };
+      copy_verse_list: { Args: { p_list_id: string; p_title?: string }; Returns: string };
       create_church: {
         Args: { p_city?: string; p_country?: string; p_default_locale?: string; p_name: string };
         Returns: string;
       };
       delete_service: { Args: { p_service_id: string }; Returns: undefined };
       delete_song: { Args: { p_song_id: string }; Returns: undefined };
+      delete_verse_list: { Args: { p_list_id: string }; Returns: undefined };
       find_similar_songs: {
         Args: {
           p_exclude_id?: string;
@@ -1041,6 +1133,10 @@ export type Database = {
         Returns: Json;
       };
       save_song: { Args: { p_song: Json }; Returns: Json };
+      save_verse_list: {
+        Args: { p_expected_updated_at?: string; p_force?: boolean; p_list: Json };
+        Returns: Json;
+      };
       search_key: { Args: { input: string }; Returns: string };
       search_songs: {
         Args: {
