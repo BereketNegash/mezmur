@@ -506,21 +506,31 @@ describe("search_songs and find_similar_songs", () => {
   });
 
   it("warns about likely duplicates in the same workspace only", async () => {
+    // A title and first line of its own: the other tests here save many songs called
+    // "የሙከራ መዝሙር", and only the five closest matches come back (in no set order among ties).
+    const verse = crypto.randomUUID();
+    const original = songPayload(churchA, {
+      title_am: "የተደጋጋሚ ፍለጋ ማሳያ",
+      sections: [{ id: verse, type: "verse", number: 1, lyrics: "ብርሃን በጨለማ ያበራል\nሁለተኛ መስመር" }],
+      arrangement: [verse],
+    });
+    expect((await saveSong(leader.client, original)).error).toBeNull();
+
     const { data } = await leader.client.rpc("find_similar_songs", {
       p_organization_id: churchA,
-      p_title: "የሙከራ መዝሙር",
+      p_title: "የተደጋጋሚ ፍለጋ ማሳያ",
       p_first_line: "",
     });
-    expect(data?.map((r) => r.id)).toContain(song.id);
+    expect(data?.map((r) => r.id)).toContain(original.id);
     const byFirstLine = await leader.client.rpc("find_similar_songs", {
       p_organization_id: churchA,
       p_title: "",
-      p_first_line: "ሰላም ለአለም ይሁን",
+      p_first_line: "ብርሃን በጨለማ ያበራል",
     });
-    expect(byFirstLine.data?.map((r) => r.id)).toContain(song.id);
+    expect(byFirstLine.data?.map((r) => r.id)).toContain(original.id);
     const outsiderView = await outsider.client.rpc("find_similar_songs", {
       p_organization_id: churchA,
-      p_title: "የሙከራ መዝሙር",
+      p_title: "የተደጋጋሚ ፍለጋ ማሳያ",
       p_first_line: "",
     });
     expect(outsiderView.data).toEqual([]);
