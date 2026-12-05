@@ -199,3 +199,13 @@ One line per decision: **what** — _why_. Newest at the bottom of each section.
 - **Public pages read Supabase with a cookie-less client (`lib/supabase/public.ts`)** — reading cookies would make the sitemap, homepage and health check render per request; the publishable key and RLS only ever return public rows.
 - **Search Console ownership is proven with a DNS TXT record at IONOS (recommended), with optional `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` / `NEXT_PUBLIC_BING_SITE_VERIFICATION` meta tags** — the DNS method covers the whole domain and needs no release; the env vars exist for owners who prefer the tag.
 - **No new dependencies this session.**
+
+## Sermon verses (session 13)
+
+- **No built-in Bible; every verse comes from the presenter** — owner's requirement; it also avoids Bible translation copyrights (most Amharic translations are not public domain). Book names are free text, not a list.
+- **One database row per verse (reference + verse number + text), not one row per passage** — verses must be reordered, edited, deleted and moved between slides one by one; slide ranges like "ሮሜ 5፥1-3" are rebuilt in step 2 from neighbouring verses with the same book and chapter.
+- **`break_before` (auto / before / join) on each verse, and `slide_mode` + `verses_per_slide` on the list** — "move this verse to the previous/next slide" (step 2) is stored as a forced break or a join on the verse, so the automatic layout can still adapt to the projector's size.
+- **Same permissions and save pattern as services** — owners, admins and worship leaders edit; every church member (including operators) reads and presents; atomic `save_verse_list` with a conflict check, copy and soft delete. Max 500 verses per list (no realistic sermon gets close).
+- **Paste splitting only trusts chains of consecutive numbers** — Amharic text often contains numbers ("40 ቀን", "3ኛው", "1ኛ ቆሮንቶስ 13፥4"); requiring 1-2-3… (or clearly marked "[n]"/"n." numbers) avoids cutting a verse at an ordinary number. A warning, not a refusal, when the text's numbers don't match the reference.
+- **Tests use placeholder sentences, not Bible text** — same rule as demo songs; nothing in the repository reproduces a translation.
+- **No new dependencies** — dnd-kit (already used by the service planner) handles drag and drop.

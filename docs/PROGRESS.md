@@ -4,7 +4,7 @@
 
 ## Current milestone: M4 — Offline + PWA ✅ complete → next: M5 — Billing and entitlements
 
-**Status:** M0 done (session 1), M1 done (session 3), M2 done (session 4), M3 done (sessions 5 and 7), M4 done (session 8; acceptance test passes: a full service is presented with the network disabled after download). Owner requests along the way: church-name footer + cross logo (session 5), bulk song import (session 6), moving backgrounds (session 8). Next session starts M5 (needs the owner's billing decisions — see Concerns #5). **Live since session 11:** https://mezmur23.com (Vercel + Supabase, Frankfurt; sign-up emails through the IONOS mailbox no-reply@mezmur23.com).
+**Status:** M0 done (session 1), M1 done (session 3), M2 done (session 4), M3 done (sessions 5 and 7), M4 done (session 8; acceptance test passes: a full service is presented with the network disabled after download). Owner requests along the way: church-name footer + cross logo (session 5), bulk song import (session 6), moving backgrounds (session 8). Next session starts M5 (needs the owner's billing decisions — see Concerns #5). **In progress (session 13): owner request "Sermon verses"** — step 1 of 4 done, waiting for the owner before step 2. **Live since session 11:** https://mezmur23.com (Vercel + Supabase, Frankfurt; sign-up emails through the IONOS mailbox no-reply@mezmur23.com).
 
 ### M0 implementation plan (one page)
 
@@ -375,6 +375,37 @@
   - the new homepage renders with the singer list and no console errors.
 - **Owner to do after release:** verify mezmur23.com in Google Search Console (DNS TXT at IONOS) and submit the sitemap; import into Bing Webmaster Tools.
 - Owner reports the Search Console steps finished (2026-12-05). The TXT record couldn't be checked from the cloud session, whose network only resolves addresses. Fetched as Googlebot: `/sitemap.xml`, `/robots.txt`, `/am`, `/en` and `/am/library` → 200; `/am` carries no `noindex`.
+
+### Session 13 — 2026-12-05 (owner request: Sermon verses, step 1 of 4)
+
+- Owner asked for **Sermon verses**: a presenter enters their own Bible verses before a sermon and shows them like song lyrics. There is no built-in Bible; every verse is typed or pasted by the church. Four steps, each shown to the owner before the next: (1) data model + entry form + paste splitting, (2) automatic slide splitting + preview, (3) slide design, (4) service order + presenting controls.
+- Paused for this: "add more real songs". Real Amharic lyrics need public-domain status or written permission (SPEC); the owner hasn't chosen a source yet. Nothing was imported.
+- **Step 1 done (not released, migration only on the local database):**
+  - Migration `20261206000100_sermon_verses.sql`:
+    - `verse_lists` holds the title and slide settings (`slide_mode` auto/fixed, `verses_per_slide` 1–6) and is soft-deleted.
+    - `verse_list_items` has one row per verse: reference, verse number, text and `break_before` (auto/before/join, for step 2's "move to previous/next slide").
+    - RLS: every church member reads; owners, admins and worship leaders write (same as services). Column grants; anon gets nothing.
+    - RPCs: `save_verse_list` (atomic, conflict check, max 500 verses), `copy_verse_list`, `delete_verse_list`.
+  - `lib/verses/reference.ts`: reads "ሮሜ 5፥1-5", "ዮሐ. 3:16", "1ኛ ቆሮንቶስ 13፡4–7", "መዝሙረ ዳዊት 23". Unreadable references are kept as typed.
+  - `lib/verses/split.ts`: splits pasted text into verses.
+    - Formats: "1 …", "1. …", "[1] …", "1) …", one paragraph, numbers stuck to words, superscripts and Ethiopic numerals ፩–፻.
+    - Only consecutive numbers count as verse numbers, so "40 ቀን", "3ኛው" and "1ኛ ቆሮንቶስ 13፥4" stay text.
+    - Text without numbers splits by line when the line count matches the reference.
+    - Shows a warning when the text's numbers don't match the reference.
+  - Pages `/verses`, `/verses/new` and `/verses/[id]` (sign-in required, `noindex`, "Sermon verses" in the sidebar):
+    - list with copy;
+    - editor with title, "Add verses" form (live preview of the split, count, mismatch warning), autosave, conflict handling, copy and delete;
+    - verse rows: drag and drop (mouse, touch, keyboard), move up/down, edit reference/number/text, delete.
+    - On phones the row buttons sit under the verse so the text keeps the full width.
+  - Test verse text is placeholder wording written for the tests (no Bible text).
+- Tests:
+  - `pnpm lint` clean · `pnpm typecheck` clean · `pnpm format:check` → "All matched files use Prettier code style!"
+  - `pnpm test` → 21 files, 357/357. New: `verses.test.ts` 27, covering references, Ethiopic numerals and every paste format.
+  - `pnpm test:integration` → 6 files, 130/130. New: `rls/verses.test.ts` 9, covering who reads and writes, atomic reorder/edit/delete, 40 verses OK and 501 refused, invalid values, cross-church hijack, conflicts, copy and soft delete. `routes.test.ts` also covers `/verses`.
+  - `CI=1 pnpm test:e2e` → 40/40. New: `verses.spec.ts` 2. It pastes, checks the preview and mismatch, drags, moves, edits, deletes, reloads, copies and deletes a list; signed-out visitors are sent to log in.
+  - Screenshots checked on desktop and phone (390 px, no sideways scrolling).
+- No new dependencies (dnd-kit was already used by the service planner).
+- **Release needs the owner's approval** and includes the new migration (`pnpm db:deploy`), after the remaining steps.
 
 ## Deliverables checklist (Spec §13)
 
