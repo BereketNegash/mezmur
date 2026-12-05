@@ -4,7 +4,7 @@
 
 ## Current milestone: M4 — Offline + PWA ✅ complete → next: M5 — Billing and entitlements
 
-**Status:** M0 done (session 1), M1 done (session 3), M2 done (session 4), M3 done (sessions 5 and 7), M4 done (session 8; acceptance test passes: a full service is presented with the network disabled after download). Owner requests along the way: church-name footer + cross logo (session 5), bulk song import (session 6), moving backgrounds (session 8). Next session starts M5 (needs the owner's billing decisions — see Concerns #5). **In progress (session 13): owner request "Sermon verses"** — step 1 of 4 done, waiting for the owner before step 2. **Live since session 11:** https://mezmur23.com (Vercel + Supabase, Frankfurt; sign-up emails through the IONOS mailbox no-reply@mezmur23.com).
+**Status:** M0 done (session 1), M1 done (session 3), M2 done (session 4), M3 done (sessions 5 and 7), M4 done (session 8; acceptance test passes: a full service is presented with the network disabled after download). Owner requests along the way: church-name footer + cross logo (session 5), bulk song import (session 6), moving backgrounds (session 8). Next session starts M5 (needs the owner's billing decisions — see Concerns #5). **In progress (session 13): owner request "Sermon verses"** — steps 1–2 of 4 done, waiting for the owner before step 3. **Live since session 11:** https://mezmur23.com (Vercel + Supabase, Frankfurt; sign-up emails through the IONOS mailbox no-reply@mezmur23.com).
 
 ### M0 implementation plan (one page)
 
@@ -406,6 +406,37 @@
   - Screenshots checked on desktop and phone (390 px, no sideways scrolling).
 - No new dependencies (dnd-kit was already used by the service planner).
 - **Release needs the owner's approval** and includes the new migration (`pnpm db:deploy`), after the remaining steps.
+
+### Session 13 (continued) — Sermon verses, step 2 of 4
+
+- Owner approved step 1 and asked for step 2 (automatic slide splitting + preview). **Not released.** No database change in this step: it uses the `slide_mode`, `verses_per_slide` and `break_before` columns from step 1.
+- `lib/verses/layout.ts`: verse slide geometry, shared by the splitter and the renderer.
+  - Settings: comfortable text size (6.2% of the screen's shorter side ≈ 67 px at 1080p), equal 6% margins left and right, line height, reference line, verse gap.
+  - Text width is estimated from character widths measured in Noto Sans Ethiopic. A 16:9 slide holds 7 lines of ≈ 36 Amharic characters comfortably; 4:3 holds narrower lines.
+- `lib/verses/slides.ts`:
+  - **Automatic:** as many whole verses per slide as fit comfortably, over the fewest slides, evenly filled (like lyrics: 3 + 2, not 4 + 1).
+  - **Fixed:** 1–6 verses per slide.
+  - A new passage (book/chapter) starts a new slide.
+  - A verse too long for one slide is split at a sentence end (else a clause mark, else between words) into even parts, each on its own slide. The verse number shows only on the first part.
+  - Each slide gets its reference: "ሮሜ 5፥1-3", "ሮሜ 5፥1-2, 5", "ሮሜ 5፥5; ዮሐ. 3:16". References that can't be read are shown as typed.
+  - **Move to previous/next slide** fixes only the slides involved: the first verse "before", the rest "join", and the next slide keeps its start. Everything else stays automatic. "Back to automatic" clears it.
+  - Deleting or reordering a verse never merges two hand-arranged slides.
+  - `balanceWeights` was moved out of the lyrics engine so both use the same balancing.
+- Editor: **Verses | Slides** tabs (with counts). The Slides tab has:
+  - layout (Automatic / Fixed number + 1–6), saved with the list;
+  - preview screen shape (16:9 / 16:10 / 4:3, preview only);
+  - every slide drawn to scale with its reference and small verse numbers, left-aligned with equal side margins, in Noto Sans Ethiopic;
+  - "Part 1 of 2" on split verses, and a warning on slides holding more than fits comfortably;
+  - arrow buttons under each slide to move its first verse back or its last verse forward.
+  - `VerseSlideView` sizes everything in container units, so step 3 can reuse it on the projector.
+- Measured in the real font, across all preview slides: the fullest slide used 82% of the available height, and no text ran past the sides.
+- Tests:
+  - `pnpm lint` clean · `pnpm typecheck` clean · `pnpm format:check` → "All matched files use Prettier code style!"
+  - `pnpm test` → 22 files, 383/383. New: `verse-slides.test.ts` 26, covering capacity by screen shape, the width estimate vs. the measured font, wrapping, auto packing (5 → 1, 12 → 4+4+4, 3+2), never past comfortable, new passage → new slide, fixed counts, overfull flag, long-verse splitting (sentence/clause/word, even parts), references, moves (previous/next/new last slide/across books/edge-only/not into split verses), automatic after a move, reset, delete/reorder keeps arranged slides apart.
+  - `pnpm test:integration` → 6 files, 130/130.
+  - `CI=1 pnpm test:e2e` → 41/41. New in `verses.spec.ts`: automatic slides and references; the text really fits each preview in Chromium; moving verses (incl. across books); saved after reload; back to automatic; fixed 3 per slide saved; a long verse split into "Part 1 of 2" / "Part 2 of 2" without overfull slides.
+  - Screenshots checked on desktop and phone (390 px, no sideways scrolling).
+- No new dependencies.
 
 ## Deliverables checklist (Spec §13)
 
