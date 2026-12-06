@@ -562,6 +562,7 @@ export type Database = {
           sort_order: number;
           theme_override_id: string | null;
           updated_at: string;
+          verse_list_id: string | null;
         };
         ComputedFields: never;
         Insert: {
@@ -577,6 +578,7 @@ export type Database = {
           sort_order?: number;
           theme_override_id?: string | null;
           updated_at?: string;
+          verse_list_id?: string | null;
         };
         Update: {
           arrangement_id?: string | null;
@@ -591,6 +593,7 @@ export type Database = {
           sort_order?: number;
           theme_override_id?: string | null;
           updated_at?: string;
+          verse_list_id?: string | null;
         };
         Relationships: [
           {
@@ -626,6 +629,13 @@ export type Database = {
             columns: ["theme_override_id"];
             isOneToOne: false;
             referencedRelation: "themes";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "service_items_verse_list_id_fkey";
+            columns: ["verse_list_id"];
+            isOneToOne: false;
+            referencedRelation: "verse_lists";
             referencedColumns: ["id"];
           },
         ];
@@ -1190,7 +1200,7 @@ export type Database = {
         | "refrain"
         | "tag"
         | "custom";
-      service_item_kind: "song" | "custom" | "scripture" | "announcement" | "blank";
+      service_item_kind: "song" | "custom" | "scripture" | "announcement" | "blank" | "verses";
       service_status: "draft" | "ready";
       song_status:
         "draft" | "pending_review" | "approved" | "rejected" | "needs_revision" | "archived";
@@ -1332,7 +1342,7 @@ export const Constants = {
         "tag",
         "custom",
       ],
-      service_item_kind: ["song", "custom", "scripture", "announcement", "blank"],
+      service_item_kind: ["song", "custom", "scripture", "announcement", "blank", "verses"],
       service_status: ["draft", "ready"],
       song_status: [
         "draft",

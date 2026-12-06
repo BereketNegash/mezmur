@@ -70,7 +70,7 @@ export async function getService(
   const { data: service, error } = await supabase
     .from("services")
     .select(
-      "id, organization_id, title, service_date, notes, status, updated_at, organizations!inner(name, type), service_items(id, sort_order, kind, song_id, arrangement_id, section_id, custom_content, theme_override_id, notes)",
+      "id, organization_id, title, service_date, notes, status, updated_at, organizations!inner(name, type), service_items(id, sort_order, kind, song_id, arrangement_id, section_id, verse_list_id, custom_content, theme_override_id, notes)",
     )
     .eq("id", serviceId)
     .order("sort_order", { referencedTable: "service_items" })
@@ -113,6 +113,7 @@ export async function getService(
         songId: i.song_id,
         arrangementId: i.arrangement_id,
         sectionId: i.section_id,
+        verseListId: i.verse_list_id,
         title: custom.title,
         text: custom.text,
         reference: custom.reference,

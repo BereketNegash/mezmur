@@ -250,3 +250,127 @@ describe("verse lists", () => {
     expect(data?.deleted_at).not.toBeNull();
   });
 });
+
+describe("verse lists in services (step 4)", () => {
+  const service = (orgId: string, items: Row[]) => ({
+    id: crypto.randomUUID(),
+    organization_id: orgId,
+    title: "የእሁድ አገልግሎት",
+    service_date: "2026-12-06",
+    notes: "",
+    status: "draft",
+    items: items.map((i): Row & { id: string } => ({ id: crypto.randomUUID(), ...i })),
+  });
+  const saveList = async (orgId: string, by: TestUser) => {
+    const list = listPayload(orgId);
+    expect((await by.client.rpc("save_verse_list", { p_list: list })).error).toBeNull();
+    return list.id;
+  };
+  const save = (by: TestUser, payload: ReturnType<typeof service>) =>
+    by.client.rpc("save_service", { p_service: payload as unknown as Json });
+
+  it("a verse list goes into the service order between other items; every member sees it", async () => {
+    const listId = await saveList(churchA, leader);
+    const plan = service(churchA, [
+      { kind: "blank" },
+      { kind: "verses", verse_list_id: listId },
+      { kind: "announcement", custom_content: { title: "ማስታወቂያ", text: "", reference: "" } },
+    ]);
+    expect((await save(leader, plan)).error).toBeNull();
+    for (const user of [owner, operator, member]) {
+      const { data } = await user.client
+        .from("service_items")
+        .select("kind, verse_list_id, verse_lists(title)")
+        .eq("service_id", plan.id)
+        .order("sort_order");
+      expect(data?.map((i) => i.kind)).toEqual(["blank", "verses", "announcement"]);
+      expect(data?.[1]).toMatchObject({
+        verse_list_id: listId,
+        verse_lists: { title: "የእሁድ ስብከት – ተስፋ" },
+      });
+    }
+    // Outsiders see neither the service nor the list.
+    expect(
+      (await outsider.client.from("service_items").select("id").eq("service_id", plan.id)).data,
+    ).toEqual([]);
+  });
+
+  it("refuses a missing list, another church's list, and a list on another kind of item", async () => {
+    const own = await saveList(churchA, leader);
+    const theirs = await saveList(churchB, outsider);
+    const noList = await save(leader, service(churchA, [{ kind: "verses" }]));
+    expect(noList.error?.message).toMatch(/verse_list_required/);
+    const foreign = await save(
+      leader,
+      service(churchA, [{ kind: "verses", verse_list_id: theirs }]),
+    );
+    expect(foreign.error?.message).toMatch(/verse_list_not_allowed/);
+    const wrongKind = await save(leader, service(churchA, [{ kind: "blank", verse_list_id: own }]));
+    expect(wrongKind.error?.message).toMatch(/verse_list_not_allowed/);
+    // Operators present but don't plan.
+    const byOperator = await save(
+      operator,
+      service(churchA, [{ kind: "verses", verse_list_id: own }]),
+    );
+    expect(byOperator.error).not.toBeNull();
+  });
+
+  it("a list deleted after planning stays in the saved service but can't be chosen again", async () => {
+    const listId = await saveList(churchA, leader);
+    const itemId = crypto.randomUUID();
+    const plan = service(churchA, []);
+    plan.items = [{ id: itemId, kind: "verses", verse_list_id: listId }];
+    expect((await save(leader, plan)).error).toBeNull();
+    expect((await leader.client.rpc("delete_verse_list", { p_list_id: listId })).error).toBeNull();
+
+    // Saving the service again (e.g. a new title) keeps working.
+    const { data: current } = await leader.client
+      .from("services")
+      .select("updated_at")
+      .eq("id", plan.id)
+      .single();
+    const resave = await leader.client.rpc("save_service", {
+      p_service: { ...plan, title: "ሌላ ርዕስ" } as unknown as Json,
+      p_expected_updated_at: current!.updated_at,
+    });
+    expect(resave.error).toBeNull();
+    // A new item can't pick the deleted list.
+    const again = await save(leader, {
+      ...plan,
+      items: [...plan.items, { id: crypto.randomUUID(), kind: "verses", verse_list_id: listId }],
+    });
+    expect(again.error?.message).toMatch(/verse_list_not_allowed/);
+
+    // "Copy last Sunday" leaves the deleted list out.
+    const { data: copyId } = await leader.client.rpc("copy_service", { p_service_id: plan.id });
+    const { data: copied } = await leader.client
+      .from("service_items")
+      .select("id")
+      .eq("service_id", copyId!);
+    expect(copied).toEqual([]);
+  });
+
+  it("copying a service keeps its verse lists; removing a list for good clears the link", async () => {
+    const listId = await saveList(churchA, leader);
+    const plan = service(churchA, [{ kind: "verses", verse_list_id: listId }]);
+    expect((await save(leader, plan)).error).toBeNull();
+    const { data: copyId } = await leader.client.rpc("copy_service", { p_service_id: plan.id });
+    const { data: copied } = await member.client
+      .from("service_items")
+      .select("kind, verse_list_id")
+      .eq("service_id", copyId!);
+    expect(copied).toEqual([{ kind: "verses", verse_list_id: listId }]);
+
+    // The platform removing the list for good (not something churches can do) leaves the
+    // service items without a list instead of failing.
+    expect((await adminClient().from("verse_lists").delete().eq("id", listId)).error).toBeNull();
+    const { data: left } = await adminClient()
+      .from("service_items")
+      .select("kind, verse_list_id")
+      .in("service_id", [plan.id, copyId!]);
+    expect(left).toEqual([
+      { kind: "verses", verse_list_id: null },
+      { kind: "verses", verse_list_id: null },
+    ]);
+  });
+});
