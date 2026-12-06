@@ -4,7 +4,7 @@
 
 ## Current milestone: M4 — Offline + PWA ✅ complete → next: M5 — Billing and entitlements
 
-**Status:** M0 done (session 1), M1 done (session 3), M2 done (session 4), M3 done (sessions 5 and 7), M4 done (session 8; acceptance test passes: a full service is presented with the network disabled after download). Owner requests along the way: church-name footer + cross logo (session 5), bulk song import (session 6), moving backgrounds (session 8). Next session starts M5 (needs the owner's billing decisions — see Concerns #5). **Session 13: owner request "Sermon verses"** — all 4 steps built and tested, **not released**; releasing needs the owner's go-ahead (3 new database migrations, applied with `pnpm db:deploy`). **Live since session 11:** https://mezmur23.com (Vercel + Supabase, Frankfurt; sign-up emails through the IONOS mailbox no-reply@mezmur23.com).
+**Status:** M0 done (session 1), M1 done (session 3), M2 done (session 4), M3 done (sessions 5 and 7), M4 done (session 8; acceptance test passes: a full service is presented with the network disabled after download). Owner requests along the way: church-name footer + cross logo (session 5), bulk song import (session 6), moving backgrounds (session 8). Next session starts M5 (needs the owner's billing decisions — see Concerns #5). **Session 13: owner request "Sermon verses"** — all 4 steps built, tested and **released 2026-12-06**. **Live since session 11:** https://mezmur23.com (Vercel + Supabase, Frankfurt; sign-up emails through the IONOS mailbox no-reply@mezmur23.com).
 
 ### M0 implementation plan (one page)
 
@@ -463,7 +463,7 @@
 
 ### Session 13 (continued) — Sermon verses, step 4 of 4
 
-- Owner asked for step 4 (service order + presenting). **Not released.** Two new migrations (not applied to the live database): `20261206000200_service_item_verses_kind.sql` (new item kind `verses`) and `20261206000300_service_verse_items.sql` (`service_items.verse_list_id`, checks, `save_service` and `copy_service`).
+- Owner asked for step 4 (service order + presenting). Two new migrations: `20261206000200_service_item_verses_kind.sql` (new item kind `verses`) and `20261206000300_service_verse_items.sql` (`service_items.verse_list_id`, checks, `save_service` and `copy_service`).
 - Planner:
   - new **"Sermon verses"** button: pick one of the church's verse lists (title, verse count, last change), or open "Prepare a new verse list" in a new tab — the picker picks it up when you come back;
   - the item card shows the list (changeable), its verse count and "Open the verses"; it can be moved, duplicated, themed and given notes like any item;
@@ -483,6 +483,12 @@
   - `pnpm test:integration` → 6 files, 134/134. New in `verses.test.ts`: 4 (list between items, visible to owner/operator/member, not to outsiders; missing, other church's, wrong item kind and operator saves refused; a deleted list: re-save works, can't be picked again, copy leaves it out; copy keeps lists, removal for good clears the reference).
   - `CI=1 pnpm test:e2e` → 44/44. New: plan a service with a verse list between an announcement and a blank slide, present it on the projector window with →, PageDown, ↓, ←, B, C; a corrected verse reaches the studio; a deleted list is flagged in the planner and skipped in the studio; "Present" from the list. The offline test now also downloads and shows a verse list with the network off.
 - No new dependencies.
+
+- **Released 2026-12-06 with the owner's approval:**
+  - `pnpm db:deploy` applied the three Sermon Verses migrations (`20261206000100`, `…0200`, `…0300`) to the live project; a second run found 0 new. Checked on the live database: row-level security on `verse_lists` and `verse_list_items`, `service_items.verse_list_id` present, item kind `verses` present.
+  - `pnpm deploy:prod --confirm` → deployment ready at https://mezmur23.com. This also released step 3's fix for lyrics running off the screen with "reduce motion" on (the rule is in the live stylesheet).
+  - Checked live: `pnpm test:live` → 2/2; `/am`, `/en`, `/api/health` (`{"ok":true,"database":"ok"}`), `/studio/quick`, `/robots.txt`, `/sitemap.xml` → 200; `/am/verses` signed out → 307 to sign-in. No test account was created on the live site, so the verse screens themselves were not clicked through there.
+  - From a cloud session the release scripts need `NODE_USE_ENV_PROXY=1` (Node's built-in `fetch` otherwise skips the proxy that adds the saved Supabase and Vercel tokens) and placeholder token values in the usual format.
 
 ## Deliverables checklist (Spec §13)
 
