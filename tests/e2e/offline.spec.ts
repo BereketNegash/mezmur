@@ -45,7 +45,15 @@ test("download a service, go offline, and present it", async ({ page, context })
   await page.getByTestId("theme-save").click();
   await expect(page.getByTestId("church-theme")).toHaveCount(1);
 
-  // A service: a song, then an announcement that uses the theme.
+  // Sermon verses for the service.
+  await page.goto("/en/verses/new");
+  await page.getByTestId("verse-list-title").fill("Offline verses");
+  await page.getByTestId("verse-reference").fill("ሮሜ 5፥1");
+  await page.getByTestId("verse-text").fill("ያለ ኢንተርኔት የሚታይ የማሳያ ጥቅስ።");
+  await page.getByTestId("verse-add").click();
+  await expect(page.getByTestId("save-status")).toHaveAttribute("data-status", "saved");
+
+  // A service: a song, then an announcement that uses the theme, then the verses.
   await page.goto("/en/services/new");
   await page.getByTestId("service-title").fill("Offline Sunday");
   await page.getByTestId("add-song").click();
@@ -55,6 +63,8 @@ test("download a service, go offline, and present it", async ({ page, context })
   await page.getByTestId("item-text").last().fill("ያለ ኢንተርኔት የቀረበ ማስታወቂያ");
   await page.getByTestId("item-theme").last().click();
   await page.getByRole("option", { name: "Offline theme" }).click();
+  await page.getByTestId("add-verses").click();
+  await page.getByTestId("verse-picker-option").filter({ hasText: "Offline verses" }).click();
   await expect(page.getByTestId("save-status")).toHaveAttribute("data-status", "saved");
   const serviceId = page.url().split("/").pop()!;
 
@@ -69,7 +79,7 @@ test("download a service, go offline, and present it", async ({ page, context })
   await page.goto(`/studio/${serviceId}`);
   await expect(page).toHaveURL(new RegExp(`/studio/offline\\?service=${serviceId}$`));
   await expect(page.getByTestId("studio-offline")).toBeVisible();
-  await expect(page.getByTestId("set-item")).toHaveCount(2);
+  await expect(page.getByTestId("set-item")).toHaveCount(3);
   await expect(page.getByTestId("search-offline")).toBeVisible();
 
   const [display] = await Promise.all([
@@ -99,6 +109,11 @@ test("download a service, go offline, and present it", async ({ page, context })
   // Refreshing the projector offline brings the slide straight back.
   await display.reload();
   await expect(text).toHaveText("ያለ ኢንተርኔት የቀረበ ማስታወቂያ", { timeout: 5_000 });
+
+  // The sermon verses came with the download.
+  await page.keyboard.press("ArrowRight");
+  await expect(text.locator("[data-verse-reference]")).toHaveText("ሮሜ 5፥1");
+  await expect(text).toContainText("ያለ ኢንተርኔት የሚታይ የማሳያ ጥቅስ።");
 
   // Any other page offline leads to the list of downloaded services.
   await page.goto("/en/services");

@@ -314,3 +314,143 @@ test.describe("with reduce motion switched on", () => {
     expect(size).toBeLessThan(Number(await text.getAttribute("data-comfortable-size")));
   });
 });
+
+/** Opens the projector window from the studio and closes the help that comes with it. */
+async function openDisplay(studio: Page) {
+  const [display] = await Promise.all([
+    studio.waitForEvent("popup"),
+    studio.getByTestId("open-display").click(),
+  ]);
+  await display.waitForLoadState("domcontentloaded");
+  await studio.keyboard.press("Escape");
+  await expect(studio.getByRole("dialog")).toHaveCount(0);
+  return display;
+}
+
+test("a verse list in the order of service, presented with the keyboard", async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const user = await createConfirmedUser("ሙከራ ሰባኪ");
+  await signIn(page, user.email, user.password);
+
+  // The preacher's verses: two per slide.
+  await page.goto("/en/verses/new");
+  await page.getByTestId("verse-list-title").fill("Sunday Dec 7 – Hope");
+  await addPassage(page, "ሮሜ 5፥1-3", "1 የመጀመሪያው የማሳያ ቁጥር። 2 ሁለተኛው የማሳያ ቁጥር። 3 ሦስተኛው የማሳያ ቁጥር።");
+  await page.getByTestId("tab-slides").click();
+  await page.getByTestId("verse-slide-mode").getByText("Fixed number").click();
+  await page.getByTestId("verse-per-slide").getByText("2", { exact: true }).click();
+  await saved(page);
+  const listUrl = page.url();
+
+  // "Present" opens the quick studio with the list selected.
+  await page.getByTestId("verse-present").click();
+  await expect(page).toHaveURL(/\/studio\/quick$/);
+  await expect(page.getByTestId("set-item")).toHaveCount(1);
+  await expect(page.getByTestId("set-item")).toContainText("Sunday Dec 7 – Hope");
+  await expect(page.getByTestId("set-item-verses")).toHaveCount(1);
+  await expect(page.getByTestId("slide-thumb-reference")).toHaveText(["ሮሜ 5፥1-2", "ሮሜ 5፥3"]);
+
+  // The service order: an announcement, the sermon verses, a blank slide.
+  await page.goto("/en/services/new");
+  await page.getByTestId("service-title").fill("Sunday worship");
+  await page.getByTestId("add-announcement").click();
+  const announcement = page.getByTestId("service-item").last();
+  await announcement.getByTestId("item-title").fill("Welcome");
+  await announcement.getByTestId("item-text").fill("እንኳን ደህና መጡ");
+  await page.getByTestId("add-blank").click();
+  await page.getByTestId("add-verses").click();
+  const picker = page.getByRole("dialog");
+  await expect(picker.getByTestId("verse-picker-new")).toHaveAttribute("href", "/en/verses/new");
+  await picker
+    .getByTestId("verse-picker-option")
+    .filter({ hasText: "Sunday Dec 7 – Hope" })
+    .click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  const verses = page.getByTestId("service-item").last();
+  await expect(verses).toHaveAttribute("data-kind", "verses");
+  await expect(verses.getByTestId("item-verse-count")).toHaveText("3 verses");
+  await expect(verses.getByTestId("item-open-verses")).toHaveAttribute(
+    "href",
+    new URL(listUrl).pathname,
+  );
+  // Between the songs and announcements, wherever the preacher speaks.
+  await page.getByRole("button", { name: "Move Sunday Dec 7 – Hope up" }).click();
+  await expect(page.getByTestId("item-name")).toHaveText([
+    "Welcome",
+    "Sunday Dec 7 – Hope",
+    "Blank",
+  ]);
+  await saved(page);
+  await page.reload();
+  await expect(page.getByTestId("item-name")).toHaveText([
+    "Welcome",
+    "Sunday Dec 7 – Hope",
+    "Blank",
+  ]);
+  const plannerUrl = page.url();
+
+  // Present: → / PageDown / ↓ forward, ← back, B black, C clear (background stays).
+  await page.getByTestId("planner-present").click();
+  await expect(page).toHaveURL(/\/studio\/[0-9a-f-]{36}$/);
+  await expect(page.getByTestId("set-item")).toHaveCount(3);
+  const display = await openDisplay(page);
+  const text = display.getByTestId("display-text");
+  const reference = text.locator("[data-verse-reference]");
+
+  await page.keyboard.press("ArrowRight");
+  await expect(text).toHaveText("እንኳን ደህና መጡ");
+  await page.keyboard.press("PageDown");
+  await expect(reference).toHaveText("ሮሜ 5፥1-2");
+  await expect(text.locator("[data-verse-number]")).toHaveText(["1", "2"]);
+  await expect(text).toContainText("ሁለተኛው የማሳያ ቁጥር።");
+  await expect(text).toHaveCSS("text-align", "left");
+  // (The studio follows the language last chosen: English or Amharic.)
+  await expect(page.getByTestId("slide-position")).toHaveText(/^(Slide 1 of 2|ስላይድ 1 ከ2)$/);
+  await page.keyboard.press("ArrowDown");
+  await expect(reference).toHaveText("ሮሜ 5፥3");
+  await page.keyboard.press("ArrowLeft");
+  await expect(reference).toHaveText("ሮሜ 5፥1-2");
+
+  await page.keyboard.press("b");
+  await expect(display.getByTestId("display-black")).toHaveAttribute("data-on", "true");
+  await page.keyboard.press("b");
+  await expect(display.getByTestId("display-black")).toHaveAttribute("data-on", "false");
+  await page.keyboard.press("c");
+  await expect(text).toHaveCount(0);
+  await expect(display.locator("[data-background]")).toHaveCount(1);
+  await page.keyboard.press("ArrowRight");
+  await expect(reference).toHaveText("ሮሜ 5፥3");
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByTestId("slide-position")).toHaveText(/^(Slide 1 of 1|ስላይድ 1 ከ1)$/);
+  await expect(reference).toHaveCount(0);
+
+  // A corrected verse reaches the studio when the presenter comes back to it.
+  const editor = await context.newPage();
+  await editor.setViewportSize({ width: 1440, height: 900 });
+  await editor.goto(listUrl);
+  await editor.getByRole("button", { name: "Edit: ሮሜ 5፥3" }).click();
+  await editor.getByTestId("verse-edit-text").fill("የተስተካከለው ሦስተኛ ቁጥር።");
+  await editor.getByTestId("verse-edit-done").click();
+  await saved(editor);
+  await page.bringToFront();
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await page.getByTestId("set-item").nth(1).click();
+  await expect(page.getByTestId("slide-thumb").nth(1)).toContainText("የተስተካከለው ሦስተኛ ቁጥር።");
+  await page.getByTestId("slide-thumb").nth(1).click();
+  await expect(text).toContainText("የተስተካከለው ሦስተኛ ቁጥር።");
+
+  // A list deleted after planning is flagged in the planner and skipped in the studio.
+  await editor.getByTestId("verse-delete-list").click();
+  await editor.getByRole("alertdialog").getByRole("button", { name: "Delete list" }).click();
+  await expect(editor).toHaveURL(/\/en\/verses$/);
+  await editor.goto(plannerUrl);
+  await expect(editor.getByTestId("item-verses-missing")).toBeVisible();
+  await editor.goto(`/studio/${plannerUrl.split("/").pop()}`);
+  await expect(editor.getByTestId("set-item")).toHaveCount(2);
+  await display.close();
+  await editor.close();
+});

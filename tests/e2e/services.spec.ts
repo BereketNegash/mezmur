@@ -161,7 +161,11 @@ test("a worship leader builds a service and an operator on another account prese
   await expect(text).toContainText("መዝሙር 23:1");
   // Blank: background only.
   await operator.page.keyboard.press("ArrowRight");
-  await expect(operator.page.getByTestId("slide-position")).toHaveText("Slide 1 of 1");
+  // (The studio follows the saved language; a late request from the Amharic dashboard the
+  // invitation landed on can still switch it back, so accept either.)
+  await expect(operator.page.getByTestId("slide-position")).toHaveText(
+    /^(Slide 1 of 1|ስላይድ 1 ከ1)$/,
+  );
   await expect(display.locator("[data-background]")).toHaveCount(1);
 
   // Church-name footer, toggled on and off.
