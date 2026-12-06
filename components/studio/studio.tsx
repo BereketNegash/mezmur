@@ -36,7 +36,7 @@ import {
   type PresenterItem,
 } from "@/lib/presentation/presenter";
 import { themeSchema, type DisplayState, type Theme } from "@/lib/presentation/schema";
-import { DEFAULT_THEME } from "@/lib/presentation/themes";
+import { DEFAULT_THEME, footerMetrics } from "@/lib/presentation/themes";
 import { studioThemeKey } from "@/lib/presentation/looks";
 import { resolveTheme, themeForStorage } from "@/lib/presentation/resolve";
 import type { StudioMedia } from "@/lib/media/queries";
@@ -45,7 +45,12 @@ import { getPackage } from "@/lib/offline/store";
 import { buildSlides, buildTextSlides, DEFAULT_SLIDE_SETTINGS } from "@/lib/slides/engine";
 import { moveItem } from "@/lib/songs/arrangement";
 import { loadSongsForPresentation, type PresentationSong } from "@/lib/studio/actions";
-import { normalizeEntries, type SetEntry } from "@/lib/studio/set-entries";
+import { normalizeEntries, withFreshVerses, type SetEntry } from "@/lib/studio/set-entries";
+import { loadVerseListsForPresentationAction } from "@/lib/verses/actions";
+import { verseCapacity } from "@/lib/verses/layout";
+import { versePresenterSlides } from "@/lib/verses/present";
+import type { PresentationVerseList } from "@/lib/verses/schema";
+import { buildVerseSlides } from "@/lib/verses/slides";
 import { cn } from "@/lib/utils";
 
 import { AppearancePanel } from "./appearance-panel";
@@ -91,6 +96,7 @@ export function Studio({
   workspace,
   service,
   addSongId,
+  addVerses = null,
   media: initialMedia,
   permissions,
   offline = null,
@@ -100,6 +106,8 @@ export function Studio({
   /** A planned service to present; null for the quick set. */
   service: StudioServiceProp | null;
   addSongId: string | null;
+  /** "Present" from a sermon verse list: added to the quick set (once) and selected. */
+  addVerses?: PresentationVerseList | null;
   /** The church's themes, uploaded backgrounds, favourites and logo. */
   media: StudioMedia;
   permissions: MediaPermissions;
@@ -148,23 +156,48 @@ export function Studio({
         window.localStorage,
         keys.service(service.id),
       );
+      // Verse lists as loaded just now: edited since, or deleted since (then left out).
+      const lists = Object.fromEntries(
+        service.entries.flatMap((e) => (e.kind === "verses" ? [[e.verseListId, e.list]] : [])),
+      );
+      const planned = new Set(service.entries.map((e) => e.id));
       setEntries(
         stored?.updatedAt === service.updatedAt
-          ? normalizeEntries(stored.entries)
+          ? withFreshVerses(
+              normalizeEntries(stored.entries).filter(
+                (e) => e.kind !== "verses" || e.extra || planned.has(e.id),
+              ),
+              lists,
+            )
           : service.entries,
       );
     }
-    // "Present" from a song page adds the song to the set (once) and selects it.
-    const saved = service
+    // "Present" from a song page or a verse list adds it to the set (once) and selects it.
+    let saved = service
       ? []
       : normalizeEntries(readJson(window.localStorage, keys.set(workspace.id)));
+    if (addVerses) saved = withFreshVerses(saved, { [addVerses.id]: addVerses });
     const withAdded: SetEntry[] =
       addSongId && !saved.some((e) => e.kind === "song" && e.songId === addSongId)
         ? [...saved, { id: crypto.randomUUID(), kind: "song", songId: addSongId }]
-        : saved;
+        : addVerses && !saved.some((e) => e.kind === "verses" && e.verseListId === addVerses.id)
+          ? [
+              ...saved,
+              {
+                id: crypto.randomUUID(),
+                kind: "verses",
+                verseListId: addVerses.id,
+                list: addVerses,
+              },
+            ]
+          : saved;
     if (!service) setEntries(withAdded);
-    if (addSongId && !service) {
-      const index = withAdded.findIndex((e) => e.kind === "song" && e.songId === addSongId);
+    if ((addSongId || addVerses) && !service) {
+      const index = withAdded.findIndex((e) =>
+        e.kind === "song"
+          ? e.songId === addSongId
+          : e.kind === "verses" && e.verseListId === addVerses?.id,
+      );
       setTimeout(() => dispatch({ type: "selectItem", item: index }), 0);
       window.history.replaceState(null, "", window.location.pathname);
     }
@@ -197,7 +230,7 @@ export function Studio({
     setHydrated(true);
     // `service` is fixed for the life of the page.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [workspace.id, addSongId, setKey]);
+  }, [workspace.id, addSongId, addVerses?.id, setKey]);
 
   // Load song content (and reload when the window regains focus, e.g. after editing a song).
   const refreshSongs = useCallback(
@@ -223,6 +256,26 @@ export function Studio({
     window.addEventListener("focus", onFocus);
     return () => window.removeEventListener("focus", onFocus);
   }, [hydrated, entryIds, refreshSongs]);
+
+  // The latest saved verses of the set's verse lists (e.g. after a verse was corrected in
+  // another tab). A list that can't be loaded keeps the copy the set already has.
+  const verseListIds = entries
+    .flatMap((e) => (e.kind === "verses" ? [e.verseListId] : []))
+    .join(",");
+  useEffect(() => {
+    if (!hydrated || !verseListIds || offline || guest) return;
+    const refresh = async () => {
+      try {
+        const lists = await loadVerseListsForPresentationAction(verseListIds.split(","));
+        setEntries((prev) => withFreshVerses(prev, lists));
+      } catch {
+        // Offline or server unreachable: keep presenting from the copy in the set.
+      }
+    };
+    void refresh();
+    window.addEventListener("focus", refresh);
+    return () => window.removeEventListener("focus", refresh);
+  }, [hydrated, verseListIds, offline, guest]);
 
   // Persist the set, appearance and song cache per workspace.
   useEffect(() => {
@@ -258,9 +311,43 @@ export function Studio({
     [media.themes, media.uploads, aspect, safeArea],
   );
 
+  // Verse slides hold as many verses as fit the item's screen (shape, margins, footer).
+  const footerFor = useCallback(
+    (theme: Theme) =>
+      theme.footer.enabled && workspace.logoText ? footerMetrics(theme).reserve : 0,
+    [workspace.logoText],
+  );
+  const studioFooter = footerFor(state.theme);
+
   const items = useMemo<PresenterItem[]>(() => {
     const settings = { ...DEFAULT_SLIDE_SETTINGS, maxLinesPerSlide: linesPerSlide };
     return entries.map((entry): PresenterItem => {
+      if (entry.kind === "verses") {
+        const override = themeOverride(entry.themeId);
+        const capacity = verseCapacity(aspect, {
+          safeArea,
+          footerReserve: override ? footerFor(override) : studioFooter,
+        });
+        return {
+          id: entry.id,
+          songId: "",
+          kind: "verses",
+          verseListId: entry.verseListId,
+          title: entry.list.title || tPlanner("kinds.verses"),
+          titleEn: null,
+          secondary: null,
+          lang: /\p{Script=Ethiopic}/u.test(entry.list.title) ? "am" : "en",
+          extra: entry.extra,
+          themeOverride: override,
+          slides: versePresenterSlides(
+            buildVerseSlides(entry.list.items, {
+              mode: entry.list.slideMode,
+              versesPerSlide: entry.list.versesPerSlide,
+              capacity,
+            }),
+          ),
+        };
+      }
       if (entry.kind !== "song") {
         // Custom slides and announcements show their text (or the title when there is none);
         // scripture shows the reference under the text.
@@ -299,7 +386,17 @@ export function Studio({
         slides: song ? buildSlides(sections, order, settings) : [],
       };
     });
-  }, [entries, songs, linesPerSlide, tPlanner, themeOverride]);
+  }, [
+    entries,
+    songs,
+    linesPerSlide,
+    tPlanner,
+    themeOverride,
+    aspect,
+    safeArea,
+    footerFor,
+    studioFooter,
+  ]);
 
   // Layout effect: the presenter state must hold the same items as the slide grid before
   // anything is painted, so a key pressed the moment slides appear is never lost.

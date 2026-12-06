@@ -2,6 +2,7 @@
  * Verse slides → what the stage draws. Shared by the editor preview and the studio, so the
  * preview shows exactly what the projector will.
  */
+import type { PresenterSlide } from "@/lib/presentation/presenter";
 import type { SlideContent } from "@/lib/presentation/schema";
 
 import type { VerseSlide } from "./slides";
@@ -44,4 +45,28 @@ function hash(text: string): string {
     h = Math.imul(h, 0x01000193);
   }
   return (h >>> 0).toString(36);
+}
+
+/**
+ * Verse slides as studio slides. The id carries the text's fingerprint, so an edited verse
+ * reaches the projector as a new slide.
+ */
+export function versePresenterSlides(slides: VerseSlide[]): PresenterSlide[] {
+  return slides.map((slide, index) => {
+    const content = verseSlideContent(slide, slide.id);
+    const first = slide.pieces[0];
+    return {
+      id: content.key,
+      sectionId: "",
+      occurrence: index,
+      sectionType: "custom",
+      sectionNumber: null,
+      sectionLabel: slide.reference || null,
+      part: first?.part ?? 0,
+      partCount: first?.parts ?? 1,
+      lines: content.lines,
+      verses: content.verses,
+      lang: content.lang,
+    };
+  });
 }

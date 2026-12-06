@@ -1,4 +1,9 @@
-/** What the studio's set list holds: songs, plus free-text items from a planned service. */
+import { presentationVerseListSchema, type PresentationVerseList } from "@/lib/verses/schema";
+
+/**
+ * What the studio's set list holds: songs, free-text items from a planned service, and
+ * sermon verse lists (their verses are kept here, so a downloaded service has them offline).
+ */
 export type SetEntry =
   | {
       id: string;
@@ -20,7 +25,17 @@ export type SetEntry =
       reference: string;
       themeId?: string | null;
       extra?: boolean;
+    }
+  | {
+      id: string;
+      kind: "verses";
+      verseListId: string;
+      list: PresentationVerseList;
+      themeId?: string | null;
+      extra?: boolean;
     };
+
+export type VerseSetEntry = Extract<SetEntry, { kind: "verses" }>;
 
 /** Quick sets saved before service items existed were `{ id, songId }`. */
 export function normalizeEntries(value: unknown): SetEntry[] {
@@ -65,6 +80,29 @@ export function normalizeEntries(value: unknown): SetEntry[] {
         },
       ];
     }
+    if (e.kind === "verses" && typeof e.verseListId === "string") {
+      const list = presentationVerseListSchema.safeParse(e.list);
+      if (!list.success || list.data.id !== e.verseListId) return [];
+      return [
+        { id: e.id, kind: "verses", verseListId: e.verseListId, list: list.data, themeId, extra },
+      ];
+    }
     return [];
   });
+}
+
+/** Puts the latest saved verses into the set's verse list entries (same entries if unchanged). */
+export function withFreshVerses(
+  entries: SetEntry[],
+  lists: Record<string, PresentationVerseList>,
+): SetEntry[] {
+  let changed = false;
+  const next = entries.map((e) => {
+    if (e.kind !== "verses") return e;
+    const fresh = lists[e.verseListId];
+    if (!fresh || JSON.stringify(fresh) === JSON.stringify(e.list)) return e;
+    changed = true;
+    return { ...e, list: fresh };
+  });
+  return changed ? next : entries;
 }

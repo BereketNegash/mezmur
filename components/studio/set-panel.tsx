@@ -3,6 +3,7 @@
 import {
   ArrowDownIcon,
   ArrowUpIcon,
+  BookOpenTextIcon,
   ExternalLinkIcon,
   PlusIcon,
   SearchIcon,
@@ -112,6 +113,13 @@ export function SetPanel({
                 {liveItem === index ? (
                   <span className="size-2 shrink-0 rounded-full bg-danger" aria-hidden />
                 ) : null}
+                {item.kind === "verses" ? (
+                  <BookOpenTextIcon
+                    aria-hidden
+                    className="size-3.5 shrink-0 text-accent-text"
+                    data-testid="set-item-verses"
+                  />
+                ) : null}
                 <span lang={item.lang} className="truncate text-sm font-medium">
                   {item.title}
                 </span>
@@ -148,6 +156,19 @@ export function SetPanel({
                   aria-label={t("editSong", { title: item.title })}
                   title={t("editSong", { title: item.title })}
                   className="flex size-8 items-center justify-center rounded-md text-text-secondary hover:bg-surface-hover hover:text-text-primary"
+                >
+                  <ExternalLinkIcon className="size-4" />
+                </a>
+              ) : null}
+              {item.verseListId && !offline ? (
+                <a
+                  href={`/${locale}/verses/${item.verseListId}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={t("editVerses", { title: item.title })}
+                  title={t("editVerses", { title: item.title })}
+                  className="flex size-8 items-center justify-center rounded-md text-text-secondary hover:bg-surface-hover hover:text-text-primary"
+                  data-testid="set-item-edit-verses"
                 >
                   <ExternalLinkIcon className="size-4" />
                 </a>

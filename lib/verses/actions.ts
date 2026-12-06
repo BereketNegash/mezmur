@@ -6,8 +6,18 @@ import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 
-import { getVerseList } from "./queries";
-import { toSavePayload, verseListSchema, type VerseList } from "./schema";
+import {
+  getVerseList,
+  getVerseListsForPresentation,
+  listVerseLists,
+  type VerseListSummary,
+} from "./queries";
+import {
+  toSavePayload,
+  verseListSchema,
+  type PresentationVerseList,
+  type VerseList,
+} from "./schema";
 
 export type SaveVerseListResult =
   | { ok: true; id: string; updatedAt: string }
@@ -78,4 +88,21 @@ export async function loadVerseListAction(
   if (!l) return null;
   const { updatedAt, myRole: _role, ...list } = l;
   return { list, updatedAt };
+}
+
+/** The latest verses of lists in the studio's set (refreshed when the studio regains focus). */
+export async function loadVerseListsForPresentationAction(
+  listIds: string[],
+): Promise<Record<string, PresentationVerseList>> {
+  const ids = z.array(uuid).max(200).safeParse(listIds);
+  if (!ids.success || !(await getCurrentUser())) return {};
+  return getVerseListsForPresentation(ids.data);
+}
+
+/** A church's lists for the service planner's picker (refreshed when the planner regains focus). */
+export async function listVerseListsAction(
+  organizationId: string,
+): Promise<VerseListSummary[] | null> {
+  if (!uuid.safeParse(organizationId).success || !(await getCurrentUser())) return null;
+  return listVerseLists(organizationId);
 }

@@ -49,10 +49,18 @@ export function SlideGrid({
                 isPreview && "border-dashed border-accent",
               )}
             >
-              <span className="absolute top-1.5 left-2 flex items-center gap-1.5 text-[10px] font-semibold text-white/60">
+              <span className="absolute top-1.5 right-14 left-2 flex min-w-0 items-center gap-1.5 text-[10px] font-semibold text-white/60">
                 <span className="rounded-sm bg-white/10 px-1 tabular-nums">{index + 1}</span>
-                {sectionShortCode({ type: slide.sectionType, number: slide.sectionNumber })}
-                {slide.partCount > 1 ? ` · ${slide.part + 1}/${slide.partCount}` : ""}
+                {slide.verses ? (
+                  <span className="truncate" lang={slide.lang} data-testid="slide-thumb-reference">
+                    {slide.verses.reference}
+                  </span>
+                ) : (
+                  <>
+                    {sectionShortCode({ type: slide.sectionType, number: slide.sectionNumber })}
+                    {slide.partCount > 1 ? ` · ${slide.part + 1}/${slide.partCount}` : ""}
+                  </>
+                )}
               </span>
               {isLive ? (
                 <span className="absolute top-1.5 right-2 rounded-sm bg-danger-solid px-1 text-[10px] font-bold text-white">
@@ -60,10 +68,21 @@ export function SlideGrid({
                 </span>
               ) : null}
               <span
-                lang={item.lang}
+                lang={slide.lang ?? item.lang}
                 className="line-clamp-4 text-xs leading-relaxed whitespace-pre-line"
               >
-                {slide.lines.join("\n")}
+                {slide.verses
+                  ? slide.verses.items.map((v, i) => (
+                      <span key={i} className="block">
+                        {v.number !== null ? (
+                          <sup className="mr-0.5 text-[9px] font-bold text-white/60">
+                            {v.number}
+                          </sup>
+                        ) : null}
+                        {v.text}
+                      </span>
+                    ))
+                  : slide.lines.join("\n")}
               </span>
             </button>
           </li>

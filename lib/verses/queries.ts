@@ -3,7 +3,7 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import type { OrgRole } from "@/lib/workspaces/queries";
 
-import type { VerseItem, VerseList } from "./schema";
+import type { PresentationVerseList, VerseItem, VerseList } from "./schema";
 
 // Same people who plan services (owner, admin, worship leader) prepare sermon verses.
 const EDITOR_ROLES = new Set<OrgRole>(["owner", "admin", "worship_leader"]);
@@ -81,4 +81,42 @@ export async function getVerseList(
     })),
     myRole: membership?.role ?? null,
   };
+}
+
+/**
+ * Lists with their verses, for presenting (RLS: lists of churches the viewer belongs to;
+ * deleted lists are left out). Keyed by list id.
+ */
+export async function getVerseListsForPresentation(
+  listIds: string[],
+): Promise<Record<string, PresentationVerseList>> {
+  const ids = [...new Set(listIds)].slice(0, 200);
+  if (ids.length === 0) return {};
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("verse_lists")
+    .select(
+      "id, title, slide_mode, verses_per_slide, verse_list_items(id, sort_order, reference, verse_number, text, break_before)",
+    )
+    .in("id", ids)
+    .order("sort_order", { referencedTable: "verse_list_items" });
+  if (error) throw error;
+  return Object.fromEntries(
+    (data ?? []).map((l) => [
+      l.id,
+      {
+        id: l.id,
+        title: l.title,
+        slideMode: l.slide_mode === "fixed" ? "fixed" : "auto",
+        versesPerSlide: l.verses_per_slide,
+        items: l.verse_list_items.map((v) => ({
+          id: v.id,
+          reference: v.reference,
+          verseNumber: v.verse_number,
+          text: v.text,
+          breakBefore: asBreak(v.break_before),
+        })),
+      } satisfies PresentationVerseList,
+    ]),
+  );
 }

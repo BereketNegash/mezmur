@@ -646,7 +646,8 @@
       "title": "Singing order for {title}",
       "description": "Saved for your church only. The song itself doesn't change.",
       "saved": "Singing order saved."
-    }
+    },
+    "editVerses": "Edit verses: {title}"
   },
   "church": {
     "newTitle": "Create a church",
@@ -794,7 +795,8 @@
       "custom": "Custom slide",
       "scripture": "Scripture",
       "announcement": "Announcement",
-      "blank": "Blank"
+      "blank": "Blank",
+      "verses": "Sermon verses"
     },
     "chooseSong": "Choose a song",
     "searchSongs": "Search songs…",
@@ -828,7 +830,17 @@
     "newSongHint": "Not in the list?",
     "newSongLink": "Add a new song",
     "theme": "Theme",
-    "themeDefault": "Studio's current look"
+    "themeDefault": "Studio's current look",
+    "addVerses": "Sermon verses",
+    "chooseVerseList": "Choose a verse list",
+    "chooseVerseListHelp": "Your church's sermon verse lists. Every verse in the list is shown at this point in the service.",
+    "noVerseLists": "No verse lists yet.",
+    "newVerseListHint": "Not in the list?",
+    "newVerseListLink": "Prepare a new verse list",
+    "newTab": "(opens in a new tab)",
+    "verseList": "Verse list",
+    "openVerseList": "Open the verses",
+    "missingVerseList": "This verse list was deleted or is no longer available."
   },
   "import": {
     "title": "Import songs",
@@ -1030,6 +1042,7 @@
     "deleteList": "Delete list",
     "deleteConfirm": "Delete this verse list?",
     "deleteBody": "The list and its verses will be removed for everyone in your church.",
-    "deleted": "Verse list deleted."
+    "deleted": "Verse list deleted.",
+    "present": "Present"
   }
 }

@@ -5,14 +5,24 @@
  */
 import type { Slide } from "@/lib/slides/engine";
 
-import type { DisplayState, SlideContent, Theme } from "./schema";
+import type { DisplayState, SlideContent, SlideVerses, Theme } from "./schema";
+
+/** A slide of a set item: lines of text, or a sermon-verse slide (`verses`). */
+export interface PresenterSlide extends Slide {
+  /** Reference and numbered verses (the stage lays them out as verses, not lyrics). */
+  verses?: SlideVerses;
+  /** The slide's own language, when it differs from the item's. */
+  lang?: "am" | "en";
+}
 
 export interface PresenterItem {
   /** Unique per position in the set (a song can appear twice). */
   id: string;
-  /** Empty for items that aren't songs (custom, scripture, announcement, blank). */
+  /** Empty for items that aren't songs (custom, scripture, announcement, blank, verses). */
   songId: string;
-  kind?: "song" | "custom" | "scripture" | "announcement" | "blank";
+  kind?: "song" | "custom" | "scripture" | "announcement" | "blank" | "verses";
+  /** The sermon verse list a "verses" item shows. */
+  verseListId?: string;
   /** Shown under the text instead of the English title (e.g. a scripture reference). */
   secondary?: string | null;
   /** Added in the studio, not part of the saved service. */
@@ -22,7 +32,7 @@ export interface PresenterItem {
   title: string;
   titleEn: string | null;
   lang: "am" | "en";
-  slides: Slide[];
+  slides: PresenterSlide[];
 }
 
 export interface Cursor {
@@ -215,6 +225,14 @@ export function slideContent(state: PresenterState, cursor: Cursor | null): Slid
   const item = state.items[cursor.item];
   const slide = item?.slides[cursor.slide];
   if (!item || !slide) return null;
+  if (slide.verses)
+    return {
+      key: `${item.id}/${slide.id}`,
+      lines: slide.lines,
+      secondary: null,
+      lang: slide.lang ?? item.lang,
+      verses: slide.verses,
+    };
   return {
     key: `${item.id}/${slide.id}`,
     lines: slide.lines,

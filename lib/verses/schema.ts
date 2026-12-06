@@ -44,3 +44,13 @@ export function toSavePayload(list: VerseList) {
     })),
   };
 }
+
+/** A list as the studio presents it (embedded in set entries, so it also works offline). */
+export const presentationVerseListSchema = z.object({
+  id: z.uuid(),
+  title: z.string().max(160),
+  slideMode: z.enum(SLIDE_MODES).catch("auto"),
+  versesPerSlide: z.number().int().min(1).max(6).catch(2),
+  items: z.array(verseItemSchema).max(MAX_VERSES),
+});
+export type PresentationVerseList = z.infer<typeof presentationVerseListSchema>;

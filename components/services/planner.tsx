@@ -21,8 +21,10 @@ import {
   ArrowLeftIcon,
   ArrowUpIcon,
   BookOpenIcon,
+  BookOpenTextIcon,
   CheckCircle2Icon,
   CopyIcon,
+  ExternalLinkIcon,
   FileTextIcon,
   GripVerticalIcon,
   MegaphoneIcon,
@@ -35,7 +37,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useRouter as useAppRouter } from "next/navigation";
-import { useLocale, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 
 import { SaveIndicator } from "@/components/forms/save-indicator";
@@ -87,6 +89,8 @@ import { deleteDraft, getDraft, putDraft, type OfflineDraft } from "@/lib/offlin
 import { moveItem } from "@/lib/songs/arrangement";
 import type { SectionType } from "@/lib/songs/sections";
 import { studioSearchAction, type StudioSearchResult } from "@/lib/studio/actions";
+import { listVerseListsAction } from "@/lib/verses/actions";
+import type { VerseListSummary } from "@/lib/verses/queries";
 import { cn } from "@/lib/utils";
 
 const KIND_ICON: Record<ServiceItemKind, LucideIcon> = {
@@ -95,15 +99,29 @@ const KIND_ICON: Record<ServiceItemKind, LucideIcon> = {
   scripture: BookOpenIcon,
   announcement: MegaphoneIcon,
   blank: SquareIcon,
+  verses: BookOpenTextIcon,
 };
 
-/** Items the database would refuse (their song was deleted or hidden) are left out of saves. */
-function savable(service: Service, songs: Record<string, SongInfo>): Service {
+/**
+ * Items the database would refuse (their song or verse list was deleted or hidden) are left
+ * out of saves.
+ */
+function savable(
+  service: Service,
+  songs: Record<string, SongInfo>,
+  verseLists: Record<string, VerseListSummary>,
+): Service {
   return {
     ...service,
-    items: service.items.filter((i) => i.kind !== "song" || (i.songId && songs[i.songId])),
+    items: service.items.filter(
+      (i) =>
+        (i.kind !== "song" || (i.songId && songs[i.songId])) &&
+        (i.kind !== "verses" || (i.verseListId && verseLists[i.verseListId])),
+    ),
   };
 }
+
+const byId = (lists: VerseListSummary[]) => Object.fromEntries(lists.map((l) => [l.id, l]));
 
 export function Planner({
   initial,
@@ -111,6 +129,7 @@ export function Planner({
   initialSongs,
   canEdit,
   themes = [],
+  verseLists: initialVerseLists = [],
 }: {
   initial: Service;
   /** null for a service that hasn't been saved yet. */
@@ -119,6 +138,8 @@ export function Planner({
   canEdit: boolean;
   /** The church's saved themes (choosable per item). */
   themes?: { id: string; name: string }[];
+  /** The church's sermon verse lists (choosable as "Sermon verses" items). */
+  verseLists?: VerseListSummary[];
 }) {
   const t = useTranslations();
   const locale = useLocale();
@@ -129,6 +150,8 @@ export function Planner({
   const [songs, setSongs] = useState(initialSongs);
   const [saved, setSaved] = useState(initialUpdatedAt !== null);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [versePickerOpen, setVersePickerOpen] = useState(false);
+  const [verseLists, setVerseLists] = useState(() => byId(initialVerseLists));
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, startDelete] = useTransition();
   const updatedAt = useRef(initialUpdatedAt);
@@ -139,7 +162,18 @@ export function Planner({
   const editedOffline = useRef(false);
   const [draft, setDraft] = useState<OfflineDraft | null>(null);
 
-  const value = useMemo(() => savable(service, songs), [service, songs]);
+  const value = useMemo(() => savable(service, songs, verseLists), [service, songs, verseLists]);
+
+  // Lists prepared in another tab (e.g. from the picker's link) appear on return.
+  const organizationId = service.organizationId;
+  useEffect(() => {
+    const refresh = async () => {
+      const lists = await listVerseListsAction(organizationId).catch(() => null);
+      if (lists) setVerseLists(byId(lists));
+    };
+    window.addEventListener("focus", refresh);
+    return () => window.removeEventListener("focus", refresh);
+  }, [organizationId]);
   const save = useCallback(
     (v: Service): Promise<SaveServiceResult> =>
       saveServiceAction(v, updatedAt.current, force.current),
@@ -186,7 +220,7 @@ export function Planner({
     setSongs(latest.songs);
     updatedAt.current = latest.updatedAt;
     setLastSavedAt(latest.updatedAt);
-    markSaved(savable(latest.service, latest.songs));
+    markSaved(savable(latest.service, latest.songs, verseLists));
   };
 
   useEffect(() => {
@@ -412,6 +446,7 @@ export function Planner({
                     index={index}
                     count={service.items.length}
                     song={item.songId ? songs[item.songId] : undefined}
+                    verseLists={verseLists}
                     organizationId={service.organizationId}
                     canEdit={canEdit}
                     themes={themes}
@@ -441,6 +476,10 @@ export function Planner({
             <Button size="sm" onClick={() => setPickerOpen(true)} data-testid="add-song">
               <MusicIcon aria-hidden />
               {t("planner.addSong")}
+            </Button>
+            <Button size="sm" onClick={() => setVersePickerOpen(true)} data-testid="add-verses">
+              <BookOpenTextIcon aria-hidden />
+              {t("planner.addVerses")}
             </Button>
             {(["custom", "scripture", "announcement", "blank"] as const).map((kind) => {
               const Icon = KIND_ICON[kind];
@@ -486,6 +525,15 @@ export function Planner({
           setPickerOpen(false);
         }}
       />
+      <VerseListPicker
+        open={versePickerOpen}
+        onOpenChange={setVersePickerOpen}
+        lists={Object.values(verseLists)}
+        onPick={(list) => {
+          addItem(emptyItem("verses", null, list.id));
+          setVersePickerOpen(false);
+        }}
+      />
       <ConfirmDialog
         open={confirmDelete}
         onOpenChange={setConfirmDelete}
@@ -506,6 +554,7 @@ function ItemCard({
   index,
   count,
   song,
+  verseLists,
   organizationId,
   canEdit,
   themes,
@@ -518,6 +567,7 @@ function ItemCard({
   index: number;
   count: number;
   song: SongInfo | undefined;
+  verseLists: Record<string, VerseListSummary>;
   organizationId: string;
   canEdit: boolean;
   themes: { id: string; name: string }[];
@@ -533,10 +583,14 @@ function ItemCard({
   });
   const Icon = KIND_ICON[item.kind];
   const kindLabel = t(`planner.kinds.${item.kind}`);
+  const verseList =
+    item.kind === "verses" && item.verseListId ? verseLists[item.verseListId] : undefined;
   const name =
     item.kind === "song"
       ? (song?.title ?? t("planner.missingSong"))
-      : item.title || item.reference || kindLabel;
+      : item.kind === "verses"
+        ? (verseList?.title ?? t("planner.missingVerseList"))
+        : item.title || item.reference || kindLabel;
   const field = (key: "title" | "text" | "reference", label: string, multiline = false) => {
     const id = `${item.id}-${key}`;
     return (
@@ -640,6 +694,15 @@ function ItemCard({
       {item.kind === "song" && !song ? (
         <p className="text-sm text-warning">{t("planner.missingSong")}</p>
       ) : null}
+      {item.kind === "verses" ? (
+        <VersesPart
+          item={item}
+          list={verseList}
+          lists={verseLists}
+          canEdit={canEdit}
+          onChange={onChange}
+        />
+      ) : null}
       {item.kind === "custom" || item.kind === "announcement" ? (
         <div className="grid gap-3">
           {field("title", t("planner.itemTitle"))}
@@ -689,6 +752,141 @@ function ItemCard({
         )}
       </FormField>
     </li>
+  );
+}
+
+/** Which sermon verse list the item shows, how many verses it has, and a link to the verses. */
+function VersesPart({
+  item,
+  list,
+  lists,
+  canEdit,
+  onChange,
+}: {
+  item: ServiceItem;
+  list: VerseListSummary | undefined;
+  lists: Record<string, VerseListSummary>;
+  canEdit: boolean;
+  onChange: (patch: Partial<ServiceItem>) => void;
+}) {
+  const t = useTranslations();
+  const options = Object.values(lists);
+  return (
+    <div className="grid gap-2">
+      {!list ? (
+        <p className="text-sm text-warning" data-testid="item-verses-missing">
+          {t("planner.missingVerseList")}
+        </p>
+      ) : null}
+      <div className="flex flex-wrap items-end gap-x-4 gap-y-2">
+        {canEdit && options.length ? (
+          <FormField id={`${item.id}-verse-list`} label={t("planner.verseList")}>
+            {(aria) => (
+              <Select
+                value={list ? list.id : ""}
+                onValueChange={(id) => onChange({ verseListId: id })}
+              >
+                <SelectTrigger {...aria} className="w-full sm:w-80" data-testid="item-verse-list">
+                  <SelectValue placeholder={t("planner.chooseVerseList")} />
+                </SelectTrigger>
+                <SelectContent>
+                  {options.map((l) => (
+                    <SelectItem key={l.id} value={l.id}>
+                      {l.title}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+          </FormField>
+        ) : null}
+        {list ? (
+          <p className="flex items-center gap-3 pb-2 text-sm text-text-secondary">
+            <span data-testid="item-verse-count">
+              {t("verses.verseCount", { count: list.verseCount })}
+            </span>
+            <Link
+              href={`/verses/${list.id}`}
+              target="_blank"
+              className="inline-flex items-center gap-1 font-medium text-accent-text underline-offset-2 hover:underline"
+              data-testid="item-open-verses"
+            >
+              {t("planner.openVerseList")}
+              <ExternalLinkIcon aria-hidden className="size-3.5" />
+              <span className="sr-only">{t("planner.newTab")}</span>
+            </Link>
+          </p>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+/** Choose one of the church's sermon verse lists, or go and prepare a new one. */
+function VerseListPicker({
+  open,
+  onOpenChange,
+  lists,
+  onPick,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  lists: VerseListSummary[];
+  onPick: (list: VerseListSummary) => void;
+}) {
+  const t = useTranslations();
+  const format = useFormatter();
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent closeLabel={t("common.close")} className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{t("planner.chooseVerseList")}</DialogTitle>
+          <DialogDescription>{t("planner.chooseVerseListHelp")}</DialogDescription>
+        </DialogHeader>
+        <ul className="grid max-h-80 gap-0.5 overflow-y-auto" data-testid="verse-picker-results">
+          {lists.length === 0 ? (
+            <li className="py-6 text-center text-sm text-text-muted">
+              {t("planner.noVerseLists")}
+            </li>
+          ) : null}
+          {lists.map((l) => (
+            <li key={l.id}>
+              <button
+                type="button"
+                onClick={() => onPick(l)}
+                className="flex w-full flex-col items-start rounded-md px-3 py-2 text-left hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-ring"
+                data-testid="verse-picker-option"
+              >
+                <span className="font-medium">{l.title}</span>
+                <span className="text-sm text-text-muted">
+                  {t("verses.verseCount", { count: l.verseCount })} ·{" "}
+                  {t("verses.updated", {
+                    date: format.dateTime(new Date(l.updatedAt), {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                    }),
+                  })}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <p className="text-xs text-text-muted">
+          <PlusIcon aria-hidden className="mr-1 inline size-3" />
+          {t("planner.newVerseListHint")}{" "}
+          <Link
+            href="/verses/new"
+            target="_blank"
+            className="underline"
+            data-testid="verse-picker-new"
+          >
+            {t("planner.newVerseListLink")}
+            <span className="sr-only"> {t("planner.newTab")}</span>
+          </Link>
+        </p>
+      </DialogContent>
+    </Dialog>
   );
 }
 

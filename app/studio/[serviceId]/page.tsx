@@ -7,12 +7,15 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { canEditIn } from "@/lib/songs/queries";
 import { getStudioMedia, type StudioMedia } from "@/lib/media/queries";
 import { loadServiceForStudio } from "@/lib/studio/service";
+import { getVerseList } from "@/lib/verses/queries";
 import type { OrgRole } from "@/lib/workspaces/queries";
 import { getMyWorkspaces, resolveActiveWorkspace } from "@/lib/workspaces/queries";
 
 /**
  * Worship Studio. `/studio/quick` is an ad-hoc set kept in this browser for the active
  * workspace; `/studio/<service id>` presents a planned service of the service's church.
+ * `/studio/quick?verses=<list id>` adds a sermon verse list to the quick set of the list's
+ * church.
  */
 const GUEST_MEDIA: StudioMedia = {
   uploads: [],
@@ -85,10 +88,16 @@ export default async function StudioPage({
     );
   }
 
+  const query = await searchParams;
   const workspaces = await getMyWorkspaces(user.id);
-  const active = await resolveActiveWorkspace(workspaces);
+  const versesId = z.uuid().safeParse(query.verses);
+  const verseList = versesId.success ? await getVerseList(versesId.data, user.id) : null;
+  // A verse list is presented in its own church's studio.
+  const active =
+    workspaces.find((w) => w.id === verseList?.organizationId) ??
+    (await resolveActiveWorkspace(workspaces));
   if (!active) notFound();
-  const add = z.uuid().safeParse((await searchParams).add);
+  const add = z.uuid().safeParse(query.add);
   return (
     <Studio
       workspace={{
@@ -99,6 +108,17 @@ export default async function StudioPage({
       }}
       service={null}
       addSongId={add.success ? add.data : null}
+      addVerses={
+        verseList
+          ? {
+              id: verseList.id,
+              title: verseList.title,
+              slideMode: verseList.slideMode,
+              versesPerSlide: verseList.versesPerSlide,
+              items: verseList.items,
+            }
+          : null
+      }
       media={await getStudioMedia(active.id)}
       permissions={permissionsFor(active.role)}
     />

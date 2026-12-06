@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import { Planner } from "@/components/services/planner";
 import { listThemes } from "@/lib/media/queries";
+import { listVerseLists } from "@/lib/verses/queries";
 import { type AppLocale } from "@/i18n/routing";
 import { requireUser } from "@/lib/auth/session";
 import { canPlanServices, getService } from "@/lib/services/queries";
@@ -43,6 +44,7 @@ export default async function ServicePage({ params }: PageProps<"/[locale]/servi
         initialSongs={service.songs}
         canEdit={canPlanServices(service.myRole)}
         themes={(await listThemes(service.organizationId)).map(({ id, name }) => ({ id, name }))}
+        verseLists={await listVerseLists(service.organizationId)}
       />
     </>
   );

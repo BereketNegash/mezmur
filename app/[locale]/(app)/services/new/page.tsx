@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { Planner } from "@/components/services/planner";
 import { listThemes } from "@/lib/media/queries";
+import { listVerseLists } from "@/lib/verses/queries";
 import { type AppLocale } from "@/i18n/routing";
 import { requireUser } from "@/lib/auth/session";
 import { canPlanServices } from "@/lib/services/queries";
@@ -43,6 +44,7 @@ export default async function NewServicePage({ params }: PageProps<"/[locale]/se
         initialSongs={{}}
         canEdit
         themes={(await listThemes(active.id)).map(({ id, name }) => ({ id, name }))}
+        verseLists={await listVerseLists(active.id)}
       />
     </>
   );

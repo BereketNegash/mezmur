@@ -24,10 +24,12 @@ import {
   CheckIcon,
   CopyIcon,
   GripVerticalIcon,
+  MonitorPlayIcon,
   PencilIcon,
   PlusIcon,
   Trash2Icon,
 } from "lucide-react";
+import { useRouter as useAppRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 
@@ -100,6 +102,8 @@ export function VerseListEditor({
   const t = useTranslations();
   const locale = useLocale();
   const router = useRouter();
+  // The studio lives outside the localized routes.
+  const appRouter = useAppRouter();
   const [list, setList] = useState(initial);
   const [saved, setSaved] = useState(initialUpdatedAt !== null);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -228,6 +232,11 @@ export function VerseListEditor({
       toast.success(t("verses.deleted"));
       router.push("/verses");
     });
+  const present = async () => {
+    // The studio loads the list as saved: save what's on screen first.
+    if (canEdit) await flush();
+    appRouter.push(`/studio/quick?verses=${list.id}`);
+  };
   const copy = () =>
     startCopy(async () => {
       if (canEdit) await flush();
@@ -264,6 +273,12 @@ export function VerseListEditor({
               onRetry={() => void flush()}
               labels={{ notAllowed: t("verses.readOnly"), needsTitle: t("verses.needsTitle") }}
             />
+          ) : null}
+          {saved ? (
+            <Button variant="secondary" onClick={() => void present()} data-testid="verse-present">
+              <MonitorPlayIcon aria-hidden />
+              {t("verses.present")}
+            </Button>
           ) : null}
         </div>
       </div>

@@ -646,7 +646,8 @@
       "title": "የ{title} የአዘማመር ቅደም ተከተል",
       "description": "ለቤተ ክርስቲያንዎ ብቻ ይቀመጣል። መዝሙሩ ራሱ አይቀየርም።",
       "saved": "የአዘማመር ቅደም ተከተሉ ተቀምጧል።"
-    }
+    },
+    "editVerses": "የ{title} ጥቅሶችን አስተካክል"
   },
   "church": {
     "newTitle": "ቤተ ክርስቲያን ይፍጠሩ",
@@ -794,7 +795,8 @@
       "custom": "ብጁ ስላይድ",
       "scripture": "የመጽሐፍ ቅዱስ ክፍል",
       "announcement": "ማስታወቂያ",
-      "blank": "ባዶ"
+      "blank": "ባዶ",
+      "verses": "የስብከት ጥቅሶች"
     },
     "chooseSong": "መዝሙር ይምረጡ",
     "searchSongs": "መዝሙር ፈልግ…",
@@ -828,7 +830,17 @@
     "newSongHint": "ዝርዝሩ ውስጥ የለም?",
     "newSongLink": "አዲስ መዝሙር ያክሉ",
     "theme": "ገጽታ",
-    "themeDefault": "የስቱዲዮው የአሁኑ ገጽታ"
+    "themeDefault": "የስቱዲዮው የአሁኑ ገጽታ",
+    "addVerses": "የስብከት ጥቅሶች",
+    "chooseVerseList": "የጥቅስ ዝርዝር ይምረጡ",
+    "chooseVerseListHelp": "ቤተ ክርስቲያኑ ያዘጋጃቸው የስብከት ጥቅስ ዝርዝሮች። በዝርዝሩ ውስጥ ያሉት ጥቅሶች ሁሉ በዚህ ቦታ ይታያሉ።",
+    "noVerseLists": "እስካሁን የተዘጋጀ የጥቅስ ዝርዝር የለም።",
+    "newVerseListHint": "ዝርዝሩ ውስጥ የለም?",
+    "newVerseListLink": "አዲስ የጥቅስ ዝርዝር ያዘጋጁ",
+    "newTab": "(በአዲስ ትር ይከፈታል)",
+    "verseList": "የጥቅስ ዝርዝር",
+    "openVerseList": "ጥቅሶቹን ክፈት",
+    "missingVerseList": "ይህ የጥቅስ ዝርዝር ተሰርዟል ወይም ከእንግዲህ አይገኝም።"
   },
   "import": {
     "title": "መዝሙሮችን አስገባ",
@@ -1030,6 +1042,7 @@
     "deleteList": "ዝርዝሩን ሰርዝ",
     "deleteConfirm": "ይህ የጥቅስ ዝርዝር ይሰረዝ?",
     "deleteBody": "ዝርዝሩና ጥቅሶቹ ለቤተ ክርስቲያናችሁ አባላት በሙሉ ይጠፋሉ።",
-    "deleted": "የጥቅስ ዝርዝሩ ተሰርዟል።"
+    "deleted": "የጥቅስ ዝርዝሩ ተሰርዟል።",
+    "present": "አቅርብ"
   }
 }
