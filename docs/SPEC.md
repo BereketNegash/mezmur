@@ -177,7 +177,7 @@ All tables use UUID primary keys, `created_at` / `updated_at` (trigger-maintaine
 
 **Services and presentation**
 - `services` (organization_id, title, service_date, notes, status: `draft|ready`, created_by). This is the Sunday plan.
-- `service_items` (service_id, sort_order, kind: `song|custom|scripture|announcement|blank`, song_id, arrangement_id, custom_content jsonb, theme_override_id, notes)
+- `service_items` (service_id, sort_order, kind: `song|custom|scripture|announcement|blank|verses`, song_id, arrangement_id, verse_list_id, custom_content jsonb, theme_override_id, notes)
 - `themes` (organization_id null = built-in, name, settings jsonb validated by Zod: typography, layout, background ref, transition, aspect)
 - `backgrounds` (organization_id null = built-in, name, kind: `image|video|gradient|css|particles`, storage_path, thumbnail_path, category, license_note, file_size)
 - `presentation_sessions` (organization_id, service_id, created_by, state jsonb, updated_at). This is optional cloud mirroring for phone remote control later. The live path does not depend on it.
@@ -254,7 +254,7 @@ All tables use UUID primary keys, `created_at` / `updated_at` (trigger-maintaine
 - A workspace switcher in the app shell.
 
 ### 9.4 Service planner
-- Create a service with a title, date, and notes. Add items: songs (with arrangement choice), a specific section only (e.g. a single chorus), custom slides, scripture (manual entry for now), announcements, and blank slides.
+- Create a service with a title, date, and notes. Add items: songs (with arrangement choice), a specific section only (e.g. a single chorus), custom slides, scripture (manual entry for now), sermon verse lists (prepared by the church; no built-in Bible), announcements, and blank slides.
 - Drag to reorder, duplicate, remove, and add per-item notes.
 - Duplicate a whole service ("copy last Sunday").
 - Status: draft → ready. "Download for offline" is available on any service.

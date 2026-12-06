@@ -4,7 +4,7 @@
 
 ## Current milestone: M4 — Offline + PWA ✅ complete → next: M5 — Billing and entitlements
 
-**Status:** M0 done (session 1), M1 done (session 3), M2 done (session 4), M3 done (sessions 5 and 7), M4 done (session 8; acceptance test passes: a full service is presented with the network disabled after download). Owner requests along the way: church-name footer + cross logo (session 5), bulk song import (session 6), moving backgrounds (session 8). Next session starts M5 (needs the owner's billing decisions — see Concerns #5). **In progress (session 13): owner request "Sermon verses"** — steps 1–3 of 4 done, waiting for the owner before step 4. **Live since session 11:** https://mezmur23.com (Vercel + Supabase, Frankfurt; sign-up emails through the IONOS mailbox no-reply@mezmur23.com).
+**Status:** M0 done (session 1), M1 done (session 3), M2 done (session 4), M3 done (sessions 5 and 7), M4 done (session 8; acceptance test passes: a full service is presented with the network disabled after download). Owner requests along the way: church-name footer + cross logo (session 5), bulk song import (session 6), moving backgrounds (session 8). Next session starts M5 (needs the owner's billing decisions — see Concerns #5). **Session 13: owner request "Sermon verses"** — all 4 steps built and tested, **not released**; releasing needs the owner's go-ahead (3 new database migrations, applied with `pnpm db:deploy`). **Live since session 11:** https://mezmur23.com (Vercel + Supabase, Frankfurt; sign-up emails through the IONOS mailbox no-reply@mezmur23.com).
 
 ### M0 implementation plan (one page)
 
@@ -459,6 +459,29 @@
   - `pnpm test` → 23 files, 399/399. New: `verse-design.test.ts` 16 (payload and plain lines, key changes with the text, English detection, protocol limits, malformed verses rejected, display update when only verses change, text area with theme margins and footer, theme list order, starting theme, studio margins, extra screen shape).
   - `pnpm test:integration` → 6 files, 130/130 (three runs in a row).
   - `CI=1 pnpm test:e2e` → 43/43. New: verse slides use the studio's look and shape (Daylight, 4:3), switching to Golden changes colour, background and font and is remembered, a crowded slide gets smaller text and still fits — all with reduce motion on; long lyric lines fit with reduce motion on. The step 2 slides test now checks the real stage (fits, full size, equal margins, left-aligned, verse numbers).
+- No new dependencies.
+
+### Session 13 (continued) — Sermon verses, step 4 of 4
+
+- Owner asked for step 4 (service order + presenting). **Not released.** Two new migrations (not applied to the live database): `20261206000200_service_item_verses_kind.sql` (new item kind `verses`) and `20261206000300_service_verse_items.sql` (`service_items.verse_list_id`, checks, `save_service` and `copy_service`).
+- Planner:
+  - new **"Sermon verses"** button: pick one of the church's verse lists (title, verse count, last change), or open "Prepare a new verse list" in a new tab — the picker picks it up when you come back;
+  - the item card shows the list (changeable), its verse count and "Open the verses"; it can be moved, duplicated, themed and given notes like any item;
+  - a list deleted after planning is flagged on the card and left out of the next save.
+- Database: a `verses` item needs a list of the same church; operators can't plan; "copy last Sunday" keeps the lists and leaves out deleted ones; removing a list for good clears the reference.
+- Studio:
+  - verse lists sit in the set between songs and announcements; the slides fit the studio's screen shape, margins, the item's theme and the footer (same count as the editor's preview);
+  - slide cards show the reference and the verses with small numbers;
+  - same controls as lyrics: → / ↓ / PageDown / Space / clicker forward, ← / ↑ / PageUp back, **B** black screen, **C** hides the words and keeps the background, L logo, number + Enter to jump;
+  - a verse corrected in another tab reaches the studio when its window regains focus; the set's edit link opens the list in a new tab.
+- **"Present"** on a verse list opens the quick studio of the list's church with the list added and selected (`/studio/quick?verses=<id>`).
+- **Offline:** the verses travel inside the service's set entries, so a downloaded service shows them with no network.
+- Test fix: two E2E checks of the studio's "Slide 1 of N" now accept Amharic or English. The studio follows the saved language cookie, and a request still in flight from the Amharic dashboard the test had just left could switch it back (it happened several times in this session before the fix; a person doesn't leave a page that fast).
+- Tests:
+  - `pnpm lint` clean · `pnpm typecheck` clean · `pnpm format:check` → "All matched files use Prettier code style!"
+  - `pnpm test` → 24 files, 411/411. New: `verse-service.test.ts` 12 (verses item needs a list; save payload; older items still parse; set entries keep the verses, drop malformed ones, fall back on bad slide settings; fresh verses merged without needless changes; projector payload with reference and numbers; an edit makes a new slide; per-slide language; next/previous across items; black and clear).
+  - `pnpm test:integration` → 6 files, 134/134. New in `verses.test.ts`: 4 (list between items, visible to owner/operator/member, not to outsiders; missing, other church's, wrong item kind and operator saves refused; a deleted list: re-save works, can't be picked again, copy leaves it out; copy keeps lists, removal for good clears the reference).
+  - `CI=1 pnpm test:e2e` → 44/44. New: plan a service with a verse list between an announcement and a blank slide, present it on the projector window with →, PageDown, ↓, ←, B, C; a corrected verse reaches the studio; a deleted list is flagged in the planner and skipped in the studio; "Present" from the list. The offline test now also downloads and shows a verse list with the network off.
 - No new dependencies.
 
 ## Deliverables checklist (Spec §13)
